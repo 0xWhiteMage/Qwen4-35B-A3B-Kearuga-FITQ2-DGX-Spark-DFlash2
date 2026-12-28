@@ -160,10 +160,7 @@ python -m fitq.cli verify ./Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw
 
 ```bash
 # 1. Build with Zig 0.17.0 + CUDA 13 (see docs/recipes/tensorfold.md for tokenizer copy note)
-git clone -b kearuga-qwen4-fitq2 https://github.com/0xWhiteMage/TensorFold.git && cd TensorFold
-git remote add upstream https://github.com/ashhart/TensorFold.git
-git fetch upstream main && git merge --no-edit upstream/main
-git apply /path/to/this-repo/patches/wave3-dflash2-cublaslt-pruned.patch
+git clone -b serve/kearuga-qwen4-fitq2-dflash2 https://github.com/0xWhiteMage/TensorFold.git && cd TensorFold
 zig build -Dgpu=spark -Dnvcc=/usr/local/cuda/bin/nvcc
 
 # 2. Download the DFlash2 drafter (RadixArk default; incoai optional for math)

@@ -31,6 +31,6 @@
 
 | Engine | Repository & branch | Status |
 |---|---|---|
-| TensorFold | `0xWhiteMage/TensorFold:kearuga-qwen4-fitq2` (+ upstream `main` + `patches/wave3-dflash2-cublaslt-pruned.patch`) | Measured on DGX Spark (36/36 exact) |
+| TensorFold | `0xWhiteMage/TensorFold:serve/kearuga-qwen4-fitq2-dflash2` (`eefe98f7a`) | Measured on DGX Spark (36/36 exact) |
 | TandemEngine | `0xWhiteMage/TandemLLM-kearuga:kearuga-qwen4-fitq2` | CPU CI 3/3 green · GPU gate pending |
 | REXL3 | `0xWhiteMage/REXL3:engine/fitq-exl3-bridge` | CI 10/10 green · GB10 serve pending |

@@ -9,15 +9,11 @@ Serves **[`0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw`](https://huggingface.
 
 ## 1. Build (Zig 0.17.0 + CUDA 13)
 
-```sh
-git clone https://github.com/ashhart/TensorFold.git
-cd TensorFold
-git fetch origin main pull/12327/head:pr12327
-git checkout -B bench-kearuga pr12327
-git merge --no-edit origin/main
-# Optional (+13% C1 code / +16% tg128 over unpatched): apply DFlash2 cublasLt + pruned-head patch
-git apply /path/to/repo/patches/wave3-dflash2-cublaslt-pruned.patch
+All-in-one serving branch (`0xWhiteMage/TensorFold:serve/kearuga-qwen4-fitq2-dflash2` @ `eefe98f7a` — combines `kearuga-qwen4-fitq2`, tested upstream `1272373b1b`, and `patches/wave3-dflash2-cublaslt-pruned.patch`):
 
+```sh
+git clone -b serve/kearuga-qwen4-fitq2-dflash2 https://github.com/0xWhiteMage/TensorFold.git
+cd TensorFold
 zig build -Dgpu=spark -Dnvcc=/usr/local/cuda/bin/nvcc
 # -> zig-out/native/bin/tensorfold-native
 ```
