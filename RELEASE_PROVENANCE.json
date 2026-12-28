@@ -82,12 +82,32 @@
   },
   "serving": {
     "measured": true,
-    "engine": "TensorFold 1.4.10 native CUDA (Kearuga branch kearuga-qwen4-fitq2)",
+    "engine": "TensorFold 1.5.0 native CUDA (#12327 + main 1272373b1b + patches/wave3-dflash2-cublaslt-pruned.patch)",
     "hardware": "one NVIDIA DGX Spark GB10 / sm_121, 121 GiB unified memory",
-    "load_time_s": 2431.0,
-    "decode_tg128_tok_s": 32.097,
-    "concurrency_4_aggregate_tok_s": 69.6969,
-    "note": "single-run descriptive benchmark; MTP drafting refused for FITQ weights; default 8192 context; no tuned draft acceleration"
+    "load_time_cold_s": 32.7,
+    "load_time_warm_s": 21.0,
+    "baseline_1_4_10_load_time_s": 2431.0,
+    "decode_tg128_plain_tok_s": 48.8,
+    "decode_tg128_dflash2_98k_par4_tok_s": 59.6,
+    "decode_tg128_dflash2_65k_par1_tok_s": 61.8,
+    "code_off_dflash2_98k_par4_tok_s": 111.64,
+    "math_on_dflash2_98k_incoai_tok_s": 87.68,
+    "concurrency_4_cli_tok_s": 107.19,
+    "concurrency_4_code_tok_s": 119.55,
+    "concurrency_8_cli_tok_s": 149.29,
+    "concurrency_8_code_tok_s": 165.10,
+    "concurrency_16_dflash2_tok_s": 187.89,
+    "concurrency_16_plain_tok_s": 202.02,
+    "concurrency_32_dflash2_tok_s": 216.40,
+    "exactness": "36/36 arms exact=True (draft vs draft:false sha 078247baac60; CLI tg128 sha ea032b3e8ed6)"
   },
-  "generated_utc": "2026-12-27"
+  "quantmark_pr": {
+    "url": "https://github.com/kindlingai/quantmark/pull/49",
+    "state": "MERGED",
+    "merged_at_utc": "2026-12-28T11:41:55Z",
+    "merge_commit": "ac033bba87dcabbf377929428f7ccbf401abb6ea",
+    "live_rank_qwen4_fast_core": "15/164",
+    "total_arms": 477
+  },
+  "generated_utc": "2026-12-28"
 }

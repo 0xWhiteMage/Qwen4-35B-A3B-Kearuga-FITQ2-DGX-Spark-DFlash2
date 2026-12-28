@@ -1,42 +1,71 @@
 # Qwen4-35B-A3B FITQ 2.0 (5.70 bpw) — serving results & levers (2026-12-28)
 
-## Measured baseline on one GB10 (TensorFold 1.4.10 CUDA, 2026-12-28)
+## Headline GB10 Progression (one NVIDIA DGX Spark GB10 / `sm_121`, 121 GiB)
 
-- Pack: `0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw` @ `3040b071…` (63.82 GiB on disk, 24.82 GiB decoder GPU weights, 38.15 GiB host-mapped exact-BF16 PLE).
-- Config: `tensorfold-native serve`, `--parallel 1` (57 lanes reported), `--context 8192`, greedy, thinking off, **no external drafter** (`--no-drafts`; MTP refused → copied drafts only, `accepted=0/0`), `libtfgrammar.so` absent.
-- Load time: **2,431.0 s (40.5 min)** after installing the pinned Qwen4 Ultra tokenizer assets (`share/tensorfold/tokenizers/qwen4-ultra/tokenizer.json`, SHA-256 `acfb8b5f…83262e`).
-- `tensorfold bench` (seed `20261220`, 128 output tokens):
-  - Single-stream `tg128`: **32.097 tok/s**, TTFT **525.5 ms**, ITL p50 **30.47 ms** / p95 **35.59 ms**.
-  - Concurrency c=1: **28.95 tok/s** aggregate (32.48 per-stream, TTFT p50 502.9 ms).
-  - Concurrency c=4: **69.70 tok/s** aggregate (19.30 per-stream, TTFT p50 752.8 / p95 1,276.3 ms, e2e p50 7.34 s), 4/4 OK.
+All runs use **[`0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw`](https://huggingface.co/0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw)** @ `3040b071…` (`weights_sha256` `d8685f46…`). **36/36** runs verified exact (`draft` vs `draft: false` SHA `078247baac60`; CLI `tg128` SHA `ea032b3e8ed6`). Raw receipts: [`../benchmarks/dflash2-sweep-20261228/`](../benchmarks/dflash2-sweep-20261228/).
 
-## Source-verified serving levers (ranked by impact)
+| Stage | Config | Cold/Warm load | `tg128` | `code_off` | `prose_off` | `json_off` | `code_on` | `math_on` | C4 (`cli` / `code`) | C8 / C16 / C32 (`cli`) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Prior baseline (`1.4.10`, FUSE) | `--no-drafts --parallel 1` | 2,431.0 s | 32.1 | — | — | — | — | — | 69.7 / — | — |
+| `1.5.0` plain (`#12327` + `main` + `#12324`) | `--no-drafts --parallel 1` | 32.7 / 21.4 s | 48.8 | 48.86 | 48.95 | 48.84 | 48.15* | 48.22* | 47.6 / 48.3 | — |
+| `1.5.0` + DFlash2 (`RadixArk`, unpriced) | `--drafter RadixArk --parallel 1` | 33.2 s | 49.6 | 77.71 | 51.52 | 63.50 | 54.45 | 61.60 | 47.7 / 68.8 | — |
+| `+ TF_QWEN4_DFLASH_PRICES_MS` (scaled) | `--drafter RadixArk --parallel 1` | 33.2 s | 52.6 | 90.57 | 64.10 | 75.45 | 66.32 | 80.75 | 51.5 / 95.5 | — |
+| `+ TF_QWEN4_DFLASH_PRICES_MS` (full7) | `--drafter RadixArk --parallel 1` | 33.2 s | 52.9 | 97.83 | 63.32 | 72.05 | 65.12 | 76.82 | 52.0 / 93.3 | — |
+| `+ cublasLt BF16` + lone prices `par4` (`f3`) | `--drafter RadixArk --parallel 4` | 33.7 s | 55.7 | 101.82 | 66.04 | 74.65 | 67.61 | 83.07 | 107.1 / **119.8** | — |
+| **`+ pruned 98,592 BF16 head` (`g5`)** | **`--drafter RadixArk --parallel 4`** | **33.6 s** | **59.6** | **111.64** | **72.51** | **80.42** | **74.84** | 80.67 | **107.2 / 119.6** | — |
+| `+ pruned 98,592 BF16 head` (`g1`, `par1`) | `--drafter RadixArk --parallel 1` | 34.0 s | 60.3 | 108.10 | 72.20 | **83.32** | **74.94** | 86.24 | 57.6 / 100.8 | — |
+| `+ pruned 98,592 BF16 head` (`g2`, `incoai`) | `--drafter incoai --parallel 1` | 34.0 s | 57.7 | 102.50 | 72.17 | 82.28 | 71.34 | **87.68** | 57.0 / 107.2 | — |
+| `+ pruned 65,536 BF16 head` (`g3`, `par1`) | `--drafter RadixArk --parallel 1` | 33.8 s | **61.8** | 102.85 | 71.58 | 79.78 | 71.94 | 87.52 | 58.4 / 97.5 | — |
+| `+ pruned 98,592` (`g7`, `par16`) | `--drafter RadixArk --parallel 16` | 45.5 s | 59.3 | 110.52 | **73.01** | 80.52 | — | — | 107.1 / 119.2 | **149.3 / 187.9** / — |
+| Plain `--parallel 16` (`e5`) | `--no-drafts --parallel 16` | 34.3 s | 46.7 | 48.06 | 48.07 | 48.12 | — | — | 110.0 / **121.6** | **156.9 / 202.0** / — |
+| DFlash2 `--parallel 32` (`e6`) | `--drafter RadixArk --parallel 32` | 39.4 s | 48.5 | 75.99 | 51.20 | 63.03 | — | — | — / — | 143.0 / 180.8 / **216.4** |
+| **`--embedding-residency host` (`g8`)** | `--parallel 4 --context 65536` | 37.2 s | 59.5 | 106.72 | 69.34 | 79.26 | 73.58 | 81.01 | 107.0 / 119.2 | — |
+| `--context 262144` (`e8`) | `--parallel 4 --context 262144` | 53.0 s | 47.8 | 77.39 | 51.36 | 63.41 | — | — | 106.1 / 115.0 | — |
 
-### TensorFold (`ashhart/TensorFold`)
+*\*`code_on` / `math_on` for plain `1.5.0` from `b0_plain_base` (`c1_plain_cli` ran the 3 off-thinking workloads).*
 
-| # | Lever | Source / upstream status | Impact / notes |
-|---:|---|---|---|
-| 1 | **`--drafter` (DFlash2) on FITQ targets** | Merged **#12043** (2026-12-28 03:48Z) in `zig/src/families/qwen4/dflash2.zig` (uses `cuda_fitq_reader.openOrLayout`, skips borrowing dense `lm_head` when `r.checkpoint.fitq != null`). | Highest speed lever. Our 32.1 tok/s run had `accepted=0/0`. Upstream #12043 reported `73.0 tok/s` avg (`79.7` code, `83.2` JSON) vs `66.4` plain on a forked FITQ 2.0 pack with 4-bit DFlash2; our 2026-12-24 FITQ 1.0 GB10 run saw `162.3 C1 / 199.1 C4` with DFlash2-8bpw. |
-| 2 | **Parallel SHA-256 shard verification** | [ashhart/TensorFold#12324](https://github.com/ashhart/TensorFold/pull/12324) (`zig/src/core/fitq2.zig` → `fitq2_verify.zig`). | Fixes the serial shard-hash loop that hashes all 63.82 GiB single-threaded before hashing all 33,164 entries multi-threaded (127.6 GiB total hashed; 2,431 s boot on FUSE). Fail-closed, 0-ULP; keeps `fitq2.zig` at 540 lines. Also move pack off FUSE to local NVMe/overlay to remove the 583 MB/s FUSE penalty. |
-| 3 | **Per-expert MTP layer-0 loading** | `native_host.zig:331` currently logs `MTP drafting is off (mtp.layers.0.mlp.experts.gate_up_proj); copied drafts remain`. | Unlocks zero-extra-download drafting using the 527 `fq4` MTP tensors (0.41 GiB) already in the pack (cf. Tandem `c030685a`). |
-| 4 | **Vectorized FITQ2 decode & FWHT** | Merged `3cc2d3790` / #12149 (`zig/src/core/fitq2_codes.zig`). | Bit-identical SIMD decode/unpack/FWHT; absorbed by rebasing onto `b70eae4ea`. |
-| 5 | **`plain8_u1` NW=8 PDL prefetch + 32-row qtr wave-fill** | Our branch commit `aa79f10bc` (`zig/kernels/cuda/fitq_t8_u1.cuh`). | Re-benchmark after rebuilding from rebased head (pod binary was `1.4.10`). |
-| 6 | **Extend `TF_QWEN4_PLE_POPULATE=1` to exact BF16 PLE** | `74d16e55f` / `ple_shards.zig` — currently **NO-OP on `.bf16`** (`packed_ple != .scaled_fp8` returns `null`). | Avoids cold demand faults across the 38.15 GiB host-mapped table (~15 s prefault on 20 GB FP8 table per upstream). |
-| 7 | **Explicit `--context` & `libtfgrammar.so`** | `qwen4_cuda.zig:207-211` defaults FITQ2 to `8192`; `tf-serve.log` warned `libtfgrammar.so` missing. | Pass `--context 65536` / `262144` explicitly; build `zig build grammar -Dxgrammar=DIR` (xgrammar v0.2.8) for structured output / `tool_choice: "required"`. |
-| 8 | **DFlash2 tuning & runtime flags** | `TF_QWEN4_DFLASH_PRICES_MS`, `TF_QWEN4_DFLASH_SHARED_2=1`, `TF_QWEN4_FUSED_ARGMAX=1`, `TF_QWEN4_AGG_PREFILL=1`, `TF_PLE_READAHEAD=1` (default), `TF_QWEN4_PLE_HOST_MIB`. | Benchmark once #12043 DFlash2 is attached. Note `TF_QWEN4_LAZY_MAPS=1` is refused for FITQ 2.0. |
-| 9 | **Policy gate: A8 activation exactness** | `ashhart/TensorFold#11417` (open). | Upstream forbids new runtime BF16→INT8 `A8` activation quantization. Clarify with maintainer whether extending main's existing FITQ 1.0 `fitq_rot.cu` IMMA/A8 pipeline is acceptable or an unquantized BF16 `mma.sync` path is required. |
-| 10 | **Context / bpw lever: `--embedding-residency host`** | `input_embedding.zig` (`0.947 GiB` BF16 `embed_tokens` = **0.232 bpw**). | Not yet checked on FITQ 2.0 path; lowers QuantMark decoder effective bpw from 6.08 to ~5.85 if supported. |
+## Measured DFlash2 Round-Cost Law & Breakdown (GB10, `sm_121`)
 
-Other open upstream context: `#12223` / `#12263` (`source_files`-less FITQ 2.0 `config.json` check — our 2.0.2 pack carries the pin, so unaffected; dead helper dropped on rebase), `#12276` (bounded pinned PLE staging across prefill chunks), `#11013`/`#6811`/`#11595`/`#11485` (open Qwen4 PRs with file overlap).
+OLS fits over `decode_s / rounds` vs `avg_w = 1 + proposed / rounds` (plain `w=1` measured `20.46 ms`):
 
-### TandemEngine (`TandemLLM/TandemEngine`)
+| DFlash2 configuration | OLS equation | Total overhead vs plain `w=1` | `DFLASH_TIME` (`submit / gpu / d2h`) |
+|---|---|---:|---:|
+| Stock `rowdot_tiles` (`248,320` vocab, `n=30`, `R²=0.9907`) | `35.16 + 2.01·(w−1)` ms | `14.70 ms` | — |
+| **`cublasLt` BF16** (`248,320` vocab, `g0`) | `34.15 + 1.85·(w−1)` ms | `13.69 ms` | `0.00 / 7.79 / 0.01 ms` |
+| **`cublasLt` BF16 + pruned `98,592`** (`g5/g1/g2/g7/g8`, `n=23`) | `31.15 + 1.86·(w−1)` ms | **`10.69 ms`** | `0.00 / 5.02 / 0.01 ms` |
+| `cublasLt` BF16 + pruned `65,536` (`g3`) | — | — | `0.00 / 4.39 / 0.01 ms` |
+| `cublasLt` BF16 + pruned `32,768` (`g4`) | — | — | `0.00 / 3.76 / 0.01 ms` |
 
-- Loader re-packs experts into **MXFP8** (`TANDEM_ENGINE_QWEN4_EXPERTS_FMT=auto` → `mxfp8`); memory estimate on 121 GiB GB10: ~38 GiB experts + 38.15 GiB PLE (`TANDEM_ENGINE_QWEN4_PLE_MODE=warm`) + ~3 GiB dense ≈ 79 GiB (fits).
-- **MTP layer-0 already wired** (`c030685a`): `--drafter mtp` with `TANDEM_ENGINE_QWEN4_MTP_DEPTH=1` and empty `TANDEM_ENGINE_QWEN4_DFLASH2_CKPT`.
-- **`--drafter dflash2`** works via Tandem's stock HF safetensors drafter loader.
-- Trade-off: MXFP8 repack characterizes 8-bit-class VRAM/speed rather than native `fq5`/`fq6`. Cold load on a prior FITQ 1.0 pack took 578.6 s on GB10.
+- **Recommended `TF_QWEN4_DFLASH_PRICES_MS` (with patch):** `20.46,22.32,24.18,26.04,27.90,29.76,31.62,33.48,10.69`
+- **Recommended `TF_QWEN4_DFLASH_PRICES_MS` (unpatched `248k`):** `20.46,22.47,24.49,26.50,28.51,30.52,32.54,34.55,14.70`
+- **Standalone cold-DRAM GB10 micro-bench (`M=8`, L2 flushed):**
+  - `cublasLt` BF16: `lm_head` (`248,320×2048`) **4.405 ms** (230.9 GB/s) + 5 DFlash2 layers **2.754 ms** = **7.159 ms total** (216.9 GB/s eff).
+  - `cublasLt` FP8 E4M3 `lm_head` (`248,320×2048`): **2.293 ms** (221.9 GB/s) — potential future −0.8 ms over BF16 `98,592` (`1.75 ms`), not wired (requires BF16→FP8 cast kernel).
+  - `tf_ink2_df2_topk16`: **0.203 ms** (`248k`) → **0.095 ms** (`98.6k`) → **0.072 ms** (`65.5k`) → **0.048 ms** (`32.8k`).
+- **Plain `w=1` per-part CUDA profile (`TF_QWEN4_PROFILE=1`, `21.70 ms` GPU / `2.92 ms` host):**
+  - `gdn` 5.34 ms (24.6%) · `head` BF16 4.39 ms (20.2%) · `hc_attention + hc_mlp` 4.22 ms (19.4%) · `experts` (`fq5/fq6`) 3.72 ms (17.1%) · `qsa` 1.86 ms (8.6%) · `shared_expert` 1.40 ms (6.5%) · `router` 0.48 ms (2.2%) · `ple` 0.18 ms (0.8%) · `draw/readout/embed` 0.11 ms (0.5%).
+- **Why `10.69 − 5.02 = 5.67 ms` remains:** target verify (`w=2..8`) bypasses `cuda_decode_graph` M=1 fast path and pays extra fixed overhead compared to graphed `w=1`.
 
-### REXL3 (`REXL3/REXL3`)
+## Verdict on Every Tested Lever
 
-- Serves **EXL3 only** — `tools/fitq_stream_pack.py` is a **lossy re-quantization** (CPU BF16 decode → whole-bit 1–8 EXL3 via `libgb_quant.so`), so KL/top-1 must be re-measured after conversion.
-- Once bridged, the pack runs on REXL3's sealed `qwen4-35b-a3b` runtime (`--spec mtp` or `--spec auto --draft <dflash2-exl3>`, `--prefix-cache on`, `--slots 16`, `--max-model-len 262144`). Reference on a *different* pack (`sage-rexl3-5.89`, v0.1.4, GB10, 2026-12-25): DFlash2 lifted thinking-on code C1/C4 from `90.9/179.0` to `103.8/221.2` tok/s.
+| Lever | Result | Keep / Skip |
+|---|---|---|
+| **Parallel shard SHA-256 (`#12324`) + local overlay** | Boot `2,431.0 s → 32.7 s` cold / `21.0 s` warm (**74–116× faster**) | **KEEP (default)** |
+| **DFlash2 `--drafter` (`#12043`, `RadixArk` vs `incoai`)** | `RadixArk` wins `code_off` (`111.6` vs `102.5`), `code_on` (`74.9` vs `71.3`), `json_off` (`83.3` vs `82.3`), `tg128` (`60.3` vs `57.7`); `incoai` wins `math_on` (`87.7` vs `86.2`) | **KEEP (`RadixArk` default, `incoai` alt)** |
+| **`TF_QWEN4_DFLASH_PRICES_MS` (measured OLS)** | Unpriced defaults draft only `1.5–2.6` of `7` tokens/round; measured prices jump `code_off` **+26%**, `math_on` **+34%**, `prose_off` **+24%** | **KEEP** |
+| **`patches/wave3-dflash2-cublaslt-pruned.patch`** (`cublasLt` BF16 + `pruned_vocab.stock` `98,592` + lone prices for `parallel>1`) | `DFLASH_TIME` `~9.5 ms → 7.79 ms → 5.02 ms`; `code_off` `98.3 → 102.0 → 111.64 tok/s`, `tg128` `52.7 → 55.2 → 60.3 tok/s`; `100%` exact | **KEEP (`98,592` sweet spot)** |
+| **`TF_QWEN4_PLE_POPULATE=1` (`#12362`, exact-BF16)** | Prefaults **40.96 GB** in **230–385 ms** (par1/4); eliminates cold page faults (auto-skips safely at `par32` when room < table) | **KEEP** |
+| **`TF_QWEN4_FAST_PROJ`** | Auto-on (`1`) = **48.9** vs `0` = **38.2 tok/s** (**+28.0%**) | **KEEP (default)** |
+| **`TF_QWEN4_AGG_PREFILL=1`** | C16 `187.11` vs `185.93` (+0.6%), TTFT p50 `881.5` vs `887.7 ms` | **KEEP (with `parallel>1`)** |
+| **`--embedding-residency host`** | Works on FITQ 2.0 (`g8` / `e7`); `59.5 tok/s` `tg128`, `106.7` `code_off`, `119.2` C4 — frees **0.947 GiB GPU VRAM** (`eff_bpw` **6.084 → 5.852**) | **KEEP (optional VRAM/bpw lever)** |
+| **`--context 65536` / `262144`** | Both boot & serve cleanly (`37.2 s` / `53.0 s` load, C4 `107.0` / `106.1 tok/s`) | **KEEP (explicit flag)** |
+| **`TF_QWEN4_DFLASH_VOCAB=65536` / `32768`** | `65k` wins `tg128` (`61.8`) & `math_on` (`87.5`) but loses `code_off` (`102.9` vs `111.6`); `32k` loses acceptance across all domains | **`98,592` default; `65,536` optional** |
+| **`TF_QWEN4_FUSED_ARGMAX=1`** | **47.48 vs 48.86 tok/s (−2.8% SLOWER)** on CUDA GB10 FITQ 2.0 | **SKIP (`0`)** |
+| **`TF_QWEN4_DFLASH_SHARED_2=1`** | Refused: `UnpricedSharedDrafts: no shared-round cost table` | **SKIP (blocked upstream)** |
+| **Scale healing v1 / v2** | Both lost on official QuantMark top-1 (−0.125 / −0.090 pt) | **SKIP (reverted)** |
+| **MTP layer-0 / Eagle** | Owner selected pure DFlash2; MTP refused on FITQ2 (`native_host.zig:331`) | **OUT OF SCOPE** |
+
+## Other Engines (Context Only — Not Benchmarked on This Pack)
+
+- **TandemEngine (`TandemLLM/TandemEngine#195`):** repacks experts into **MXFP8** (~79 GiB total on GB10); `--drafter dflash2` supported, CPU suite 449/451 ok.
+- **REXL3 (`REXL3/REXL3#273/#274`):** lossy streaming conversion FITQ 2.0 → EXL3; requires re-measuring KL/top-1.

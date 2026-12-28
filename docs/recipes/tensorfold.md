@@ -1,63 +1,123 @@
 # TensorFold recipe — Qwen4-35B-A3B Kearuga FITQ 2.0 (5.70 bpw)
 
-Serves **[0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw](https://huggingface.co/0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw)** natively through TensorFold's `families/qwen4` backend on CUDA (DGX Spark GB10 / `sm_121`) or Metal. No flag selects FITQ 2.0 — TensorFold detects it from `fitq_manifest.json` and `config.json` (`quantization_config.quant_method == "fitq"`).
+Serves **[`0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw`](https://huggingface.co/0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw)** natively through TensorFold's `families/qwen4` backend on CUDA (DGX Spark GB10 / `sm_121`) with **DFlash2 speculative decoding** (`#12043`). No flag selects FITQ 2.0 — TensorFold detects it from `fitq_manifest.json` and `config.json` (`quantization_config.quant_method == "fitq"`).
 
-- **Parallel shard verify PR:** [ashhart/TensorFold#12324](https://github.com/ashhart/TensorFold/pull/12324) (`0xWhiteMage/TensorFold:perf/fitq2-parallel-shard-verify` @ `386bc96d5`)
-- **Draft Qwen4 FITQ 2.0 PR:** [ashhart/TensorFold#12327](https://github.com/ashhart/TensorFold/pull/12327) (`0xWhiteMage/TensorFold:kearuga-qwen4-fitq2` @ `a88dee86`, all 600-line & lean checks clean)
-- **Related upstream:** [#11417](https://github.com/ashhart/TensorFold/issues/11417#issuecomment-8141165433) (FITQ 2.0 stack & A8 policy gate), `#12043` (merged 2026-12-28: DFlash2 `--drafter` on FITQ targets), `#12149` (merged: vectorized FITQ2 decode/FWHT)
+- **Merged upstream features used in our GB10 sweep (`1272373b1b`):** `#12043` (DFlash2 `--drafter` on FITQ), `#12149` (SIMD FITQ2 decode/FWHT), `#12362` (`TF_QWEN4_PLE_POPULATE=1` for exact-BF16 PLE), `#12200`, `#12263`, `#11440`, `#11041`, `#10256`.
+- **Parallel shard verify PR:** [ashhart/TensorFold#12324](https://github.com/ashhart/TensorFold/pull/12324) (`386bc96d5`) — drops cold boot from **2,431 s → 32.7 s** (warm **21.0 s**).
+- **Draft Qwen4 FITQ 2.0 PR:** [ashhart/TensorFold#12327](https://github.com/ashhart/TensorFold/pull/12327) (`a88dee86`).
+- **Peak DFlash2 speedup patch:** [`../../patches/wave3-dflash2-cublaslt-pruned.patch`](../../patches/wave3-dflash2-cublaslt-pruned.patch) (`cublasLt` BF16 `M>=2`, pruned stock `98,592` BF16 draft head via `pruned_vocab.zig`, lone prices enabled for `--parallel > 1`, optional `TF_QWEN4_DFLASH_TIME=1`).
 
-## Build
-
-Requires **Zig 0.17.0** (`.zig-version`) and **CUDA 13 `nvcc`**:
+## 1. Build (Zig 0.17.0 + CUDA 13)
 
 ```sh
-git clone https://github.com/0xWhiteMage/TensorFold.git
+git clone https://github.com/ashhart/TensorFold.git
 cd TensorFold
-git checkout kearuga-qwen4-fitq2
+git fetch origin main pull/12327/head:pr12327
+git checkout -B bench-kearuga pr12327
+git merge --no-edit origin/main
+# Optional (+13% C1 code / +16% tg128 over unpatched): apply DFlash2 cublasLt + pruned-head patch
+git apply /path/to/repo/patches/wave3-dflash2-cublaslt-pruned.patch
+
 zig build -Dgpu=spark -Dnvcc=/usr/local/cuda/bin/nvcc
 # -> zig-out/native/bin/tensorfold-native
 ```
 
 Do **not** pass `-Dflashnext-qwen4-moe`: FITQ 2.0 routes only through `families/qwen4`, and the `-Dgpu` product set refuses that flag.
 
-## Fetch the pack
+**Tokenizer asset gotcha:** `zig build -Dgpu=spark` does **not** install `share/tensorfold/tokenizers/qwen4-ultra/{tokenizer.json,chat_template.jinja}`. Copy both files from `Qwen/Qwen4-35B-A3B` (`tokenizer-compat/`, dereferenced) and verify SHA-256:
+
+- `tokenizer.json`: `acfb8b5f1aefe5b6705cb33f4bd82e0525efcd6c26658f26a15397696983262e`
+- `chat_template.jinja`: `33d8fe1cbc49b3320af4afe54b00b9cb14dbf26745e2284fa601bbf46eb958e0`
+
+## 2. Fetch target pack + DFlash2 drafter
 
 ```sh
 hf download 0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw \
-  --local-dir ./Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw
-python -m fitq.cli verify ./Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw
+  --local-dir ./models/kearuga-fitq2
+python -m fitq.cli verify ./models/kearuga-fitq2
+
+# Best all-around BF16 DFlash2 drafter (model.safetensors, 754 MiB)
+hf download RadixArk/Qwen4-35B-A3B-Dflash2 \
+  --local-dir ./models/dflash2-radixark-bf16
+
+# Optional alternative (slightly faster on math_on: 87.7 vs 86.2 tok/s)
+hf download incoai/Qwen4-35B-A3B-DFlash2 \
+  --local-dir ./models/dflash2-incoai-bf16
 ```
 
-## Serve (measured baseline, plain decode)
+Place `./models/kearuga-fitq2` on local NVMe/overlay (avoid FUSE — FUSE slowed shard checks to ~583 MB/s).
+
+## 3. Serve — Best DFlash2 Recipes on One GB10 (`[PROVEN]`)
+
+### A. Best all-around interactive + concurrent (`--parallel 4`, `g5_v98k_rx_par4`)
+
+With [`wave3-dflash2-cublaslt-pruned.patch`](../../patches/wave3-dflash2-cublaslt-pruned.patch) applied:
 
 ```sh
-zig-out/native/bin/tensorfold-native serve ./Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw \
+export TF_QWEN4_PLE_POPULATE=1
+export TF_QWEN4_AGG_PREFILL=1
+export TF_QWEN4_DFLASH_CUBLAS=1
+export TF_QWEN4_DFLASH_VOCAB=98592
+export TF_QWEN4_DFLASH_PRICES_MS="20.46,22.32,24.18,26.04,27.90,29.76,31.62,33.48,10.69"
+
+zig-out/native/bin/tensorfold-native serve ./models/kearuga-fitq2 \
   --name kearuga-fitq2 \
-  --parallel 1 \
-  --context 8192 \
-  --temperature 0 \
-  --no-drafts
+  --drafter ./models/dflash2-radixark-bf16 \
+  --parallel 4 \
+  --context 65536 \
+  --temperature 0
 ```
 
-- **Context.** Default for FITQ 2.0 on CUDA is `8192`; pass `--context 0` for trained context or an explicit window (`65536`, `262144`).
-- **Drafts / DFlash2.** On the measured tree, MTP drafting is refused for FITQ (`MTP drafting is off … copied drafts remain`), so `--no-drafts` keeps logs clean. Upstream **`#12043`** (merged 2026-12-28) enables `--drafter` (DFlash2) on FITQ targets — re-test with a DFlash2 drafter after rebasing.
-- **Tokenizer asset gotcha.** `zig build -Dgpu=spark` does **not** install `share/tensorfold/tokenizers/qwen4-ultra/{tokenizer.json,chat_template.jinja}`. On a source build that hits `FileNotFound`, copy those two files (matching SHA-256 `acfb8b5f…83262e` and `33d8fe1c…eb958e0`) into `zig-out/native/share/tensorfold/tokenizers/qwen4-ultra/`.
-- **Optional env vars.** No FITQ-specific env var is required. `TF_QWEN4_FUSED_ARGMAX=1`, `TF_QWEN4_PLE_HOST_MIB=N`, `TF_QWEN4_PROFILE=N`. **`TF_QWEN4_LAZY_MAPS=1` is refused** for FITQ 2.0.
-- **Grammar.** Build `zig build grammar -Dxgrammar=DIR` (xgrammar v0.2.8) if you need `libtfgrammar.so` for structured output / `tool_choice: "required"`.
+*(Add `--embedding-residency host` to move the 0.947 GiB BF16 `embed_tokens` off GPU — lowers effective decoder bpw `6.084 → 5.852` at virtually identical speed: `59.5 tok/s` `tg128`, `106.7` `code_off`, `119.2` C4 code.)*
 
-## Measured on one GB10 (`[PROVEN]`, 2026-12-27)
+### B. Unpatched `#12327 + origin/main` (no `wave3` patch)
 
-TensorFold 1.4.10 CUDA, plain decode (`--no-drafts`, `accepted=0/0`, default context `8192`, 57 lanes), load `2,431.0 s` (serial SHA-256 over FUSE; addressed by `#12324` + local NVMe). `tensorfold bench` (seed `20261220`, greedy, 128 output tokens, thinking off):
+Use `--parallel 1` if you need `TF_QWEN4_DFLASH_PRICES_MS` on stock upstream (`dflash2_prices.zig` checks `d.entries.len == 1`):
 
-- `tg128`: **32.097 tok/s**, TTFT **525.5 ms**, ITL p50 **30.47 ms** / p95 **35.59 ms**
-- Concurrency c=1: **28.95 tok/s** aggregate (32.48 per-stream, TTFT p50 502.9 ms)
-- Concurrency c=4: **69.70 tok/s** aggregate (19.30 per-stream, TTFT p50 752.8 / p95 1,276.3 ms, e2e p50 7.34 s), 4/4 ok
+```sh
+TF_QWEN4_PLE_POPULATE=1 \
+TF_QWEN4_DFLASH_PRICES_MS="20.46,22.47,24.49,26.50,28.51,30.52,32.54,34.55,14.70" \
+zig-out/native/bin/tensorfold-native serve ./models/kearuga-fitq2 \
+  --name kearuga-fitq2 \
+  --drafter ./models/dflash2-radixark-bf16 \
+  --parallel 1 \
+  --context 8192 \
+  --temperature 0
+```
 
-Receipts: [../../benchmarks/tf-bench-decode.json](../../benchmarks/tf-bench-decode.json), [../../benchmarks/tf-bench-conc.json](../../benchmarks/tf-bench-conc.json), [../../benchmarks/tf-health.json](../../benchmarks/tf-health.json).
+### C. High-concurrency server (`--parallel 16` or `32`)
+
+Use `--parallel 16` with `TF_QWEN4_AGG_PREFILL=1` (`187.9 tok/s` C16 DFlash2 + `110.5 tok/s` lone `code_off` with patch; or `--no-drafts` for `202.0 tok/s` plain C16). `--parallel 32` reached `216.4 tok/s` aggregate (`32/32` OK; `TF_QWEN4_PLE_POPULATE=1` gracefully skips if free room < 40.96 GB).
+
+### Flags to skip / caveats
+
+- **Do NOT set `TF_QWEN4_FUSED_ARGMAX=1`:** measured **−2.8% slower** on GB10 CUDA (`47.48` vs `48.86 tok/s`).
+- **Do NOT set `TF_QWEN4_DFLASH_SHARED_2=1`:** refused with `UnpricedSharedDrafts: no shared-round cost table`.
+- **Do NOT set `TF_QWEN4_LAZY_MAPS=1`:** refused for FITQ 2.0.
+- **Grammar:** build `zig build grammar -Dxgrammar=DIR` (xgrammar v0.2.8) if you need `libtfgrammar.so` for structured output / `tool_choice: "required"`.
+- **Full context:** `--context 262144` loads in `53.0 s` and served `106.1 tok/s` C4 (`e8_rx_ctx262k`).
+
+## 4. Measured Speed Table (One GB10, 2026-12-28, `[PROVEN]`)
+
+Full 36-arm matrix and raw receipts: [`../../benchmarks/dflash2-sweep-20261228/`](../../benchmarks/dflash2-sweep-20261228/) and [`../serving-levers.md`](../serving-levers.md). Every drafted run matched `draft: false` byte-exact (`sha=078247baac60`) and CLI `tg128` (`sha=ea032b3e8ed6`).
+
+| Config | Load | `tg128` | `code_off` | `prose_off` | `json_off` | `code_on` | `math_on` | C4 (`cli`/`code`) | C8/C16/C32 (`cli`) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Prior `1.4.10` plain (FUSE) | 2,431 s | 32.1 | — | — | — | — | — | 69.7 / — | — |
+| `1.5.0` plain (`c1`) | 21.4 s | 48.8 | 48.86 | 48.95 | 48.84 | — | — | 47.6 / 48.3 | — |
+| `1.5.0` DF2 `RadixArk` unpriced (`c5`) | 33.2 s | 49.6 | 77.71 | 51.52 | 63.50 | 54.45 | 61.60 | 47.7 / 68.8 | — |
+| `1.5.0` DF2 `RadixArk` full7 prices (`c7`) | 33.2 s | 52.9 | 97.83 | 63.32 | 72.05 | 65.12 | 76.82 | 52.0 / 93.3 | — |
+| `+ wave3` `cublasLt` BF16 `248k` (`g0`) | 36.4 s | 55.2 | 102.04 | 66.85 | 74.46 | 67.05 | 80.86 | 55.0 / 95.1 | — |
+| **`+ wave3` `cublasLt` + `98,592` `par4` (`g5`)** | **33.6 s** | **59.6** | **111.64** | **72.51** | **80.42** | **74.84** | 80.67 | **107.2 / 119.6** | — |
+| `+ wave3` `cublasLt` + `98,592` `incoai` `par1` (`g2`) | 34.0 s | 57.7 | 102.50 | 72.17 | 82.28 | 71.34 | **87.68** | 57.0 / 107.2 | — |
+| `+ wave3` `cublasLt` + `65,536` `par1` (`g3`) | 33.8 s | **61.8** | 102.85 | 71.58 | 79.78 | 71.94 | 87.52 | 58.4 / 97.5 | — |
+| `+ wave3` `cublasLt` + `98,592` `par16` (`g7`) | 45.5 s | 59.3 | 110.52 | **73.01** | 80.52 | — | — | 107.1 / 119.2 | **149.3 / 187.9** / — |
+| `+ wave3` `par4` `--embedding-residency host` `65k` (`g8`) | 37.2 s | 59.5 | 106.72 | 69.34 | 79.26 | 73.58 | 81.01 | 107.0 / 119.2 | — |
+| Plain `par16` (`e5`) / DF2 `par32` (`e6`) | 34.3 / 39.4 s | 46.7 / 48.5 | 48.1 / 76.0 | 48.1 / 51.2 | 48.1 / 63.0 | — | — | 110.0 / 121.6 | 156.9 / **202.0** / **216.4** |
 
 ## PR `#12327` verification notes
 
-- Commit `a88dee86` brought `build.zig` (600), `engine.zig` (599), `metal_gpu.zig` (599), and `metal_gpu_fast.zig` (463) within the 600-line rule (`zig/build/metal_fitq2_host.zig`, `metal_gpu_fitq2.zig`, `metal_gpu_loop4hc.zig`).
+- Commit `a88dee86` brought `build.zig` (600), `engine.zig` (599), `metal_gpu.zig` (599), and `metal_gpu_fast.zig` (463) within the 600-line rule.
 - `pr_check.py --base d6ade12a… --pr 12327`: 0 errors, 3 inherited warnings.
 - Host test suites green on Zig 0.17.0 (`test-fitq-host`, `test-fitq2-host`, `test-metal-fitq*-host`, `test-qwen4-cuda-fitq-host`, `test-qwen4-metal-admission-host`, `test-qwen4-int8-prefill-host`, `test-qwen4-host`).
 - Open maintainer policy gate (`#11417`): clarify whether extending main's existing FITQ 1.0 A8 activation pipeline is accepted before taking `#12327` out of draft.

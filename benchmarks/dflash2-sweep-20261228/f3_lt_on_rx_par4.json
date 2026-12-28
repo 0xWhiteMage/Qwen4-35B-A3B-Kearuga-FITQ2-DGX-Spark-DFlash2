@@ -1,0 +1,612 @@
+{
+  "tag": "f3_lt_on_rx_par4",
+  "health": {
+    "status": "ok",
+    "model": "kearuga-fitq2",
+    "model_ids": [
+      "kearuga-fitq2"
+    ],
+    "max_batch_size": 4,
+    "policy": "Qwen4 FITQ 2.0 projections and routed experts with bf16 activations",
+    "warming": false,
+    "memory": {},
+    "live": {
+      "connections": 0,
+      "waiting": 0,
+      "decode_tokens_per_second": 0.0,
+      "prefill_tokens_per_second": 0.0
+    },
+    "capacity": {
+      "lanes": 4,
+      "estimated_streams": {
+        "4096": 59,
+        "16384": 48,
+        "32768": 38
+      },
+      "queue_depth": null,
+      "queue_depth_advised": 32,
+      "decode_gap_ms": 0
+    },
+    "version": "1.5.0",
+    "backend": "cuda",
+    "device": "NVIDIA GB10"
+  },
+  "load_s": 33.7,
+  "context": 8192,
+  "lanes": 4,
+  "cli_decode_rc": 0,
+  "cli_decode": {
+    "schema_version": 1,
+    "kind": "tensorfold-bench-v1",
+    "tensorfold_version": "1.5.0",
+    "suite": "decode",
+    "suite_sha256": "ceb1c962bf9f61c84df2658bf4eef31a678c71462a254abe290594e6515bee98",
+    "seed": 20261220,
+    "command": "tensorfold bench --url 'http://127.0.0.1:8899' --model 'kearuga-fitq2' --suite decode --max-tokens 128 --seed 20261220 --timeout 300",
+    "target": {
+      "url": "http://127.0.0.1:8899",
+      "model": "kearuga-fitq2",
+      "version": "1.5.0",
+      "backend": "cuda",
+      "device": "NVIDIA GB10",
+      "max_batch_size": 4,
+      "peak_memory_bytes": null,
+      "active_memory_bytes": null,
+      "memory_limit_bytes": null,
+      "revision": null,
+      "config_sha256": "6e22a14f254d097f0ba7ab49520f9a576a1a3e01b27cb58127f5acf606a0640b",
+      "tokenizer_sha256": "ec35631e72780e978f90f79b15336abf0ff5f89b100662ebc2ebe5b73da7bed6",
+      "quantization": null,
+      "cpu_model": null,
+      "gpu_name": "NVIDIA GB10",
+      "gpu_count": 1,
+      "system_memory_bytes": 130593886208,
+      "health_ok": true
+    },
+    "compare_url": null,
+    "settings": {
+      "max_tokens": 128,
+      "timeout_s": 300,
+      "seed": 20261220
+    },
+    "prefill": [],
+    "decode": {
+      "name": "tg128",
+      "prompt_tokens": 56,
+      "completion_tokens": 128,
+      "ttft_ms": 137.7592,
+      "decode_ms": 2281.2868,
+      "decode_tok_s": 55.6531,
+      "server_decode_tok_s": 55.6531,
+      "itl_p50_ms": 40.4115,
+      "itl_p95_ms": 45.7692,
+      "itl_mean_ms": 40.0226,
+      "token_sha256": "ea032b3e8ed6edec68614f27c5258453a82af7720ec396a9cbb53b1d3fd9537e",
+      "content_sha256": "c08f04ba3bfd1c2b7114ac1401f9a176ffcb1ff5cd9e33b50ce37e42be2e9d38",
+      "token_evidence": "token_ids",
+      "drafts_enabled": true,
+      "spec_rounds": 57,
+      "spec_drafted": 196,
+      "spec_accepted": 70,
+      "ok": true,
+      "error": null
+    },
+    "concurrency": [],
+    "cache": null,
+    "exactness": null,
+    "errors": 0,
+    "token_sha256": "ea032b3e8ed6edec68614f27c5258453a82af7720ec396a9cbb53b1d3fd9537e",
+    "exact": null,
+    "verdict": "PASS",
+    "id": "bench-1798469779-066226cc",
+    "created": 1798469779,
+    "finished": 1798469782,
+    "mode": "profile",
+    "status": "done",
+    "model": "kearuga-fitq2",
+    "engine": "TensorFold 1.5.0",
+    "studio": "tensorfold-bench/1",
+    "max_concurrency": 1,
+    "protocol": {
+      "temperature": 0.0,
+      "top_p": 1.0,
+      "warmup_tokens": 0,
+      "thinking": "off (enable_thinking=false)",
+      "output_format": "plain text"
+    },
+    "machine": {
+      "chip": "NVIDIA GB10",
+      "backend": "cuda",
+      "ram_bytes": 130593886208,
+      "tensorfold_version": "1.5.0"
+    },
+    "hardware": null,
+    "memory": null,
+    "summary": {
+      "overall": {
+        "prompts": 1,
+        "tokens": 128,
+        "tps": 55.6531,
+        "tps_paired": null,
+        "tps_no_drafts": null,
+        "gain": null,
+        "gain_pairs": 0,
+        "ttft": 0.1378,
+        "prefill_s": null,
+        "gap_p50": 0.0404,
+        "gap_p95": 0.0458,
+        "acceptance": 0.3571,
+        "checked": 0,
+        "exact": 0,
+        "errors": 0
+      },
+      "suites": {
+        "decode": {
+          "prompts": 1,
+          "tokens": 128,
+          "tps": 55.6531,
+          "tps_paired": null,
+          "tps_no_drafts": null,
+          "gain": null,
+          "gain_pairs": 0,
+          "ttft": 0.1378,
+          "prefill_s": null,
+          "gap_p50": 0.0404,
+          "gap_p95": 0.0458,
+          "acceptance": 0.3571,
+          "checked": 0,
+          "exact": 0,
+          "errors": 0
+        }
+      },
+      "sweep": [],
+      "load": []
+    },
+    "results": [
+      {
+        "suite": "decode",
+        "prompt": "tg128",
+        "draft": true,
+        "error": null,
+        "text": "",
+        "same": null,
+        "compared_by": null,
+        "m": {
+          "tokens": 128,
+          "tps": 55.6531,
+          "ttft": 0.1378,
+          "prefill_s": null,
+          "gap_p50": 0.0404,
+          "gap_p95": 0.0458,
+          "sha": "ea032b3e8ed6edec68614f27c5258453a82af7720ec396a9cbb53b1d3fd9537e",
+          "runtime": {
+            "drafts": true,
+            "drafted": 196,
+            "accepted": 70
+          }
+        }
+      }
+    ],
+    "notes": [
+      "reproduce: tensorfold bench --url 'http://127.0.0.1:8899' --model 'kearuga-fitq2' --suite decode --max-tokens 128 --seed 20261220 --timeout 300"
+    ]
+  },
+  "cli_concurrency_rc": 0,
+  "cli_concurrency": {
+    "schema_version": 1,
+    "kind": "tensorfold-bench-v1",
+    "tensorfold_version": "1.5.0",
+    "suite": "concurrency",
+    "suite_sha256": "e208dd19e57259660251dd0cd1c5eecd01417806ae8b1b959e213d57e86100c0",
+    "seed": 20261220,
+    "command": "tensorfold bench --url 'http://127.0.0.1:8899' --model 'kearuga-fitq2' --suite concurrency --concurrency 1,2,4 --max-tokens 128 --seed 20261220 --timeout 300",
+    "target": {
+      "url": "http://127.0.0.1:8899",
+      "model": "kearuga-fitq2",
+      "version": "1.5.0",
+      "backend": "cuda",
+      "device": "NVIDIA GB10",
+      "max_batch_size": 4,
+      "peak_memory_bytes": null,
+      "active_memory_bytes": null,
+      "memory_limit_bytes": null,
+      "revision": null,
+      "config_sha256": "6e22a14f254d097f0ba7ab49520f9a576a1a3e01b27cb58127f5acf606a0640b",
+      "tokenizer_sha256": "ec35631e72780e978f90f79b15336abf0ff5f89b100662ebc2ebe5b73da7bed6",
+      "quantization": null,
+      "cpu_model": null,
+      "gpu_name": "NVIDIA GB10",
+      "gpu_count": 1,
+      "system_memory_bytes": 130593886208,
+      "health_ok": true
+    },
+    "compare_url": null,
+    "settings": {
+      "max_tokens": 128,
+      "timeout_s": 300,
+      "seed": 20261220
+    },
+    "prefill": [],
+    "decode": null,
+    "concurrency": [
+      {
+        "concurrency": 1,
+        "requests_total": 1,
+        "requests_ok": 1,
+        "requests_failed": 0,
+        "retries": 0,
+        "wall_ms": 2327.2959,
+        "total_completion_tokens": 128,
+        "aggregate_tok_s": 54.9995,
+        "per_stream_tok_s": 57.0934,
+        "ttft_p50_ms": 100.9568,
+        "ttft_p95_ms": 100.9568,
+        "e2e_p50_ms": 2325.4037,
+        "e2e_p95_ms": 2325.4037,
+        "first_error": null
+      },
+      {
+        "concurrency": 2,
+        "requests_total": 2,
+        "requests_ok": 2,
+        "requests_failed": 0,
+        "retries": 0,
+        "wall_ms": 3652.6098,
+        "total_completion_tokens": 256,
+        "aggregate_tok_s": 70.0869,
+        "per_stream_tok_s": 36.9649,
+        "ttft_p50_ms": 208.8782,
+        "ttft_p95_ms": 253.7822,
+        "e2e_p50_ms": 3644.5849,
+        "e2e_p95_ms": 3644.8849,
+        "first_error": null
+      },
+      {
+        "concurrency": 4,
+        "requests_total": 4,
+        "requests_ok": 4,
+        "requests_failed": 0,
+        "retries": 0,
+        "wall_ms": 4781.2285,
+        "total_completion_tokens": 512,
+        "aggregate_tok_s": 107.0854,
+        "per_stream_tok_s": 28.5613,
+        "ttft_p50_ms": 277.0766,
+        "ttft_p95_ms": 409.2664,
+        "e2e_p50_ms": 4755.6439,
+        "e2e_p95_ms": 4772.1531,
+        "first_error": null
+      }
+    ],
+    "cache": null,
+    "exactness": null,
+    "errors": 0,
+    "token_sha256": "",
+    "exact": null,
+    "verdict": "PASS",
+    "id": "bench-1798469782-1116f1b1",
+    "created": 1798469782,
+    "finished": 1798469793,
+    "mode": "load",
+    "status": "done",
+    "model": "kearuga-fitq2",
+    "engine": "TensorFold 1.5.0",
+    "studio": "tensorfold-bench/1",
+    "max_concurrency": 4,
+    "protocol": {
+      "temperature": 0.0,
+      "top_p": 1.0,
+      "warmup_tokens": 0,
+      "thinking": "off (enable_thinking=false)",
+      "output_format": "plain text"
+    },
+    "machine": {
+      "chip": "NVIDIA GB10",
+      "backend": "cuda",
+      "ram_bytes": 130593886208,
+      "tensorfold_version": "1.5.0"
+    },
+    "hardware": null,
+    "memory": null,
+    "summary": {
+      "overall": {
+        "prompts": 0,
+        "tokens": 0,
+        "tps": null,
+        "tps_paired": null,
+        "tps_no_drafts": null,
+        "gain": null,
+        "gain_pairs": 0,
+        "ttft": null,
+        "prefill_s": null,
+        "gap_p50": null,
+        "gap_p95": null,
+        "acceptance": null,
+        "checked": 0,
+        "exact": 0,
+        "errors": 0
+      },
+      "suites": {},
+      "sweep": [],
+      "load": [
+        {
+          "concurrency": 1,
+          "requests": 1,
+          "errors": 0,
+          "total_tps": 54.9995,
+          "per_request_tps": 57.0934,
+          "ttft_p50": 0.101,
+          "ttft_p95": 0.101
+        },
+        {
+          "concurrency": 2,
+          "requests": 2,
+          "errors": 0,
+          "total_tps": 70.0869,
+          "per_request_tps": 36.9649,
+          "ttft_p50": 0.2089,
+          "ttft_p95": 0.2538
+        },
+        {
+          "concurrency": 4,
+          "requests": 4,
+          "errors": 0,
+          "total_tps": 107.0854,
+          "per_request_tps": 28.5613,
+          "ttft_p50": 0.2771,
+          "ttft_p95": 0.4093
+        }
+      ]
+    },
+    "results": [],
+    "notes": [
+      "reproduce: tensorfold bench --url 'http://127.0.0.1:8899' --model 'kearuga-fitq2' --suite concurrency --concurrency 1,2,4 --max-tokens 128 --seed 20261220 --timeout 300"
+    ]
+  },
+  "workload": {
+    "code_off": {
+      "id": "chatcmpl-40098479a7a2ab3000b964a47aecff7f",
+      "prompt_tokens": 61,
+      "completion_tokens": 400,
+      "ttft_s": 0.1237,
+      "decode_s": 3.9185,
+      "elapsed_s": 4.0423,
+      "decode_tok_s": 101.82,
+      "e2e_tok_s": 98.95,
+      "finish": "length",
+      "text_sha": "eba398b0effdcb82",
+      "content_sha": "8917d5d20bb70264",
+      "preview": "```python\\n\"\"\"LRU Cache implementation using a doubly linked list and hash map for O(1) operations.\"\"\"\\n\\nfrom __future__ i",
+      "srv": {
+        "tokens": 400,
+        "sha": "c04e55b73029",
+        "finish": "length",
+        "rounds": 85,
+        "accepted": 314,
+        "proposed": 537,
+        "ttft_s": 0.122,
+        "decode_s": 3.919,
+        "srv_tok_s": 101.8
+      }
+    },
+    "prose_off": {
+      "id": "chatcmpl-b3e6512df45327e806f0a035312bdf0c",
+      "prompt_tokens": 55,
+      "completion_tokens": 400,
+      "ttft_s": 0.1274,
+      "decode_s": 6.0415,
+      "elapsed_s": 6.1689,
+      "decode_tok_s": 66.04,
+      "e2e_tok_s": 64.84,
+      "finish": "length",
+      "text_sha": "b7cb26f72cc93c55",
+      "content_sha": "4ebf6bd01a72532f",
+      "preview": "# Speculative Decoding: Exact Distribution Preservation\\n\\n## The Core Problem\\n\\nWe want to generate tokens from a large **",
+      "srv": {
+        "tokens": 400,
+        "sha": "684b076ae665",
+        "finish": "length",
+        "rounds": 146,
+        "accepted": 253,
+        "proposed": 592,
+        "ttft_s": 0.125,
+        "decode_s": 6.041,
+        "srv_tok_s": 66.0
+      }
+    },
+    "json_off": {
+      "id": "chatcmpl-82e0e64b1d7f7d42f026e6054a994650",
+      "prompt_tokens": 67,
+      "completion_tokens": 400,
+      "ttft_s": 0.1317,
+      "decode_s": 5.3453,
+      "elapsed_s": 5.477,
+      "decode_tok_s": 74.65,
+      "e2e_tok_s": 73.03,
+      "finish": "length",
+      "text_sha": "891e23c45e6e2f0c",
+      "content_sha": "1a9078f10d611015",
+      "preview": "```json\\n{\\n  \"pipeline_name\": \"rust-cuda-ci\",\\n  \"triggers\": {\\n    \"branches\": [\"main\", \"develop\", \"release/*\"],\\n    \"even",
+      "srv": {
+        "tokens": 400,
+        "sha": "f9cea9b2cfea",
+        "finish": "length",
+        "rounds": 120,
+        "accepted": 279,
+        "proposed": 680,
+        "ttft_s": 0.13,
+        "decode_s": 5.345,
+        "srv_tok_s": 74.6
+      }
+    },
+    "code_on": {
+      "id": "chatcmpl-8b167bb8d72bc53fa78aae094b670f2e",
+      "prompt_tokens": 59,
+      "completion_tokens": 512,
+      "ttft_s": 0.1985,
+      "decode_s": 7.5585,
+      "elapsed_s": 7.757,
+      "decode_tok_s": 67.61,
+      "e2e_tok_s": 66.0,
+      "finish": "length",
+      "text_sha": "1df5ece5b9fc7189",
+      "content_sha": "e3b0c44298fc1c14",
+      "preview": "",
+      "srv": {
+        "tokens": 512,
+        "sha": "c6dde4c41694",
+        "finish": "length",
+        "rounds": 175,
+        "accepted": 336,
+        "proposed": 865,
+        "ttft_s": 0.197,
+        "decode_s": 7.557,
+        "srv_tok_s": 67.6
+      }
+    },
+    "math_on": {
+      "id": "chatcmpl-e09b3359fc655380f65e705dc1b6290b",
+      "prompt_tokens": 59,
+      "completion_tokens": 512,
+      "ttft_s": 0.3349,
+      "decode_s": 6.1513,
+      "elapsed_s": 6.4862,
+      "decode_tok_s": 83.07,
+      "e2e_tok_s": 78.94,
+      "finish": "length",
+      "text_sha": "d7b8e48a70df3fc8",
+      "content_sha": "e3b0c44298fc1c14",
+      "preview": "",
+      "srv": {
+        "tokens": 512,
+        "sha": "8d3d8442aff0",
+        "finish": "length",
+        "rounds": 142,
+        "accepted": 369,
+        "proposed": 752,
+        "ttft_s": 0.333,
+        "decode_s": 6.151,
+        "srv_tok_s": 83.1
+      }
+    }
+  },
+  "code_conc": {
+    "2": {
+      "wall_s": 6.852,
+      "total_tokens": 512,
+      "agg_tok_s": 74.72,
+      "per_stream_tok_s": [
+        38.48,
+        37.98
+      ],
+      "srv": [
+        {
+          "tokens": 256,
+          "sha": "cfa1f657dd77",
+          "finish": "length",
+          "rounds": 252,
+          "accepted": 3,
+          "proposed": 5,
+          "ttft_s": 0.221,
+          "decode_s": 6.626,
+          "srv_tok_s": 38.5
+        },
+        {
+          "tokens": 256,
+          "sha": "b32ddc394def",
+          "finish": "length",
+          "rounds": 252,
+          "accepted": 3,
+          "proposed": 5,
+          "ttft_s": 0.134,
+          "decode_s": 6.714,
+          "srv_tok_s": 38.0
+        }
+      ]
+    },
+    "4": {
+      "wall_s": 8.548,
+      "total_tokens": 1024,
+      "agg_tok_s": 119.8,
+      "per_stream_tok_s": [
+        30.31,
+        30.88,
+        30.96,
+        31.3
+      ],
+      "srv": [
+        {
+          "tokens": 256,
+          "sha": "be6a21e8440d",
+          "finish": "length",
+          "rounds": 252,
+          "accepted": 3,
+          "proposed": 5,
+          "ttft_s": 0.131,
+          "decode_s": 8.411,
+          "srv_tok_s": 30.3
+        },
+        {
+          "tokens": 256,
+          "sha": "5bb92c975a59",
+          "finish": "length",
+          "rounds": 250,
+          "accepted": 5,
+          "proposed": 20,
+          "ttft_s": 0.219,
+          "decode_s": 8.257,
+          "srv_tok_s": 30.9
+        },
+        {
+          "tokens": 256,
+          "sha": "a9decce53835",
+          "finish": "length",
+          "rounds": 252,
+          "accepted": 3,
+          "proposed": 5,
+          "ttft_s": 0.307,
+          "decode_s": 8.235,
+          "srv_tok_s": 31.0
+        },
+        {
+          "tokens": 256,
+          "sha": "a9decce53835",
+          "finish": "length",
+          "rounds": 252,
+          "accepted": 3,
+          "proposed": 5,
+          "ttft_s": 0.395,
+          "decode_s": 8.147,
+          "srv_tok_s": 31.3
+        }
+      ]
+    }
+  },
+  "exactness_check": {
+    "nodraft_id": "chatcmpl-f11b4eccc7b4171d1db78aac6bd26027",
+    "draft_id": "chatcmpl-8fb903fb4ac965904a2d93d90b84b99e",
+    "nodraft_srv": {
+      "tokens": 128,
+      "sha": "078247baac60",
+      "finish": "length",
+      "rounds": 127,
+      "accepted": 0,
+      "proposed": 0,
+      "ttft_s": 0.117,
+      "decode_s": 2.644,
+      "srv_tok_s": 48.0
+    },
+    "draft_srv": {
+      "tokens": 128,
+      "sha": "078247baac60",
+      "finish": "length",
+      "rounds": 27,
+      "accepted": 100,
+      "proposed": 142,
+      "ttft_s": 0.129,
+      "decode_s": 1.183,
+      "srv_tok_s": 107.4
+    },
+    "sha_match": true
+  }
+}

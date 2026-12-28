@@ -4,6 +4,34 @@ All notable releases, measurements, PR milestones, and negative results for **Qw
 
 ---
 
+## [v0.2.0] - 2026-12-28
+
+### 🏆 QuantMark PR #49 Merged & Live
+* [`kindlingai/quantmark#49`](https://github.com/kindlingai/quantmark/pull/49) **merged** at `2026-12-28T11:41:55Z` (`ac033bba`, rebuilt `dd1f894`). Live at [kindlingai.github.io/quantmark/models/qwen4/](https://kindlingai.github.io/quantmark/models/qwen4/).
+* **Live rank #15 / 164** ranked Qwen4 `fast_core` arms (477 total arms across families): **93.89%** top-1, **0.017444** macro KL (`topk_api_k20`), **6.0838** eff bpw — **#1 FITQ / FITQ 2.0 arm by 22 positions**, beating `qwen4-official-fp8` (#18, 93.81% @ 9.05 eff bpw). Snapshot: `benchmarks/live-leaderboard-20261228.json`.
+
+### ⚡ GB10 DFlash2 + All-Levers Sweep (36/36 Exact, `$0.64`)
+* Rented Lium GB10 pod `brave-eagle-b1` (`$0.25/h` intro; `2.6 h ≈ $0.64`; terminated cleanly, `lium ps` empty, balance `$2.22`).
+* Built TensorFold `1.5.0` (`#12327` merged cleanly with `origin/main` `1272373b1b`, incl. `#12043` DFlash2-on-FITQ, `#12362` exact-BF16 `TF_QWEN4_PLE_POPULATE=1`, `#12149` SIMD fitq2, `#12324` parallel shard verify) on fast local overlay.
+* **Cold boot:** `2,431.0 s → 32.7 s` cold / `21.0 s` warm (**74–116× faster**).
+* **Plain decode (`1.5.0`):** `32.1 → 48.8 tok/s` (`+52%`; `TF_QWEN4_PROFILE=1` GPU `21.70 ms`: `gdn` 5.34, `head` 4.39, `hc` 4.22, `experts` 3.72, `qsa` 1.86, `shared_expert` 1.40, `router` 0.48, `ple` 0.18 ms). `TF_QWEN4_FAST_PROJ=0` confirmed −21.8% (`38.2 tok/s`).
+* **DFlash2 (`RadixArk` vs `incoai`) + measured `TF_QWEN4_DFLASH_PRICES_MS`:** unpriced defaults drafted only `1.5–2.6` of 7 tokens/round; OLS-fitted prices (`35.16 + 2.01·(w−1)`, `R²=0.9907`) jumped `code_off` `77.7 → 97.8 tok/s`, `math_on` `61.6 → 82.3`, `prose_off` `51.5 → 64.1`.
+* **Added `patches/wave3-dflash2-cublaslt-pruned.patch`:** cached `cublasLt` BF16 `M>=2` + `pruned_vocab.stock` (`98,592` rows, 385 MiB BF16) + lone prices on `--parallel > 1` + `TF_QWEN4_DFLASH_TIME=1`. Dropped `DFLASH_TIME` from `~9.5 ms → 7.79 ms` (`248k`) → **`5.02 ms`** (`98.6k`, OLS `31.15 + 1.86·(w−1)`).
+* **Peak measured numbers (`36/36` exact vs `draft: false` `078247baac60` & `tg128` `ea032b3e8ed6`):**
+  * `g5_v98k_rx_par4`: `tg128` **59.6**, `code_off` **111.64**, `prose_off` **72.51**, `json_off` **80.42**, `code_on` **74.84**, `math_on` **80.67**, **C4 `107.2 / 119.6`**.
+  * `g1_v98k_rx_par1` / `g2_v98k_in_par1`: `tg128` **60.3**, `json_off` **83.32**, `code_on` **74.94**, `math_on` **87.68** (`incoai`).
+  * `g3_v65k_rx_par1`: `tg128` **61.8** (`DFLASH_TIME` `4.39 ms`); `g4_v32k_rx_par1`: regressed across all workloads.
+  * Concurrency scaling: **C8 `149.3 / 165.8`**, **C16 `187.9` DF2 / `202.0` plain**, **C32 `216.4 tok/s`** (`32/32` OK).
+  * Verified `TF_QWEN4_PLE_POPULATE=1` (`40.96 GB` in 230–385 ms), `--embedding-residency host` (`eff_bpw` `6.084 → 5.852`, `59.5` `tg128` / `106.7` `code_off` / `119.2` C4), `--context 65536` / `262144` (`53.0 s` load).
+* **Negative levers recorded:** `TF_QWEN4_FUSED_ARGMAX=1` (`47.48` vs `48.86`, **−2.8%**), `TF_QWEN4_DFLASH_SHARED_2=1` (`UnpricedSharedDrafts`).
+
+### 🧹 Repo & CI Status
+* **TandemEngine [`#195`](https://github.com/TandemLLM/TandemEngine/pull/195) (`7a0cea9b`):** CI run `52250466730` completed — **all 7 prior `cpu suite` failures PASS** (`449/451 ok`, 3,539 tests, `cpu mla exact` PASS); only 2 unrelated runner timeouts remain.
+* **Deleted** the 3 superseded split private review repos (`TensorFold-kearuga-fitq2`, `TandemLLM-kearuga-fitq2`, `REXL3-kearuga-fitq2`).
+* Confirmed clean-base naming: retained `Qwen4-35B-A3B-Kearuga-FITQ2-DGX-Spark-DFlash2` (weights are derived from `Qwen/Qwen4-35B-A3B`, not ThinkingCap).
+
+---
+
 ## [v0.1.0] - 2026-12-28
 
 ### 🎉 Unified Recipe Repo & Upstream PRs

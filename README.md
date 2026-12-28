@@ -1,9 +1,9 @@
 # 🧙‍♂️ Qwen4-35B-A3B Kearuga FITQ 2.0 on a Single DGX Spark
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Release-v0.1.0-blue.svg" alt="Release v0.1.0"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Release-v0.2.0-blue.svg" alt="Release v0.2.0"></a>
   <a href="https://huggingface.co/0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw"><img src="https://img.shields.io/badge/%F0%9F%A4%97_HuggingFace-FITQ2_5.70bpw-yellow.svg" alt="HuggingFace Model"></a>
-  <a href="https://github.com/kindlingai/quantmark/pull/49"><img src="https://img.shields.io/badge/QuantMark-PR_%2349-orange.svg" alt="QuantMark PR #49"></a>
+  <a href="https://github.com/kindlingai/quantmark/pull/49"><img src="https://img.shields.io/badge/QuantMark-PR_%2349_MERGED_(%2315%2F164)-brightgreen.svg" alt="QuantMark PR #49 Merged"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-green.svg" alt="License Apache-2.0"></a>
 </p>
 
@@ -11,11 +11,11 @@ Unified serving, conversion, evaluation, and upstream-PR repository for **[Qwen4
 
 Every claim is tagged **`[PROVEN]`** (measured on our hardware/CI), **`[UPSTREAM]`** (merged upstream, not yet re-measured on this pack), or **`[UNTESTED]`** (implemented on branch, full-model serve not yet run).
 
-* 🏆 **Best FITQ / FITQ 2.0 arm on QuantMark `fast_core`** (`[PROVEN]`): **93.89%** top-1 match, **0.017444** macro KL (`topk_api_k20` lower bound), **98.27%** fidelity — **+1.43 pt** above the prior best FITQ arm (92.46%) and **+1.78 pt** above the prior best FITQ 2.0 arm (92.11%) on the 2026-12-27 13:57Z snapshot (162 Qwen4 arms).
-* 📦 **Exact-BF16 Host-Mapped PLE Table**: **24.82 GiB** text decoder GPU weights (`eff_bpw` **6.0838**) + 0.42 GiB vision + 0.41 GiB MTP = **25.64 GiB GPU**; **38.15 GiB** exact-BF16 PLE n-gram table stays host-mapped in RAM/page cache (**63.82 GiB** on disk).
-* ⚡ **Baseline Measured on One GB10** (`[PROVEN]`): TensorFold 1.4.10 CUDA **plain decode** (`--no-drafts`, `accepted=0/0`) measures **32.1 tok/s** `tg128` (TTFT 525.5 ms, ITL p50 30.5 ms) and **69.7 tok/s** aggregate at c=4.
-* 🚀 **DFlash 2 Status** (`[UPSTREAM]`): upstream [`ashhart/TensorFold#12043`](https://github.com/ashhart/TensorFold/pull/12043) (merged 2026-12-28) enables `--drafter` (DFlash 2) on FITQ targets; TandemEngine supports `--drafter dflash2` / `--drafter mtp`; REXL3 supports `--spec auto --draft <dflash2-exl3>` / `--spec mtp` on a bridged EXL3 pack. **None of the three has been re-benchmarked with DFlash 2 on this exact 5.70 bpw pack yet.**
-* 🔗 **Single Source of Truth**: consolidates the three earlier split private review repos (`TensorFold-kearuga-fitq2`, `TandemLLM-kearuga-fitq2`, `REXL3-kearuga-fitq2`) into one repository. Upstream PRs run from the public fork branches.
+* 🏆 **Live Rank #15 / 164 on QuantMark `fast_core`** (`[PROVEN]`, [PR #49 MERGED](https://github.com/kindlingai/quantmark/pull/49), 477 total arms): **93.89%** top-1 match, **0.017444** macro KL (`topk_api_k20` lower bound), **98.27%** fidelity — **#1 FITQ / FITQ 2.0 arm by 22 positions** (+1.43 pt above #37 `qwen4-fitq-launch80`), beating `qwen4-official-fp8` (#18, 93.81% @ 9.05 eff bpw).
+* 📦 **Exact-BF16 Host-Mapped PLE Table**: **24.82 GiB** text decoder GPU weights (`eff_bpw` **6.0838**, or **5.852** with verified `--embedding-residency host`) + 0.42 GiB vision + 0.41 GiB MTP = **25.64 GiB GPU**; **38.15 GiB** exact-BF16 PLE n-gram table stays host-mapped in RAM/page cache (**63.82 GiB** on disk).
+* ⚡ **DFlash2 Optimized on One GB10** (`[PROVEN]`, TensorFold `1.5.0`, **36/36 exact** vs `draft: false`): cold boot **`2,431 s → 32.7 s`** (warm **`21.0 s`**, 74–116× faster); **`tg128` `60.3 tok/s`** (`61.8` @ `65k` draft head, vs `32.1` prior plain); **`code_off` `111.64 tok/s`** (**+248%** over `32.1`), **`math_on` `87.68`**, **`json_off` `83.32`**, **`code_on` `74.94`**, **`prose_off` `73.01`**; concurrency **C4 `107.2` / `119.8` code**, **C8 `149.3` / `165.8` code**, **C16 `187.9` DF2 / `202.0` plain**, **C32 `216.4 tok/s`**.
+* 🚀 **Zero-Loss Optimization Patch**: [`patches/wave3-dflash2-cublaslt-pruned.patch`](patches/wave3-dflash2-cublaslt-pruned.patch) replaces `tf_ink2_rowdot_tiles_bf16_staged` with cached `cublasLt` BF16 `M>=2`, prunes the draft-only `lm_head` to `pruned_vocab.stock` (`98,592` rows, 385 MiB BF16), and enables lone-stream `TF_QWEN4_DFLASH_PRICES_MS` at `--parallel > 1` (`DFLASH_TIME` `7.79 → 5.02 ms`).
+* 🔗 **Single Source of Truth**: clean-base `Qwen/Qwen4-35B-A3B` (not ThinkingCap); the 3 earlier split private review repos have been deleted. Upstream PRs run from the public fork branches.
 
 > 📖 **Deep Dive**: Read **[INSIGHTS.md](INSIGHTS.md)** for architectural rationale, why clean-base eliminated the `realmark_sessions` KL tail, why scale healing stayed reverted, and ranked speed levers.
 >
@@ -29,15 +29,15 @@ Every claim is tagged **`[PROVEN]`** (measured on our hardware/CI), **`[UPSTREAM
 
 See the complete chronological log in **[CHANGELOG.md](CHANGELOG.md)**.
 
-### 🌟 v0.1.0 Release Highlights (2026-12-28)
-* **Clean-base FITQ 2.0.2 pack published** (`Qwen/Qwen4-35B-A3B` @ `c93e56b8…` → `final_bpw` 5.70, 20 shards, 33,164 tensors, `weights_sha256` `d8685f46…`, `fitq verify` PASS); flipped public on Hugging Face after review (`3040b071…`, HTTP 200).
-* **QuantMark submission opened**: [`kindlingai/quantmark#49`](https://github.com/kindlingai/quantmark/pull/49) (`validate --check-hf` PASS locally; leaderboard preview includes `qwen4-kearuga-fitq2-5.70bpw` at 93.89% / 6.0838 eff bpw; remote CI awaiting maintainer workflow approval).
-* **TensorFold GB10 boot & baseline measured** (after installing the pinned `qwen4-ultra` tokenizer assets): `tg128` 32.1 tok/s, c=4 aggregate 69.7 tok/s, cold load 2,431 s (serial SHA-256 over FUSE → addressed by `#12324` + local NVMe).
-* **Upstream engine PRs pushed & cleaned**:
-  * TensorFold [`#12324`](https://github.com/ashhart/TensorFold/pull/12324) (parallel shard SHA-256 verify) & draft [`#12327`](https://github.com/ashhart/TensorFold/pull/12327) (`a88dee86` — all 600-line & lean checks clean, `pr_check` 0 errors).
-  * TandemEngine [`#195`](https://github.com/TandemLLM/TandemEngine/pull/195) (`7a0cea9` — all 7 prior `cpu suite` failures fixed & verified locally; CI re-running).
-  * REXL3 [`#272`](https://github.com/REXL3/REXL3/issues/272) (linked issue), [`#273`](https://github.com/REXL3/REXL3/pull/273) (converter bridge), [`#274`](https://github.com/REXL3/REXL3/pull/274) (recipe doc).
-* **Two negative scale-healing runs recorded & reverted byte-exact**: Track B heal v1 (−0.125 pt top-1) and heal v2 (−0.090 pt top-1 despite −2.09% full-vocab KL mean) were reverted to pre-heal (`d8685f46…`).
+### 🌟 v0.2.0 Release Highlights (2026-12-28)
+* **QuantMark PR #49 MERGED & LIVE**: [`kindlingai/quantmark#49`](https://github.com/kindlingai/quantmark/pull/49) merged at `2026-12-28T11:41:55Z` (`ac033bba`, rebuilt `dd1f894`). Live rank **#15 / 164** ranked Qwen4 arms (477 total arms) at [kindlingai.github.io/quantmark/models/qwen4/](https://kindlingai.github.io/quantmark/models/qwen4/) — snapshot saved in [`benchmarks/live-leaderboard-20261228.json`](benchmarks/live-leaderboard-20261228.json).
+* **36-arm GB10 DFlash2 + levers sweep (`$0.64` on Lium GB10, 36/36 exact)**:
+  * Cold load **`2,431 s → 32.7 s`** (warm **`21.0 s`**) via `#12324` parallel shard SHA-256 verify + local overlay.
+  * `1.5.0` (`#12327` + `origin/main` `1272373b1b`) plain decode jumped `32.1 → 48.8 tok/s` (+52%).
+  * DFlash2 (`#12043`) + measured `TF_QWEN4_DFLASH_PRICES_MS` + [`wave3-dflash2-cublaslt-pruned.patch`](patches/wave3-dflash2-cublaslt-pruned.patch) (`cublasLt` BF16 + `98,592` `pruned_vocab.stock` + lone prices for `parallel>1`) reached **`111.64 tok/s`** `code_off`, **`87.68`** `math_on` (`incoai`), **`83.32`** `json_off`, **`74.94`** `code_on`, **`73.01`** `prose_off`, **`60.3`** `tg128` (`61.8` @ `65k`), **C4 `107.2 / 119.8`**, **C8 `149.3 / 165.8`**, **C16 `187.9` DF2 / `202.0` plain**, **C32 `216.4 tok/s`**.
+  * Verified `TF_QWEN4_PLE_POPULATE=1` (`#12362`, `40.96 GB` exact-BF16 in 230–385 ms), `--embedding-residency host` (`eff_bpw` `6.084 → 5.852`, no speed loss), `--context 65536` / `262144`. Rejected `TF_QWEN4_FUSED_ARGMAX=1` (−2.8%) and `TF_QWEN4_DFLASH_SHARED_2=1` (`UnpricedSharedDrafts`).
+* **TandemEngine `#195` CI run `52250466730` completed**: all 7 prior `cpu suite` failures PASS (`449/451 ok`, 3,539 tests, `cpu mla exact` PASS); only 2 unrelated runner timeouts remain.
+* **Hygiene**: the 3 superseded split private review repos (`TensorFold-kearuga-fitq2`, `TandemLLM-kearuga-fitq2`, `REXL3-kearuga-fitq2`) were deleted.
 
 ---
 
@@ -101,15 +101,21 @@ Source: [`benchmarks/qm-trackb-official.json`](benchmarks/qm-trackb-official.jso
 
 Both Track B heals were reverted via `fitq heal` rollback sidecar (`exact_sha256=True`, `weights_sha256` `d8685f46…`).
 
-### ⚡ 5. Measured Serving Baseline on One DGX Spark GB10 (`[PROVEN]`)
+### ⚡ 5. Measured Serving on One DGX Spark GB10 (`[PROVEN]`, 36/36 exact)
 
-TensorFold **1.4.10** native CUDA (`families/qwen4`, plain decode, `--no-drafts`, `accepted=0/0`, default context `8192`, 57 lanes, load **2,431.0 s** over FUSE; `tensorfold bench`, seed `20261220`, greedy, 128 output tokens, thinking off). Receipts: [`benchmarks/tf-bench-decode.json`](benchmarks/tf-bench-decode.json), [`benchmarks/tf-bench-conc.json`](benchmarks/tf-bench-conc.json), [`benchmarks/tf-health.json`](benchmarks/tf-health.json).
+TensorFold **1.5.0** native CUDA (`#12327` merged with `origin/main` `1272373b1b`, plus [`patches/wave3-dflash2-cublaslt-pruned.patch`](patches/wave3-dflash2-cublaslt-pruned.patch)). Full 36-arm table & `TF_QWEN4_PROFILE` / OLS breakdown in **[docs/serving-levers.md](docs/serving-levers.md)**; raw receipts in [`benchmarks/dflash2-sweep-20261228/`](benchmarks/dflash2-sweep-20261228/).
 
-| Suite (digest) | Case / Concurrency | OK | Aggregate (tok/s) | Per-Stream (tok/s) | TTFT p50 / p95 (ms) | ITL p50 / p95 (ms) |
-|---|---|---:|---:|---:|---:|---:|
-| `decode` (`ceb1c962bf9f`) | `tg128` | 1/1 | 32.10 | 32.10 | 525.5 / 525.5 | 30.47 / 35.59 |
-| `concurrency` (`f1fcd644399d`) | c=1 | 1/1 | 28.95 | 32.48 | 502.9 / 502.9 | — |
-| `concurrency` (`f1fcd644399d`) | c=4 | 4/4 | **69.70** | 19.30 | 752.8 / 1,276.3 | — |
+| Configuration | Load | `tg128` | `code_off` | `prose_off` | `json_off` | `code_on` | `math_on` | C4 (`cli` / `code`) | C8 / C16 / C32 (`cli`) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Prior `1.4.10` plain (FUSE) | 2,431.0 s | 32.1 | — | — | — | — | — | 69.7 / — | — |
+| `1.5.0` plain (`c1`) | 21.4 s | 48.8 | 48.86 | 48.95 | 48.84 | 48.15 | 48.22 | 47.6 / 48.3 | — |
+| `1.5.0` DF2 `RadixArk` unpriced (`c5`) | 33.2 s | 49.6 | 77.71 | 51.52 | 63.50 | 54.45 | 61.60 | 47.7 / 68.8 | — |
+| **`+ wave3` `cublasLt` + `98,592` `par4` (`g5`)** | **33.6 s** | **59.6** | **111.64** | **72.51** | **80.42** | **74.84** | 80.67 | **107.2 / 119.6** | — |
+| `+ wave3` `cublasLt` + `98,592` `incoai` `par1` (`g2`) | 34.0 s | 57.7 | 102.50 | 72.17 | 82.28 | 71.34 | **87.68** | 57.0 / 107.2 | — |
+| `+ wave3` `cublasLt` + `65,536` `par1` (`g3`) | 33.8 s | **61.8** | 102.85 | 71.58 | 79.78 | 71.94 | 87.52 | 58.4 / 97.5 | — |
+| `+ wave3` `cublasLt` + `98,592` `par16` (`g7`) | 45.5 s | 59.3 | 110.52 | **73.01** | 80.52 | — | — | 107.1 / 119.2 | **149.3 / 187.9** / — |
+| Plain `par16` (`e5`) / DF2 `par32` (`e6`) | 34.3 / 39.4 s | 46.7 / 48.5 | 48.1 / 76.0 | 48.1 / 51.2 | 48.1 / 63.0 | — | — | 110.0 / 121.6 | 156.9 / **202.0** / **216.4** |
+| `+ wave3` `par4` `--embedding-residency host` `65k` (`g8`) | 37.2 s | 59.5 | 106.72 | 69.34 | 79.26 | 73.58 | 81.01 | 107.0 / 119.2 | — |
 
 ---
 
@@ -126,7 +132,7 @@ TensorFold **1.4.10** native CUDA (`families/qwen4`, plain decode, `--no-drafts`
 
 - **Effective decoder bpw (QuantMark):** `8 × 24.82 GiB / 35,038,065,792` = **6.0838**.
 - **Total-footprint bpw:** `8 × 63.82 GiB / 56,823,261,843` = **9.6476**.
-- **Offload lever:** BF16 `embed_tokens` is `0.947 GiB` (**−0.232 bpw** if placed on host via `--embedding-residency host`, pending FITQ 2.0 validation).
+- **Offload lever (`[PROVEN]`):** BF16 `embed_tokens` is `0.947 GiB` (**−0.232 bpw**, `6.0838 → 5.852`) — verified on FITQ 2.0 with `--embedding-residency host` (`g8`, `59.5 tok/s` `tg128`, `106.7` `code_off`, `119.2` C4 code).
 - **TandemEngine estimate:** repacks experts to **MXFP8** (~38 GiB experts + 38.15 GiB PLE + ~3 GiB dense ≈ **79 GiB** on 121 GiB GB10).
 - **REXL3 bridge disk budget:** **≥ 150 GiB free** (63.8 GiB source + 64–77 GiB EXL3 output + ~38 GiB temp during `--ngram`).
 
@@ -147,7 +153,7 @@ python -m fitq.cli verify ./Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw
 
 | Engine | Load path | Drafting / DFlash 2 | Status on this pack | Full recipe |
 |---|---|---|---|---|
-| **TensorFold** (Apache-2.0) | Native FITQ 2.0 CUDA/Metal | `[PROVEN]` plain (`--no-drafts`); `[UPSTREAM]` DFlash 2 (`#12043`) | `[PROVEN]` 32.1 tok/s `tg128`, 69.7 c=4 | [docs/recipes/tensorfold.md](docs/recipes/tensorfold.md) |
+| **TensorFold** (Apache-2.0) | Native FITQ 2.0 CUDA/Metal | **`[PROVEN]` DFlash2 (`#12043` + `wave3` patch)** | **`[PROVEN]` `111.6` code / `60.3` `tg128` / `216.4` C32** | [docs/recipes/tensorfold.md](docs/recipes/tensorfold.md) |
 | **TandemEngine** (AGPL-3.0) | Native FITQ 1.0/2.0 → MXFP8 repack | `[UNTESTED]` MTP layer-0 / stock DFlash 2 | `[UNTESTED]` CPU tests PASS | [docs/recipes/tandem.md](docs/recipes/tandem.md) |
 | **REXL3** (AGPL-3.0) | Lossy FITQ 2.0 → EXL3 bridge | `[UNTESTED]` MTP / EXL3 DFlash 2 | `[UNTESTED]` CPU round-trips PASS | [docs/recipes/rexl3.md](docs/recipes/rexl3.md) |
 
@@ -187,8 +193,8 @@ For ranked speed & quality levers (DFlash 2 `#12043`, parallel verify `#12324`, 
 | What this repository provides | What it does not establish |
 |---|---|
 | Public HF pack pins, `SHA256` / manifest hashes, and `fitq verify` receipt | Task-accuracy benchmarks (MMLU / GSM8K / HumanEval / tool-call suites) |
-| QuantMark `fast_core` official `topk_api_k20` score & full-vocab harness JSON | `exact_full_vocab` QuantMark KL leaderboard entry or maintainer merge of PR `#49` |
-| Single-run TensorFold 1.4.10 GB10 plain-decode & c=1/c=4 receipts | DFlash 2 speedup on this exact pack, tuned long-context throughput, or sustained latency SLO |
+| QuantMark `fast_core` official `topk_api_k20` score (**PR #49 MERGED**, live #15/164) & full-vocab harness JSON | `exact_full_vocab` QuantMark KL leaderboard entry |
+| 36-arm TensorFold `1.5.0` GB10 DFlash2 + levers sweep (`36/36` exact), `--context 262144` boot/C4, `--embedding-residency host` | Sustained long-context (64K–262K) prefill/decode latency SLO or multi-node TP |
 | Working TandemEngine FITQ 1.0/2.0 loader & passing CPU golden/guard tests | Full-model GPU serving speed or exactness of Tandem's MXFP8 repack path |
 | Working REXL3 FITQ 2.0 → EXL3 streaming converter & CPU round-trip tests | Full-model EXL3 pack quality/KL (lossy re-quant) or serving speed |
 | Exact scripts for conversion, eval, heal, and TensorFold boot/bench | Bit-identical rebuilds across different CUDA/PyTorch/Zig/GPU driver versions |
@@ -228,7 +234,8 @@ Full table & coordination notes in **[docs/prs-and-upstreams.md](docs/prs-and-up
 │       ├── tensorfold.md        # TensorFold CUDA/Metal recipe
 │       ├── tandem.md            # TandemEngine native FITQ loader recipe
 │       └── rexl3.md             # REXL3 FITQ 2.0 -> EXL3 bridge recipe
-├── benchmarks/                  # QuantMark official JSONs, BENCHMARKS.json, TF receipts
+├── patches/                     # wave3-dflash2-cublaslt-pruned.patch (cublasLt + 98.6k head)
+├── benchmarks/                  # QuantMark live snapshot & JSONs, 36-arm GB10 DFlash2 sweep
 └── scripts/                     # Reusable conversion, eval, heal, scoring & bench scripts
 ```
 

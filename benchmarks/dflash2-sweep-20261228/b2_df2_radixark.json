@@ -1,0 +1,252 @@
+{
+  "tag": "b2_df2_radixark",
+  "health": {
+    "status": "ok",
+    "model": "kearuga-fitq2",
+    "model_ids": [
+      "kearuga-fitq2"
+    ],
+    "max_batch_size": 1,
+    "policy": "Qwen4 FITQ 2.0 projections and routed experts with bf16 activations",
+    "warming": false,
+    "memory": {},
+    "live": {
+      "connections": 0,
+      "waiting": 0,
+      "decode_tokens_per_second": 0.0,
+      "prefill_tokens_per_second": 0.0
+    },
+    "capacity": {
+      "lanes": 1,
+      "estimated_streams": {
+        "4096": 59,
+        "16384": 48,
+        "32768": 38
+      },
+      "queue_depth": null,
+      "queue_depth_advised": 32,
+      "decode_gap_ms": 0
+    },
+    "version": "1.5.0",
+    "backend": "cuda",
+    "device": "NVIDIA GB10"
+  },
+  "load_s": 32.7,
+  "cli_decode_rc": 2,
+  "cli_decode_err": "ns per decode/concurrency request (default: 128)\n  --timeout SECONDS             Deadline per HTTP request in seconds (default: 120)\n  --seed N                      Deterministic prompt suite seed (default: 20261220)\n  --out PATH                    Write canonical JSON benchmark receipt to PATH\n  --markdown PATH               Write reproducible Markdown summary table to PATH\n  --json                        Emit canonical JSON receipt to stdout\n  --help, -h                    Show this help text\n",
+  "cli_concurrency_rc": 2,
+  "cli_concurrency_err": "ns per decode/concurrency request (default: 128)\n  --timeout SECONDS             Deadline per HTTP request in seconds (default: 120)\n  --seed N                      Deterministic prompt suite seed (default: 20261220)\n  --out PATH                    Write canonical JSON benchmark receipt to PATH\n  --markdown PATH               Write reproducible Markdown summary table to PATH\n  --json                        Emit canonical JSON receipt to stdout\n  --help, -h                    Show this help text\n",
+  "workload": {
+    "code_off": {
+      "id": "chatcmpl-179e7f01ae3459457a2c6e2dede03acd",
+      "prompt_tokens": 61,
+      "completion_tokens": 400,
+      "ttft_s": 0.1277,
+      "decode_s": 5.192,
+      "elapsed_s": 5.3196,
+      "decode_tok_s": 76.85,
+      "e2e_tok_s": 75.19,
+      "finish": "length",
+      "text_sha": "eba398b0effdcb82",
+      "content_sha": "8917d5d20bb70264",
+      "preview": "```python\\n\"\"\"LRU Cache implementation using a doubly linked list and hash map for O(1) operations.\"\"\"\\n\\nfrom __future__ i",
+      "srv": {
+        "tokens": 400,
+        "sha": "c04e55b73029",
+        "finish": "length",
+        "rounds": 126,
+        "accepted": 273,
+        "proposed": 331,
+        "ttft_s": 0.126,
+        "decode_s": 5.192,
+        "srv_tok_s": 76.8
+      }
+    },
+    "prose_off": {
+      "id": "chatcmpl-3c8b034677ca6da1293baa6b15eb47f6",
+      "prompt_tokens": 55,
+      "completion_tokens": 400,
+      "ttft_s": 0.1325,
+      "decode_s": 7.8251,
+      "elapsed_s": 7.9577,
+      "decode_tok_s": 50.99,
+      "e2e_tok_s": 50.27,
+      "finish": "length",
+      "text_sha": "b7cb26f72cc93c55",
+      "content_sha": "4ebf6bd01a72532f",
+      "preview": "# Speculative Decoding: Exact Distribution Preservation\\n\\n## The Core Problem\\n\\nWe want to generate tokens from a large **",
+      "srv": {
+        "tokens": 400,
+        "sha": "684b076ae665",
+        "finish": "length",
+        "rounds": 206,
+        "accepted": 193,
+        "proposed": 302,
+        "ttft_s": 0.131,
+        "decode_s": 7.825,
+        "srv_tok_s": 51.0
+      }
+    },
+    "json_off": {
+      "id": "chatcmpl-70f4d7d1cd5ac2d832f93813c85a0cd9",
+      "prompt_tokens": 67,
+      "completion_tokens": 400,
+      "ttft_s": 0.1411,
+      "decode_s": 6.3116,
+      "elapsed_s": 6.4527,
+      "decode_tok_s": 63.22,
+      "e2e_tok_s": 61.99,
+      "finish": "length",
+      "text_sha": "891e23c45e6e2f0c",
+      "content_sha": "1a9078f10d611015",
+      "preview": "```json\\n{\\n  \"pipeline_name\": \"rust-cuda-ci\",\\n  \"triggers\": {\\n    \"branches\": [\"main\", \"develop\", \"release/*\"],\\n    \"even",
+      "srv": {
+        "tokens": 400,
+        "sha": "f9cea9b2cfea",
+        "finish": "length",
+        "rounds": 158,
+        "accepted": 241,
+        "proposed": 373,
+        "ttft_s": 0.14,
+        "decode_s": 6.312,
+        "srv_tok_s": 63.2
+      }
+    },
+    "code_on": {
+      "id": "chatcmpl-f5846e2301299f0e0a74d5fcf253359a",
+      "prompt_tokens": 59,
+      "completion_tokens": 512,
+      "ttft_s": 0.348,
+      "decode_s": 9.3883,
+      "elapsed_s": 9.7363,
+      "decode_tok_s": 54.43,
+      "e2e_tok_s": 52.59,
+      "finish": "length",
+      "text_sha": "1df5ece5b9fc7189",
+      "content_sha": "e3b0c44298fc1c14",
+      "preview": "",
+      "srv": {
+        "tokens": 512,
+        "sha": "c6dde4c41694",
+        "finish": "length",
+        "rounds": 246,
+        "accepted": 265,
+        "proposed": 388,
+        "ttft_s": 0.346,
+        "decode_s": 9.389,
+        "srv_tok_s": 54.4
+      }
+    },
+    "math_on": {
+      "id": "chatcmpl-ac67d50bb56f450fcd997f7e0e2f4d51",
+      "prompt_tokens": 59,
+      "completion_tokens": 512,
+      "ttft_s": 0.204,
+      "decode_s": 8.2886,
+      "elapsed_s": 8.4926,
+      "decode_tok_s": 61.65,
+      "e2e_tok_s": 60.29,
+      "finish": "length",
+      "text_sha": "d7b8e48a70df3fc8",
+      "content_sha": "e3b0c44298fc1c14",
+      "preview": "",
+      "srv": {
+        "tokens": 512,
+        "sha": "8d3d8442aff0",
+        "finish": "length",
+        "rounds": 212,
+        "accepted": 299,
+        "proposed": 463,
+        "ttft_s": 0.203,
+        "decode_s": 8.288,
+        "srv_tok_s": 61.7
+      }
+    }
+  },
+  "code_conc": {
+    "4": {
+      "wall_s": 14.845,
+      "total_tokens": 1024,
+      "agg_tok_s": 68.98,
+      "per_stream_tok_s": [
+        67.11,
+        68.45,
+        75.33,
+        72.28
+      ],
+      "srv": [
+        {
+          "tokens": 256,
+          "sha": "cfa1f657dd77",
+          "finish": "length",
+          "rounds": 97,
+          "accepted": 158,
+          "proposed": 194,
+          "ttft_s": 0.135,
+          "decode_s": 3.8,
+          "srv_tok_s": 67.1
+        },
+        {
+          "tokens": 256,
+          "sha": "b32ddc394def",
+          "finish": "length",
+          "rounds": 95,
+          "accepted": 160,
+          "proposed": 198,
+          "ttft_s": 4.024,
+          "decode_s": 3.725,
+          "srv_tok_s": 68.5
+        },
+        {
+          "tokens": 256,
+          "sha": "1777da656dd2",
+          "finish": "length",
+          "rounds": 85,
+          "accepted": 170,
+          "proposed": 201,
+          "ttft_s": 11.453,
+          "decode_s": 3.385,
+          "srv_tok_s": 75.3
+        },
+        {
+          "tokens": 256,
+          "sha": "a9decce53835",
+          "finish": "length",
+          "rounds": 88,
+          "accepted": 167,
+          "proposed": 202,
+          "ttft_s": 7.835,
+          "decode_s": 3.528,
+          "srv_tok_s": 72.3
+        }
+      ]
+    }
+  },
+  "exactness_check": {
+    "nodraft_id": "chatcmpl-9e984f9d2b36bf489fdfd53f53ccc7eb",
+    "draft_id": "chatcmpl-c564b711e9c7bf01aff1cb32c2653661",
+    "nodraft_srv": {
+      "tokens": 128,
+      "sha": "078247baac60",
+      "finish": "length",
+      "rounds": 127,
+      "accepted": 0,
+      "proposed": 0,
+      "ttft_s": 0.12,
+      "decode_s": 2.686,
+      "srv_tok_s": 47.3
+    },
+    "draft_srv": {
+      "tokens": 128,
+      "sha": "078247baac60",
+      "finish": "length",
+      "rounds": 41,
+      "accepted": 86,
+      "proposed": 101,
+      "ttft_s": 0.131,
+      "decode_s": 1.624,
+      "srv_tok_s": 78.2
+    },
+    "sha_match": true
+  }
+}
