@@ -112,9 +112,9 @@ Every launcher mode below maps to a verified configuration in [`scripts/serve_te
 
 ![From 32 to 112 tok/s: what each step added](assets/optimization-progression.png)
 
-- **74–116× faster startup:** parallel shard verification ([PR `#12324`](https://github.com/ashhart/TensorFold/pull/12324)) plus local NVMe storage dropped cold start from **40.5 min to 32.7 s** (`21 s` warm).
+- **74–116× faster startup:** parallel shard verification plus local NVMe storage dropped cold start from **40.5 min to 32.7 s** (`21 s` warm).
 - **Stop under-drafting:** unpriced defaults only proposed 1.5–2.6 tokens per round. Measured round-cost pricing unlocks full draft depth (+24–34% immediately).
-- **Cut draft-round overhead by 4 ms:** cached `cuBLASLt` BF16 projections ([PR `#12414`](https://github.com/ashhart/TensorFold/pull/12414)), a `98,592`-row pruned draft head ([PR `#12418`](https://github.com/ashhart/TensorFold/pull/12418)), and lone-stream pricing under `--parallel > 1` ([PR `#12413`](https://github.com/ashhart/TensorFold/pull/12413)) cut drafter cost down to **5.02 ms/round**.
+- **Cut draft-round overhead by 4 ms:** cached `cuBLASLt` BF16 projections, a `98,592`-row pruned draft head, and lone-stream pricing under `--parallel > 1` cut drafter cost down to **5.02 ms/round**.
 
 > Want all 36 benchmark runs, OLS equations, CUDA profiling, and rejected knobs (like `TF_QWEN4_FUSED_ARGMAX=1`, which measured −2.8% slower)? Dive into **[docs/serving-levers.md](docs/serving-levers.md)**.
 
@@ -127,9 +127,9 @@ Every launcher mode below maps to a verified configuration in [`scripts/serve_te
 ```text
 Your OpenAI-compatible client
         │
-        ├── TensorFold 1.5.0    ── Native FITQ 2.0 CUDA (25.6 GiB GPU + 38.2 GiB host PLE) + DFlash2
-        ├── TandemEngine (#195) ── Native FITQ loader → MXFP8 (~79 GiB total) + DFlash2 / MTP
-        └── REXL3 (#273/#274)   ── Lossy FITQ 2.0 → EXL3 bridge (≥150 GiB disk) + EXL3 DFlash2
+        ├── TensorFold 1.5.0 ── Native FITQ 2.0 CUDA (25.6 GiB GPU + 38.2 GiB host PLE) + DFlash2
+        ├── TandemEngine     ── Native FITQ loader → MXFP8 (~79 GiB total) + DFlash2 / MTP
+        └── REXL3            ── Lossy FITQ 2.0 → EXL3 bridge (≥150 GiB disk) + EXL3 DFlash2
 ```
 
 | Engine | Best for | Recipe & launcher | Current status |
@@ -160,9 +160,9 @@ python -m fitq.cli verify ./Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw
 
 ```bash
 # 1. Build with Zig 0.17.0 + CUDA 13 (see docs/recipes/tensorfold.md for tokenizer copy note)
-git clone https://github.com/ashhart/TensorFold.git && cd TensorFold
-git fetch origin main pull/12327/head:pr12327 && git checkout -B kearuga-tf pr12327
-git merge --no-edit origin/main
+git clone -b kearuga-qwen4-fitq2 https://github.com/0xWhiteMage/TensorFold.git && cd TensorFold
+git remote add upstream https://github.com/ashhart/TensorFold.git
+git fetch upstream main && git merge --no-edit upstream/main
 git apply /path/to/this-repo/patches/wave3-dflash2-cublaslt-pruned.patch
 zig build -Dgpu=spark -Dnvcc=/usr/local/cuda/bin/nvcc
 
@@ -252,24 +252,11 @@ Honest scope matters when you're betting your local stack on a recipe:
 | --- | --- |
 | Live QuantMark `fast_core` **#15 / 164** (PR [`#49`](https://github.com/kindlingai/quantmark/pull/49) merged) & full-vocab KL JSON | Task-accuracy suites (MMLU / GSM8K / HumanEval / tool calls) |
 | 36-run TensorFold `1.5.0` DGX Spark DFlash2 sweep (all exact), `262k` context boot, host embeddings | Multi-node TP or sustained 64K–262K latency SLO |
-| TandemEngine FITQ loader & passing CPU suite (`#195`, 3/3 green) | Full-model TandemEngine GPU speed / MXFP8 exactness |
-| REXL3 FITQ 2.0 → EXL3 bridge & passing CI (`#273`/`#274`, 10/10 green) | Lossy EXL3 pack quality / KL & DGX Spark serving speed |
+| TandemEngine FITQ loader & passing CPU suite (3/3 green) | Full-model TandemEngine GPU speed / MXFP8 exactness |
+| REXL3 FITQ 2.0 → EXL3 bridge & passing CI (10/10 green) | Lossy EXL3 pack quality / KL & DGX Spark serving speed |
 | Turnkey launchers, conversion/eval scripts, and automated link/JSON CI | Bit-identical rebuilds across different CUDA / Zig / driver versions |
 
-### Upstream pull requests
-
-Most speedups from this recipe are already upstream or in review — full coordination log in **[docs/prs-and-upstreams.md](docs/prs-and-upstreams.md)**.
-
-| Repo & PR | What it adds | Status |
-| --- | --- | --- |
-| [`kindlingai/quantmark#49`](https://github.com/kindlingai/quantmark/pull/49) | Leaderboard submission (`#15 / 164`, `#1` FITQ) | **Merged** |
-| [`ashhart/TensorFold#12324`](https://github.com/ashhart/TensorFold/pull/12324) | Parallel shard SHA-256 verify (40.5 min → 32.7 s) | **Ready** *(review complete)* |
-| [`ashhart/TensorFold#12413`](https://github.com/ashhart/TensorFold/pull/12413) | Lone-stream draft pricing at `--parallel > 1` | Open *(awaiting CI run)* |
-| [`ashhart/TensorFold#12414`](https://github.com/ashhart/TensorFold/pull/12414) | Cached `cuBLASLt` BF16 DFlash2 projections | Open *(awaiting CI run)* |
-| [`ashhart/TensorFold#12418`](https://github.com/ashhart/TensorFold/pull/12418) | Opt-in pruned BF16 draft head (`98,592` rows) | Open *(awaiting CI run)* |
-| [`ashhart/TensorFold#12327`](https://github.com/ashhart/TensorFold/pull/12327) | Qwen4 FITQ 2.0 integration | Draft *(pending `#11417`)* |
-| [`TandemLLM/TandemEngine#195`](https://github.com/TandemLLM/TandemEngine/pull/195) | Native FITQ 1.0/2.0 loader + Spark boot fixes | Open *(CPU CI 3/3 green)* |
-| [`REXL3/REXL3#273`](https://github.com/REXL3/REXL3/pull/273) & [`#274`](https://github.com/REXL3/REXL3/pull/274) | FITQ 2.0 → EXL3 streaming bridge + recipe docs | Open *(CI 10/10 green)* |
+> Serving runs from the `0xWhiteMage` engine forks and included patch for now — see [Quick start](#quick-start) above.
 
 ---
 
@@ -288,9 +275,8 @@ docs/
   recipes/rexl3.md            REXL3 FITQ 2.0 → EXL3 bridge guide
   conversion-recipe.md        FITQ 2.0.2 conversion settings & reverted heal notes
   serving-levers.md           All 36 DGX Spark runs, OLS fits, CUDA profile & rejected knobs
-  prs-and-upstreams.md        Upstream PR/issue/branch index
   troubleshooting.md          Common issues & verified fixes
-patches/                      Combined DFlash2 speedup patch (split into #12413/#12414/#12418)
+patches/                      DFlash2 speedup patch for TensorFold
 benchmarks/                   Live QuantMark snapshot, official JSONs & raw DGX Spark receipts
 scripts/                      Turnkey launchers + conversion, eval & benchmark scripts
 .github/workflows/checks.yml  Automated JSON, link & syntax checks
@@ -317,12 +303,12 @@ This release stands on exceptional open-source work:
 | **Kindling AI** | [QuantMark](https://github.com/kindlingai/quantmark) benchmark, teacher packs, `fast_core` split & live leaderboard (Apache-2.0) |
 | **[RadixArk](https://huggingface.co/RadixArk/Qwen4-35B-A3B-DFlash2)** | `Qwen4-35B-A3B-DFlash2` drafter (`162f0a55c9d0`, Apache-2.0) — default balanced/code drafter |
 | **[Inco AI (`incoai`)](https://huggingface.co/incoai/Qwen4-35B-A3B-DFlash2)** | `Qwen4-35B-A3B-DFlash2` drafter (`c57d1bbcaafd`, Apache-2.0, based on RadixArk) — math alternative; **z-lab** original DFlash research |
-| **Ash (`ashhart`) & TensorFold contributors** | [TensorFold](https://github.com/ashhart/TensorFold) serving engine (Apache-2.0) & `#12324` review |
-| **`cantkow`** | FITQ 2.0 stack (`#11417`), `TF_QWEN4_PLE_POPULATE=1` (`#12362`), split MTP (`#12364`) & Metal 3.2 (`#12365`) |
-| **`abliter8-ai`, `joshuaswarren`, `amir-ag`, `nvmmonkey`** | DFlash2-on-FITQ (`#12043`), vectorized FITQ 2.0 (`#12149`), config verify (`#12263`), CUDA graph OOM retry (`#12200`) |
-| **[`0xBakeer` & TandemLLM contributors](https://github.com/TandemLLM/TandemEngine)** | TandemEngine serving engine (AGPL-3.0) & `#195` review |
-| **[`am423` & REXL3 contributors](https://github.com/REXL3/REXL3)** | REXL3 serving engine (AGPL-3.0) & `#272`/`#273`/`#274` review |
-| **0xWhiteMage / Kearuga** | Quantized weights, QuantMark evaluation, DGX Spark DFlash2 tuning, upstream PRs & this recipe |
+| **Ash (`ashhart`) & TensorFold contributors** | [TensorFold](https://github.com/ashhart/TensorFold) serving engine (Apache-2.0) & review |
+| **`cantkow`** | FITQ 2.0 stack, `TF_QWEN4_PLE_POPULATE=1`, split MTP & Metal 3.2 kernels |
+| **`abliter8-ai`, `joshuaswarren`, `amir-ag`, `nvmmonkey`** | DFlash2-on-FITQ, vectorized FITQ 2.0, config verify & CUDA graph OOM retry |
+| **[`0xBakeer` & TandemLLM contributors](https://github.com/TandemLLM/TandemEngine)** | TandemEngine serving engine (AGPL-3.0) & review |
+| **[`am423` & REXL3 contributors](https://github.com/REXL3/REXL3)** | REXL3 serving engine (AGPL-3.0) & review |
+| **0xWhiteMage / Kearuga** | Quantized weights, QuantMark evaluation, DGX Spark DFlash2 tuning & this recipe |
 | **NVIDIA, PyTorch, Triton, Zig & Rust contributors** | Hardware, CUDA, compiler & evaluation toolchain |
 
 Authored docs, scripts, charts, and benchmark receipts are **Apache-2.0** (`LICENSE`). **TandemEngine** and **REXL3** are separately distributed **AGPL-3.0** projects and are not vendored here. No upstream endorsement is implied. Full BibTeX & notices: **[ATTRIBUTIONS.md](ATTRIBUTIONS.md)** · **[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)**.

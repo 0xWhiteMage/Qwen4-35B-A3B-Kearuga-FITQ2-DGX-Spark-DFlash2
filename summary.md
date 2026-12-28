@@ -27,15 +27,10 @@
 
 ---
 
-## Upstream PRs
+## Serving forks & branches
 
-| Engine / Track | PR / Issue | Status |
+| Engine | Repository & branch | Status |
 |---|---|---|
-| QuantMark | [`kindlingai/quantmark#49`](https://github.com/kindlingai/quantmark/pull/49) | **Merged** — live **#15 / 164** Qwen4 |
-| TensorFold (parallel verify) | [`ashhart/TensorFold#12324`](https://github.com/ashhart/TensorFold/pull/12324) | Open — **`READY`** |
-| TensorFold (lone draft prices) | [`ashhart/TensorFold#12413`](https://github.com/ashhart/TensorFold/pull/12413) | Open — awaiting CI run |
-| TensorFold (`cuBLASLt` BF16 DF2) | [`ashhart/TensorFold#12414`](https://github.com/ashhart/TensorFold/pull/12414) | Open — awaiting CI run |
-| TensorFold (pruned BF16 head) | [`ashhart/TensorFold#12418`](https://github.com/ashhart/TensorFold/pull/12418) | Open — awaiting CI run |
-| TensorFold (Qwen4 FITQ 2.0) | [`ashhart/TensorFold#12327`](https://github.com/ashhart/TensorFold/pull/12327) | Draft — pending `#11417` |
-| TandemEngine (FITQ 1.0/2.0) | [`TandemLLM/TandemEngine#195`](https://github.com/TandemLLM/TandemEngine/pull/195) | Open — CPU CI 3/3 green |
-| REXL3 (FITQ → EXL3 bridge) | [`#272`](https://github.com/REXL3/REXL3/issues/272) / [`#273`](https://github.com/REXL3/REXL3/pull/273) / [`#274`](https://github.com/REXL3/REXL3/pull/274) | Open — CI 10/10 green |
+| TensorFold | `0xWhiteMage/TensorFold:kearuga-qwen4-fitq2` (+ upstream `main` + `patches/wave3-dflash2-cublaslt-pruned.patch`) | Measured on DGX Spark (36/36 exact) |
+| TandemEngine | `0xWhiteMage/TandemLLM-kearuga:kearuga-qwen4-fitq2` | CPU CI 3/3 green · GPU gate pending |
+| REXL3 | `0xWhiteMage/REXL3:engine/fitq-exl3-bridge` | CI 10/10 green · GB10 serve pending |
