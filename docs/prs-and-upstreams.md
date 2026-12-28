@@ -5,13 +5,16 @@ All submissions for `0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw` (`3040b071f
 | Track | Repository | Ref | Head branch / commit | Status (2026-12-28) |
 |---|---|---|---|---|
 | **QuantMark** | `kindlingai/quantmark` | [PR #49](https://github.com/kindlingai/quantmark/pull/49) | `0xWhiteMage:add-qwen4-kearuga-fitq2-submission` (`635e3fa`) | **MERGED** (`2026-12-28T11:41:55Z`, merge `ac033bba`, rebuilt `dd1f894`) — live at [kindlingai.github.io/quantmark/models/qwen4/](https://kindlingai.github.io/quantmark/models/qwen4/), **#15 / 164** ranked Qwen4 arms (#1 FITQ/FITQ 2.0 by 22 positions, beats Official FP8 #18) |
-| **TensorFold** | `ashhart/TensorFold` | [PR #12324](https://github.com/ashhart/TensorFold/pull/12324) | `0xWhiteMage:perf/fitq2-parallel-shard-verify` (`386bc96d5`) | OPEN — parallel shard SHA-256 verify; measured **2,431 s → 32.7 s cold / 21.0 s warm** on GB10 |
-| **TensorFold** | `ashhart/TensorFold` | [PR #12327](https://github.com/ashhart/TensorFold/pull/12327) | `0xWhiteMage:kearuga-qwen4-fitq2` (`a88dee86`) | DRAFT — Qwen4 FITQ 2.0 integration; all 600-line & lean checks clean (`pr_check` 0 errors, 3 inherited warnings); held pending `#11417` A8 policy & coordination with `cantkow` |
-| **TensorFold** | `ashhart/TensorFold` | [#11417 comment](https://github.com/ashhart/TensorFold/issues/11417#issuecomment-8141165433) | — | POSTED — coordination on `#11417` A8 exactness & cantkow slices |
-| **TandemEngine** | `TandemLLM/TandemEngine` | [PR #195](https://github.com/TandemLLM/TandemEngine/pull/195) | `0xWhiteMage/TandemLLM-kearuga:kearuga-qwen4-fitq2` (`7a0cea9b`) | OPEN — CI run [`52250466730`](https://github.com/TandemLLM/TandemEngine/actions/runs/52250466730): **all 7 prior `cpu suite` failures PASS** (`449/451 ok`, 3,539 tests, `cpu mla exact` PASS); 2 unrelated runner timeouts (`test_remote_lifecycle.py` hung after `test_busy_and_replace ok` at 900 s; `test_lfm2_moe_stage.py` printed 11/11 `ok` before 2,700 s timeout); `gate` needs GPU report or `gate-maintainer`; owner CLA needed |
-| **REXL3** | `REXL3/REXL3` | [Issue #272](https://github.com/REXL3/REXL3/issues/272) | — | OPEN — linked issue (>400 lines) for `#273` and `#274` |
-| **REXL3** | `REXL3/REXL3` | [PR #273](https://github.com/REXL3/REXL3/pull/273) | `0xWhiteMage:engine/fitq-exl3-bridge` (`4e87f1c`) | OPEN — FITQ 1.0/2.0 → EXL3 streaming converter; 9/9 CI PASS; `license/cla` pending owner click |
-| **REXL3** | `REXL3/REXL3` | [PR #274](https://github.com/REXL3/REXL3/pull/274) | `0xWhiteMage:engine/fitq2-qwen4-recipe-doc` (`18aada8`) | OPEN — recipe doc; 9/9 CI PASS; `license/cla` pending owner click |
+| **TensorFold** | `ashhart/TensorFold` | [PR #12324](https://github.com/ashhart/TensorFold/pull/12324) | `0xWhiteMage:perf/fitq2-parallel-shard-verify` (`5553ad7b3`) | OPEN — rebased on `30ae2b7b2c`; all `ashhart` review items fixed (noreply email, `fitq2_verify_test.zig` 2-shard lowest-index test `19/19`, `Mode` enum, `CHANGELOG.md`, `pr_check` 0 errors) |
+| **TensorFold** | `ashhart/TensorFold` | [PR #12413](https://github.com/ashhart/TensorFold/pull/12413) | `0xWhiteMage:perf/qwen4-dflash2-lone-prices-multislot` (`9221b2c02`) | OPEN — split `wave3` #1: lone-stream `TF_QWEN4_DFLASH_PRICES_MS` at `--parallel > 1`; `29/29` steps (`18/18` pass), `pr_check` 0 errors |
+| **TensorFold** | `ashhart/TensorFold` | [PR #12414](https://github.com/ashhart/TensorFold/pull/12414) | `0xWhiteMage:perf/qwen4-dflash2-cublaslt` (`6b4b3683b`) | OPEN — split `wave3` #2: cached `cublasLt` BF16 projections (`TF_QWEN4_DFLASH_CUBLAS`); `test-environment-host` `134/134` + `test-qwen4-drafter-sync-host` `30/30`, `pr_check` 0 errors |
+| **TensorFold** | `ashhart/TensorFold` | [PR #12418](https://github.com/ashhart/TensorFold/pull/12418) | `0xWhiteMage:perf/qwen4-dflash2-pruned-head` (`4c5f6d636`) | OPEN — split `wave3` #3: opt-in pruned BF16 draft head (`TF_QWEN4_DFLASH_VOCAB`, `98592` stock incl. special tokens); `35/35` steps (`48/48` pass), `pr_check` 0 errors, 0 new cross-family edges |
+| **TensorFold** | `ashhart/TensorFold` | [PR #12327](https://github.com/ashhart/TensorFold/pull/12327) | `0xWhiteMage:kearuga-qwen4-fitq2` (`a88dee86`) | DRAFT — Qwen4 FITQ 2.0 integration; coordination note posted for `#12362`/`#12364`/`#12365` & `#12413`; held pending `#11417` A8 ruling |
+| **TensorFold** | `ashhart/TensorFold` | [#11417 comment](https://github.com/ashhart/TensorFold/issues/11417#issuecomment-8141165433) | — | POSTED — `cantkow` split `#12362`, `#12364` (merged), and `#12365` (Metal 3.2) |
+| **TandemEngine** | `TandemLLM/TandemEngine` | [PR #195](https://github.com/TandemLLM/TandemEngine/pull/195) | `0xWhiteMage/TandemLLM-kearuga:kearuga-qwen4-fitq2` (`9f40480d`) | OPEN — all 4 `0xBakeer` Spark boot review fixes pushed (`6/6` CPU test files green in clean LF, `GOLDEN_V2` untouched, Qwen4-only `GOLDEN_FP4` updated); ready for CI re-run & Spark GPU gate |
+| **REXL3** | `REXL3/REXL3` | [Issue #272](https://github.com/REXL3/REXL3/issues/272) | — | OPEN — linked issue with `[finding]` fields added per `am423` review |
+| **REXL3** | `REXL3/REXL3` | [PR #273](https://github.com/REXL3/REXL3/pull/273) | `0xWhiteMage:engine/fitq-exl3-bridge` (`67b29c2`) | OPEN — added `tools/test_fitq_bridge.py` (`5/5 OK`, zero-dep skip verified); `license/cla` pending owner browser click |
+| **REXL3** | `REXL3/REXL3` | [PR #274](https://github.com/REXL3/REXL3/pull/274) | `0xWhiteMage:engine/fitq2-qwen4-recipe-doc` (`18aada8`) | OPEN — recipe doc; all CI green; `license/cla` pending owner browser click |
 
 ## Related upstream items (merged into our GB10 sweep `1272373b1b`)
 
@@ -22,9 +25,9 @@ All submissions for `0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw` (`3040b071f
 - **TensorFold `#12200`** (merged 2026-12-28): keyed CUDA graph OOM retry.
 - **REXL3 `#216`** (open): Cyber-Frost-35B (`qwen4_moe`) on one GB10 context.
 
-## Local optimization patch (not yet submitted upstream)
+## Optimization patch (split into upstream PRs `#12413`, `#12414`, `#12418`)
 
-- [`../patches/wave3-dflash2-cublaslt-pruned.patch`](../patches/wave3-dflash2-cublaslt-pruned.patch):
+- [`../patches/wave3-dflash2-cublaslt-pruned.patch`](../patches/wave3-dflash2-cublaslt-pruned.patch) (combined patch retained for single-apply builds on `#12327`):
   1. `cuda_dflash2_kernels.zig`: cached `cublasLt` BF16 (`CUBLAS_COMPUTE_32F`) projection for `M>=2` (`TF_QWEN4_DFLASH_CUBLAS=0|1`, default `1`).
   2. `dflash2_ops.zig` / `dflash2_ops_batch.zig`: BF16 pruned draft head via existing `pruned_vocab.zig` (`TF_QWEN4_DFLASH_VOCAB=0|stock|98592|65536|32768`), remapping candidates back to full 248,320 IDs.
   3. `dflash2_prices.zig`: remove `d.entries.len != 1` guard so lone-stream `TF_QWEN4_DFLASH_PRICES_MS` applies on `--parallel > 1` (shared rounds remain untouched).

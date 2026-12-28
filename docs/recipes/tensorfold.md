@@ -3,7 +3,7 @@
 Serves **[`0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw`](https://huggingface.co/0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw)** natively through TensorFold's `families/qwen4` backend on CUDA (DGX Spark GB10 / `sm_121`) with **DFlash2 speculative decoding** (`#12043`). No flag selects FITQ 2.0 — TensorFold detects it from `fitq_manifest.json` and `config.json` (`quantization_config.quant_method == "fitq"`).
 
 - **Merged upstream features used in our GB10 sweep (`1272373b1b`):** `#12043` (DFlash2 `--drafter` on FITQ), `#12149` (SIMD FITQ2 decode/FWHT), `#12362` (`TF_QWEN4_PLE_POPULATE=1` for exact-BF16 PLE), `#12200`, `#12263`, `#11440`, `#11041`, `#10256`.
-- **Parallel shard verify PR:** [ashhart/TensorFold#12324](https://github.com/ashhart/TensorFold/pull/12324) (`386bc96d5`) — drops cold boot from **2,431 s → 32.7 s** (warm **21.0 s**).
+- **Parallel shard verify PR:** [ashhart/TensorFold#12324](https://github.com/ashhart/TensorFold/pull/12324) (`5553ad7b3`) — drops cold boot from **2,431 s → 32.7 s** (warm **21.0 s**).
 - **Draft Qwen4 FITQ 2.0 PR:** [ashhart/TensorFold#12327](https://github.com/ashhart/TensorFold/pull/12327) (`a88dee86`).
 - **Peak DFlash2 speedup patch:** [`../../patches/wave3-dflash2-cublaslt-pruned.patch`](../../patches/wave3-dflash2-cublaslt-pruned.patch) (`cublasLt` BF16 `M>=2`, pruned stock `98,592` BF16 draft head via `pruned_vocab.zig`, lone prices enabled for `--parallel > 1`, optional `TF_QWEN4_DFLASH_TIME=1`).
 
@@ -50,6 +50,13 @@ Place `./models/kearuga-fitq2` on local NVMe/overlay (avoid FUSE — FUSE slowed
 ## 3. Serve — Best DFlash2 Recipes on One GB10 (`[PROVEN]`)
 
 ### A. Best all-around interactive + concurrent (`--parallel 4`, `g5_v98k_rx_par4`)
+
+Turnkey launcher (wraps all profiles below):
+
+```sh
+PACK_DIR=./models/kearuga-fitq2 DRAFTER_DIR=./models/dflash2-radixark-bf16 MODE=balanced \
+  bash scripts/serve_tensorfold.sh
+```
 
 With [`wave3-dflash2-cublaslt-pruned.patch`](../../patches/wave3-dflash2-cublaslt-pruned.patch) applied:
 

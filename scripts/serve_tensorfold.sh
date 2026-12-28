@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# Turnkey TensorFold 1.5.0+ serving launcher for Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw on one DGX Spark (GB10 / sm_121).
+# Default MODE=balanced matches the verified Wave 3 GB10 sweep (g5: 111.64 code_off, 59.6 tg128, C4 107.2/119.6 tok/s, exact).
+set -euo pipefail
+
+PACK_DIR="${PACK_DIR:-./Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw}"
+BIN="${TENSORFOLD_BIN:-./zig-out/native/bin/tensorfold-native}"
+DRAFTER="${DRAFTER_DIR:-}"
+MODE="${MODE:-balanced}" # balanced | single | math | batch | low-vram | plain
+HOST="${HOST:-127.0.0.1}"
+PORT="${PORT:-8899}"
+NAME="${MODEL_NAME:-kearuga-fitq2}"
+CONTEXT="${CONTEXT:-8192}"
+PARALLEL="${PARALLEL:-}"
+EMBED_RESIDENCY="${EMBED_RESIDENCY:-auto}"
+PATCHED="${WAVE3_PATCHED:-1}" # 1 when built with patches/wave3-dflash2-cublaslt-pruned.patch (or split PRs)
+
+case "$MODE" in
+  balanced) PARALLEL="${PARALLEL:-4}"; VOCAB="${TF_QWEN4_DFLASH_VOCAB:-98592}" ;;
+  single)   PARALLEL="${PARALLEL:-1}"; VOCAB="${TF_QWEN4_DFLASH_VOCAB:-98592}" ;;
+  math)     PARALLEL="${PARALLEL:-1}"; VOCAB="${TF_QWEN4_DFLASH_VOCAB:-65536}" ;;
+  batch)    PARALLEL="${PARALLEL:-16}"; VOCAB="${TF_QWEN4_DFLASH_VOCAB:-98592}" ;;
+  low-vram) PARALLEL="${PARALLEL:-4}"; CONTEXT="${CONTEXT:-65536}"; EMBED_RESIDENCY="host"; VOCAB="${TF_QWEN4_DFLASH_VOCAB:-98592}" ;;
+  plain)    PARALLEL="${PARALLEL:-16}"; VOCAB="0" ;;
+  *) echo "Unknown MODE='$MODE' (expected balanced|single|math|batch|low-vram|plain)" >&2; exit 2 ;;
+esac
+
+export TF_QWEN4_PLE_POPULATE="${TF_QWEN4_PLE_POPULATE:-1}"
+export TF_QWEN4_AGG_PREFILL="${TF_QWEN4_AGG_PREFILL:-1}"
+unset TF_QWEN4_FUSED_ARGMAX   # measured -2.8% slower on GB10 FITQ 2.0
+unset TF_QWEN4_DFLASH_SHARED_2 # refused upstream (UnpricedSharedDrafts)
+
+ARGS=(
+  serve "$PACK_DIR"
+  --name "$NAME"
+  --host "$HOST"
+  --port "$PORT"
+  --parallel "$PARALLEL"
+  --context "$CONTEXT"
+  --embedding-residency "$EMBED_RESIDENCY"
+  --temperature 0
+)
+
+if [ "$MODE" = "plain" ] || [ -z "$DRAFTER" ]; then
+  if [ "$MODE" != "plain" ]; then
+    echo "NOTE: DRAFTER_DIR unset — launching plain decode (set DRAFTER_DIR to RadixArk or incoai DFlash2 for 2x+ speed)." >&2
+  fi
+  ARGS+=(--no-drafts)
+else
+  if [ "$PATCHED" = "1" ]; then
+    export TF_QWEN4_DFLASH_CUBLAS="${TF_QWEN4_DFLASH_CUBLAS:-1}"
+    export TF_QWEN4_DFLASH_VOCAB="$VOCAB"
+    export TF_QWEN4_DFLASH_PRICES_MS="${TF_QWEN4_DFLASH_PRICES_MS:-20.46,22.32,24.18,26.04,27.90,29.76,31.62,33.48,10.69}"
+  else
+    export TF_QWEN4_DFLASH_PRICES_MS="${TF_QWEN4_DFLASH_PRICES_MS:-20.46,22.47,24.49,26.50,28.51,30.52,32.54,34.55,14.70}"
+  fi
+  ARGS+=(--drafter "$DRAFTER")
+fi
+
+exec "$BIN" "${ARGS[@]}"

@@ -5,9 +5,9 @@ REXL3 serves **EXL3 packs only** — it does not load FITQ 2.0 directly. The Kea
 > **Lossy re-quantization warning.** There is no `fq5`/`fq6` → EXL3 code-preserving transcode. EXL3 linear widths must be whole integers 1–8. Re-measure KL/top-1 after conversion before citing quality numbers.
 
 - **Linked issue:** [REXL3/REXL3#272](https://github.com/REXL3/REXL3/issues/272)
-- **Tools PR:** [REXL3/REXL3#273](https://github.com/REXL3/REXL3/pull/273) (`0xWhiteMage/REXL3:engine/fitq-exl3-bridge` @ `4e87f1c`)
+- **Tools PR:** [REXL3/REXL3#273](https://github.com/REXL3/REXL3/pull/273) (`0xWhiteMage/REXL3:engine/fitq-exl3-bridge` @ `67b29c2`, includes `tools/test_fitq_bridge.py` 5/5 OK)
 - **Docs PR:** [REXL3/REXL3#274](https://github.com/REXL3/REXL3/pull/274) (`0xWhiteMage/REXL3:engine/fitq2-qwen4-recipe-doc` @ `18aada8`)
-- **Status:** **`[PROVEN]`** CPU golden-vector / n-gram sidecar / assemble round-trip tests; **`[UNTESTED]`** full-model EXL3 encode + serve on this 5.70 bpw pack.
+- **Status:** **`[PROVEN]`** CPU bridge unit tests (`tools/test_fitq_bridge.py` 5/5 OK, zero-dep fallback verified) + round-trip tests; **`[UNTESTED]`** full-model EXL3 encode + serve on this 5.70 bpw pack. *(PRs `#273` / `#274` pass all CI checks; `license/cla` awaits owner browser click.)*
 
 ## Build (Linux + CUDA host, GB10 / `sm_121`)
 
@@ -33,7 +33,18 @@ env -u REXL3_NO_CUDA -u GB_NO_CUDA -u GB_CUDA_ARCH \
 
 Python bridge requires Python 3.11+ with `numpy` and `torch` (CPU torch suffices).
 
-## Convert FITQ 2.0 → EXL3
+## Convert FITQ 2.0 → EXL3 (turnkey script)
+
+```sh
+REXL3_DIR=./REXL3 \
+PACK_DIR=/models/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw \
+OUT_DIR=/models/qwen4-35b-a3b-kearuga-fitq2-5.7-exl3 \
+BITS_PROFILE=balanced \
+  bash scripts/convert_rexl3.sh
+# BITS_PROFILE: balanced (all 6b) | compact (expert=5, others 6) | high (all 8b) — or pass BITS=...
+```
+
+Manual 5-step flow:
 
 ```sh
 SRC=/models/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw
@@ -67,7 +78,17 @@ python3 tools/fitq_stream_pack.py --model "$SRC" --layout "$OUT/layout.json" --o
 
 Plan **≥ 150 GiB free disk** (63.8 GiB source + 64–77 GiB output + ~38 GiB temporary during `--ngram`).
 
-## Serve
+## Serve (turnkey script, DFlash2 preferred)
+
+```sh
+REXL3_DIR=./REXL3 \
+EXL3_DIR=/models/qwen4-35b-a3b-kearuga-fitq2-5.7-exl3 \
+DRAFT_DIR=/models/dflash2-exl3 \
+SLOTS=16 MAX_MODEL_LEN=262144 PREFIX_CACHE=on \
+  bash scripts/serve_rexl3.sh
+```
+
+Or invoke `rexl3-serve` directly (without `DRAFT_DIR`, drop `--draft` and use `--spec mtp`):
 
 ```sh
 ./target/release/rexl3-serve \
@@ -76,7 +97,7 @@ Plan **≥ 150 GiB free disk** (63.8 GiB source + 64–77 GiB output + ~38 GiB t
   --host 127.0.0.1 --port 8965 \
   --max-model-len 262144 \
   --slots 16 \
-  --spec mtp \
+  --spec auto --draft "$DRAFT" \
   --prefix-cache on \
   --no-vision \
   --default-reasoning-effort high \
@@ -84,7 +105,16 @@ Plan **≥ 150 GiB free disk** (63.8 GiB source + 64–77 GiB output + ~38 GiB t
   --queue-timeout 1500
 ```
 
-- `--allow-unvalidated-pack` is required (the bridged pack is not a release-fingerprinted validated pack).
-- Add `--spec auto --draft <dflash2-exl3>` to serve with a DFlash2 drafter (on a *different* REXL3 pack, `sage-rexl3-5.89` v0.1.4 GB10, DFlash2 lifted thinking-on code C1/C4 from `90.9/179.0` to `103.8/221.2` tok/s).
-- Generate `crc32.txt` with `rexl3-serve --print-crc32 --model "$OUT" > "$OUT/crc32.txt"` if using `--verify-pack`.
-- Expect slightly slower decode during the first ~50 s while the 38.15 GiB `ngram_rows.safetensors` faults into page cache.
+### Optimization levers (`crates/server/src/main.rs`)
+
+| Knob | Recommended | Effect & status |
+|---|---|---|
+| `--spec auto --draft <dflash2-exl3>` | DFlash2 EXL3 drafter | `[UPSTREAM]` on separate `sage-rexl3-5.89` v0.1.4 GB10: code C1/C4 `90.9/179.0 → 103.8/221.2 tok/s`; `[UNTESTED]` on bridged 5.70 bpw pack |
+| `--slots` | `16` (or `4`/`8`) | Concurrent lanes sharing the KV pool |
+| `--prefix-cache on` | `on` | Reuses KV/GDN prefixes across multi-turn prompts |
+| `--kv-dtype` | family default (override opt-in) | Optional KV compression when extending concurrency/context |
+| `--prefill-chunk` / `--window-rows` | defaults | Optional prompt-chunk / speculative-window tuning (leave unset unless benchmarking) |
+| `--no-vision` | set | Skips vision tower when serving text-only |
+| `--allow-unvalidated-pack` | required | Bridged pack is not a release-fingerprinted validated pack |
+| `crc32.txt` + `--verify-pack` | optional | Generate via `rexl3-serve --print-crc32 --model "$OUT" > "$OUT/crc32.txt"` |
+| Cold-start warm-up | ~50 s | 38.15 GiB `ngram_rows.safetensors` faults into page cache on early requests |

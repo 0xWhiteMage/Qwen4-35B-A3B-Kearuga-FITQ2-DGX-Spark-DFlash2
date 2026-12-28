@@ -1,7 +1,7 @@
 # 🧙‍♂️ Qwen4-35B-A3B Kearuga FITQ 2.0 on a Single DGX Spark
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Release-v0.2.0-blue.svg" alt="Release v0.2.0"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/Release-v0.2.1-blue.svg" alt="Release v0.2.1"></a>
   <a href="https://huggingface.co/0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw"><img src="https://img.shields.io/badge/%F0%9F%A4%97_HuggingFace-FITQ2_5.70bpw-yellow.svg" alt="HuggingFace Model"></a>
   <a href="https://github.com/kindlingai/quantmark/pull/49"><img src="https://img.shields.io/badge/QuantMark-PR_%2349_MERGED_(%2315%2F164)-brightgreen.svg" alt="QuantMark PR #49 Merged"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-green.svg" alt="License Apache-2.0"></a>
@@ -149,27 +149,60 @@ python -m fitq.cli verify ./Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw
 # Expected: PASS; 33,164 payload hashes; weights_sha256 d8685f46...
 ```
 
-### 2. Choose an engine
+### 2. Choose your engine (all 3 wired with turnkey scripts)
 
-| Engine | Load path | Drafting / DFlash 2 | Status on this pack | Full recipe |
-|---|---|---|---|---|
-| **TensorFold** (Apache-2.0) | Native FITQ 2.0 CUDA/Metal | **`[PROVEN]` DFlash2 (`#12043` + `wave3` patch)** | **`[PROVEN]` `111.6` code / `60.3` `tg128` / `216.4` C32** | [docs/recipes/tensorfold.md](docs/recipes/tensorfold.md) |
-| **TandemEngine** (AGPL-3.0) | Native FITQ 1.0/2.0 → MXFP8 repack | `[UNTESTED]` MTP layer-0 / stock DFlash 2 | `[UNTESTED]` CPU tests PASS | [docs/recipes/tandem.md](docs/recipes/tandem.md) |
-| **REXL3** (AGPL-3.0) | Lossy FITQ 2.0 → EXL3 bridge | `[UNTESTED]` MTP / EXL3 DFlash 2 | `[UNTESTED]` CPU round-trips PASS | [docs/recipes/rexl3.md](docs/recipes/rexl3.md) |
+| Engine | License | Load path | Drafting (DFlash2 preferred) | Optimal launcher | Status on this pack | Full recipe |
+|---|---|---|---|---|---|---|
+| **TensorFold** | Apache-2.0 | Native FITQ 2.0 CUDA/Metal | **`[PROVEN]`** `RadixArk` / `incoai` DFlash2 + `wave3` (`cublasLt` + `98.6k` head + lone prices) | [`scripts/serve_tensorfold.sh`](scripts/serve_tensorfold.sh) | **`[PROVEN]`** `111.6` code / `60.3` `tg128` / `216.4` C32 | [docs/recipes/tensorfold.md](docs/recipes/tensorfold.md) |
+| **TandemEngine** | AGPL-3.0 | Native FITQ 1.0/2.0 → MXFP8 repack (~79 GiB) | `[UNTESTED]` DFlash2 (`fp8` proj / `nvfp4` head) or fixed SM121a MXFP8 MTP (`#195` @ `9f40480d`) | [`scripts/serve_tandem.sh`](scripts/serve_tandem.sh) | `[PROVEN]` CPU suite (6/6) · `[UNTESTED]` Spark GPU gate | [docs/recipes/tandem.md](docs/recipes/tandem.md) |
+| **REXL3** | AGPL-3.0 | Lossy FITQ 2.0 → EXL3 streaming bridge (≥150 GiB disk) | `[UNTESTED]` `--spec auto --draft <dflash2-exl3>` or `--spec mtp` | [`scripts/convert_rexl3.sh`](scripts/convert_rexl3.sh) + [`scripts/serve_rexl3.sh`](scripts/serve_rexl3.sh) | `[PROVEN]` CPU bridge tests (5/5) · `[UNTESTED]` GB10 encode/serve | [docs/recipes/rexl3.md](docs/recipes/rexl3.md) |
 
-* **TensorFold:**
-  ```sh
-  zig build -Dgpu=spark -Dnvcc=/usr/local/cuda/bin/nvcc
-  zig-out/native/bin/tensorfold-native serve ./Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw \
-    --name kearuga-fitq2 --parallel 1 --context 8192 --temperature 0 --no-drafts
-  ```
-* **TandemEngine:**
-  ```sh
-  export TANDEM_ENGINE_QWEN4_PLE_MODE=warm TANDEM_ENGINE_QWEN4_EXPERTS_FMT=auto TANDEM_ENGINE_QWEN4_HC_INT8=0
-  python -u server/app.py --model ./Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw \
-    --drafter mtp --vision off --host 127.0.0.1 --port 8000 --max-len 32768 --default-max-tokens 4096
-  ```
-* **REXL3:** see [docs/recipes/rexl3.md](docs/recipes/rexl3.md) for the 5-step `--pack-layout` → `--group` → `--ngram` → `--assemble` → `rexl3-serve --allow-unvalidated-pack` flow.
+#### Option A — TensorFold (`[PROVEN]` fastest native FITQ 2.0 + DFlash2 on one GB10)
+
+```sh
+# Build with Zig 0.17.0 (with patches/wave3-dflash2-cublaslt-pruned.patch or the split upstream PRs)
+zig build -Dgpu=spark -Dnvcc=/usr/local/cuda/bin/nvcc
+
+# Balanced optimum: 111.64 code_off, 59.6 tg128, C4 107.2/119.6 tok/s, 36/36 exact
+PACK_DIR=./Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw \
+DRAFTER_DIR=./Qwen4-35B-A3B-Dflash2 \
+MODE=balanced \
+  bash scripts/serve_tensorfold.sh
+# Modes: balanced (par4, 98.6k) | single (par1, 60.3 tg128) | math (par1, 65k, 87.7 w/ incoai)
+#        batch (par16, 187.9 C16) | low-vram (embed=host, eff 5.852 bpw) | plain (202.0 C16)
+```
+
+#### Option B — TandemEngine (native loader + MXFP8 SM121a kernels, PR `#195` @ `9f40480d`)
+
+```sh
+git clone -b kearuga-qwen4-fitq2 https://github.com/0xWhiteMage/TandemLLM-kearuga.git
+
+# Optimized DFlash2 launch (HC_INT8=0, PLE warm, graphs auto-disabled for host PLE)
+TANDEM_DIR=./TandemLLM-kearuga \
+PACK_DIR=./Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw \
+DRAFTER=dflash2 \
+DRAFTER_DIR=./Qwen4-35B-A3B-Dflash2 \
+DENSE_FMT=bf16 \
+  bash scripts/serve_tandem.sh
+# Set DENSE_FMT=fp8 (upstream NVFP4 +55% lever; [UNTESTED] on FITQ2) or DRAFTER=mtp / KV_FP8=1
+```
+
+#### Option C — REXL3 (lossy FITQ 2.0 → EXL3 bridge, PR `#273` @ `67b29c2` & `#274`)
+
+```sh
+git clone -b engine/fitq-exl3-bridge https://github.com/0xWhiteMage/REXL3.git
+# Build rexl3-serve + CUDA libgb_quant.so (see docs/recipes/rexl3.md), then:
+
+# 1. Convert (lossy re-quantization; BITS_PROFILE=balanced|compact|high; needs >=150 GiB free)
+REXL3_DIR=./REXL3 PACK_DIR=./Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw \
+OUT_DIR=./qwen4-fitq2-exl3 BITS_PROFILE=balanced \
+  bash scripts/convert_rexl3.sh
+
+# 2. Serve (prefer EXL3 DFlash2 drafter via DRAFT_DIR; falls back to --spec mtp)
+REXL3_DIR=./REXL3 EXL3_DIR=./qwen4-fitq2-exl3 DRAFT_DIR=./dflash2-exl3 \
+SLOTS=16 MAX_MODEL_LEN=262144 PREFIX_CACHE=on \
+  bash scripts/serve_rexl3.sh
+```
 
 For ranked speed & quality levers (DFlash 2 `#12043`, parallel verify `#12324`, MTP layer-0, `plain8_u1`, BF16 PLE prefaulting, `--embedding-residency host`), see **[docs/serving-levers.md](docs/serving-levers.md)**.
 
@@ -206,9 +239,9 @@ For ranked speed & quality levers (DFlash 2 `#12043`, parallel verify `#12324`, 
 Full table & coordination notes in **[docs/prs-and-upstreams.md](docs/prs-and-upstreams.md)**.
 
 - QuantMark: [kindlingai/quantmark#49](https://github.com/kindlingai/quantmark/pull/49)
-- TensorFold: [ashhart/TensorFold#12324](https://github.com/ashhart/TensorFold/pull/12324) · [ashhart/TensorFold#12327](https://github.com/ashhart/TensorFold/pull/12327) (`a88dee86`) · [#11417 comment](https://github.com/ashhart/TensorFold/issues/11417#issuecomment-8141165433)
-- TandemEngine: [TandemLLM/TandemEngine#195](https://github.com/TandemLLM/TandemEngine/pull/195) (`7a0cea9`)
-- REXL3: [REXL3/REXL3#272](https://github.com/REXL3/REXL3/issues/272) · [#273](https://github.com/REXL3/REXL3/pull/273) · [#274](https://github.com/REXL3/REXL3/pull/274)
+- TensorFold: [#12324](https://github.com/ashhart/TensorFold/pull/12324) (`5553ad7b3`) · [#12413](https://github.com/ashhart/TensorFold/pull/12413) (`9221b2c02`) · [#12414](https://github.com/ashhart/TensorFold/pull/12414) (`6b4b3683b`) · [#12418](https://github.com/ashhart/TensorFold/pull/12418) (`4c5f6d636`) · draft [#12327](https://github.com/ashhart/TensorFold/pull/12327) (`a88dee86`) · [#11417 comment](https://github.com/ashhart/TensorFold/issues/11417#issuecomment-8141165433)
+- TandemEngine: [TandemLLM/TandemEngine#195](https://github.com/TandemLLM/TandemEngine/pull/195) (`9f40480d`)
+- REXL3: [REXL3/REXL3#272](https://github.com/REXL3/REXL3/issues/272) · [#273](https://github.com/REXL3/REXL3/pull/273) (`67b29c2`) · [#274](https://github.com/REXL3/REXL3/pull/274) (`18aada8`)
 
 ---
 
@@ -236,7 +269,11 @@ Full table & coordination notes in **[docs/prs-and-upstreams.md](docs/prs-and-up
 │       └── rexl3.md             # REXL3 FITQ 2.0 -> EXL3 bridge recipe
 ├── patches/                     # wave3-dflash2-cublaslt-pruned.patch (cublasLt + 98.6k head)
 ├── benchmarks/                  # QuantMark live snapshot & JSONs, 36-arm GB10 DFlash2 sweep
-└── scripts/                     # Reusable conversion, eval, heal, scoring & bench scripts
+└── scripts/                     # Turnkey 3-engine launchers + conversion, eval, heal & bench scripts
+    ├── serve_tensorfold.sh      # TensorFold 1.5.0+ DFlash2 + wave3 modes (balanced|single|math|batch|low-vram|plain)
+    ├── serve_tandem.sh          # TandemEngine PR #195 launcher (dflash2|mtp|none, bf16|fp8, KV_FP8)
+    ├── convert_rexl3.sh         # REXL3 PR #273 FITQ 2.0 -> EXL3 converter (balanced|compact|high)
+    └── serve_rexl3.sh           # REXL3 launcher (DFlash2 preferred or MTP)
 ```
 
 ## 🛠️ Troubleshooting

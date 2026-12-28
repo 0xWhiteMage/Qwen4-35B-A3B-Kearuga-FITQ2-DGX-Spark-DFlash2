@@ -65,7 +65,14 @@ OLS fits over `decode_s / rounds` vs `avg_w = 1 + proposed / rounds` (plain `w=1
 | **Scale healing v1 / v2** | Both lost on official QuantMark top-1 (−0.125 / −0.090 pt) | **SKIP (reverted)** |
 | **MTP layer-0 / Eagle** | Owner selected pure DFlash2; MTP refused on FITQ2 (`native_host.zig:331`) | **OUT OF SCOPE** |
 
-## Other Engines (Context Only — Not Benchmarked on This Pack)
+## TandemEngine & REXL3 Levers (Source-Verified; `[UNTESTED]` on This Pack)
 
-- **TandemEngine (`TandemLLM/TandemEngine#195`):** repacks experts into **MXFP8** (~79 GiB total on GB10); `--drafter dflash2` supported, CPU suite 449/451 ok.
-- **REXL3 (`REXL3/REXL3#273/#274`):** lossy streaming conversion FITQ 2.0 → EXL3; requires re-measuring KL/top-1.
+- **TandemEngine (`scripts/serve_tandem.sh`, PR [`#195`](https://github.com/TandemLLM/TandemEngine/pull/195) @ `9f40480d`):**
+  - Repacks routed `fq5`/`fq6` experts to **MXFP8** (~38 GiB experts + 38.15 GiB host-mapped PLE + ~3 GiB dense ≈ **79 GiB** on 121 GiB GB10).
+  - Recommended knobs: `TANDEM_ENGINE_QWEN4_PLE_MODE=warm`, `TANDEM_ENGINE_QWEN4_HC_INT8=0` (critical — `1` degraded KL 3.5× upstream), `DRAFTER=dflash2` with `PROJ=fp8`/`HEAD=nvfp4`/`TREE=auto`/`TAP=hc_mean`, `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`.
+  - Optional: `DENSE_FMT=fp8` (`[UPSTREAM]` +55% plain decode on NVFP4; `[UNTESTED]` on FITQ2), `KV_FP8=1`, or `DRAFTER=mtp` (SM121a MXFP8 kernel call fixed in `#195` @ `9f40480d`).
+  - Full details: [recipes/tandem.md](recipes/tandem.md).
+- **REXL3 (`scripts/convert_rexl3.sh` + `scripts/serve_rexl3.sh`, PRs [`#273`](https://github.com/REXL3/REXL3/pull/273) @ `67b29c2` / [`#274`](https://github.com/REXL3/REXL3/pull/274)):**
+  - Lossy FITQ 2.0 → EXL3 whole-bit (`1..8`) re-quantization; requires ≥150 GiB free disk and re-scoring KL/top-1 after conversion.
+  - Recommended serve flags: `--allow-unvalidated-pack --spec auto --draft <dflash2-exl3> --slots 16 --max-model-len 262144 --prefix-cache on --no-vision` (`[UPSTREAM]` on separate `sage-rexl3-5.89` v0.1.4 GB10, DFlash2 lifted code C1/C4 `90.9/179.0 → 103.8/221.2 tok/s`; fallback `--spec mtp`).
+  - Full details: [recipes/rexl3.md](recipes/rexl3.md).

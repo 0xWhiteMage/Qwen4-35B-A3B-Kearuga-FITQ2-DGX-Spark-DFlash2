@@ -4,6 +4,23 @@ All notable releases, measurements, PR milestones, and negative results for **Qw
 
 ---
 
+## [v0.2.1] - 2026-12-29
+
+### 🔧 Upstream PR Reviews Addressed & `wave3` Split
+* **Split `patches/wave3-dflash2-cublaslt-pruned.patch` into 3 standalone TensorFold PRs** (all noreply-authored, `pr_check` 0 errors, 0 new lean findings, 0 new cross-family edges, host tests green):
+  * [`ashhart/TensorFold#12413`](https://github.com/ashhart/TensorFold/pull/12413) (`9221b2c02`): lone-stream `TF_QWEN4_DFLASH_PRICES_MS` at `--parallel > 1` (`18/18` pass).
+  * [`ashhart/TensorFold#12414`](https://github.com/ashhart/TensorFold/pull/12414) (`6b4b3683b`): cached `cublasLt` BF16 projections (`TF_QWEN4_DFLASH_CUBLAS`, `134/134` env + `30/30` sync pass).
+  * [`ashhart/TensorFold#12418`](https://github.com/ashhart/TensorFold/pull/12418) (`4c5f6d636`): opt-in pruned BF16 draft head (`TF_QWEN4_DFLASH_VOCAB`, `98592` stock incl. special tokens, `48/48` pass).
+* **TensorFold [`#12324`](https://github.com/ashhart/TensorFold/pull/12324) (`5553ad7b3`):** addressed all `ashhart` review items (noreply email, `fitq2_verify_test.zig` 2-shard lowest-index test `19/19`, `Mode` enum, `CHANGELOG.md` bullet, `pr_check` 0 errors). Coordination note posted on `#12327`.
+* **TandemEngine [`#195`](https://github.com/TandemLLM/TandemEngine/pull/195) (`9f40480d`):** addressed all 4 `0xBakeer` Spark boot review items (host-PLE CUDA graph disable before `self_check`, FITQ 1.0 `exact` device placement, default `--vision on` no-op hook, SM121a `mxfp8_moe_sm121_decode` MTP call, shard path-traversal refusal, `/health` format override, unit tests, Qwen4-only `GOLDEN_FP4`). `6/6` CPU test files green; `GOLDEN_V2` untouched.
+* **REXL3 [`#273`](https://github.com/REXL3/REXL3/pull/273) (`67b29c2`) & [`#272`](https://github.com/REXL3/REXL3/issues/272):** added `tools/test_fitq_bridge.py` (`5/5 OK`, zero-dep skip verified) and posted omitted `[finding]` fields on `#272`.
+
+### 🚀 Unified 3-Engine Recipe & Turnkey Launchers
+* Added [`scripts/serve_tensorfold.sh`](scripts/serve_tensorfold.sh), [`scripts/serve_tandem.sh`](scripts/serve_tandem.sh), [`scripts/convert_rexl3.sh`](scripts/convert_rexl3.sh), and [`scripts/serve_rexl3.sh`](scripts/serve_rexl3.sh) (`bash -n` verified).
+* Upgraded `README.md` Quick Start and `docs/recipes/{tensorfold,tandem,rexl3}.md` / `docs/serving-levers.md` so all 3 engines are selectable upfront with source-verified optimal flags and honest `[PROVEN]`/`[UPSTREAM]`/`[UNTESTED]` tags.
+
+---
+
 ## [v0.2.0] - 2026-12-28
 
 ### 🏆 QuantMark PR #49 Merged & Live
