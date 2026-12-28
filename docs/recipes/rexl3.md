@@ -7,7 +7,7 @@ REXL3 serves **EXL3 packs only** — it does not load FITQ 2.0 directly. The Kea
 - **Linked issue:** [REXL3/REXL3#272](https://github.com/REXL3/REXL3/issues/272)
 - **Tools PR:** [REXL3/REXL3#273](https://github.com/REXL3/REXL3/pull/273) (`0xWhiteMage/REXL3:engine/fitq-exl3-bridge` @ `67b29c2`, includes `tools/test_fitq_bridge.py` 5/5 OK)
 - **Docs PR:** [REXL3/REXL3#274](https://github.com/REXL3/REXL3/pull/274) (`0xWhiteMage/REXL3:engine/fitq2-qwen4-recipe-doc` @ `18aada8`)
-- **Status:** **`[PROVEN]`** CPU bridge unit tests (`tools/test_fitq_bridge.py` 5/5 OK, zero-dep fallback verified) + round-trip tests; **`[UNTESTED]`** full-model EXL3 encode + serve on this 5.70 bpw pack. *(PRs `#273` / `#274` pass all CI checks; `license/cla` awaits owner browser click.)*
+- **Status:** CPU bridge unit tests (`tools/test_fitq_bridge.py` 5/5 OK, zero-dep fallback verified) + round-trip tests passing; PRs `#273` / `#274` pass **10/10 CI checks (CLA signed)**. Full-model EXL3 encode + serve on this 5.70 bpw pack has not yet been measured.
 
 ## Build (Linux + CUDA host, GB10 / `sm_121`)
 

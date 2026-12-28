@@ -1,7 +1,6 @@
-# Kearuga Qwen4-35B-A3B FITQ 2.0 (5.70 bpw, clean base) — 2026-12-28
+# Kearuga Qwen4-35B-A3B FITQ 2.0 (5.70 bpw) — Conversion Record
 
-**Status:** **PUBLIC on Hugging Face** (`3040b071…`), **QuantMark submission open** (`kindlingai/quantmark#49`), **TensorFold GB10 boot + benchmark validated** (plain decode 32.1 tok/s, c=4 69.7 tok/s, 2,431 s load).
-This is the clean-base (`Qwen/Qwen4-35B-A3B`), leaderboard-eligible successor to the 2026-12-24 ThinkingCap FITQ 1.0 packs (archived in the private `0xWhiteMage/Qwen4-35B-A3B-ThinkingCap-Kearuga-FITQ` repository).
+**Status:** **Public on Hugging Face** (`3040b071…`), **live on QuantMark** ([PR `#49`](https://github.com/kindlingai/quantmark/pull/49) merged, **#15 / 164** Qwen4), **TensorFold DGX Spark DFlash2 validated** (`111.6 tok/s` code, `216.4 tok/s` C32, `32.7 s` cold load).
 
 ## Artifact
 
@@ -42,7 +41,7 @@ This is the clean-base (`Qwen/Qwen4-35B-A3B`), leaderboard-eligible successor to
 
 | Metric | Value | Notes |
 |---|---:|---|
-| Official top-1 match rate (`topk_api_k20`) | **93.8867%** | 15th/162 incl. BF16 (14th quantized) on 2026-12-27 13:57Z snapshot; **+1.43 pt** over prior best FITQ (92.46%) and **+1.78 pt** over best FITQ2 (92.11%) |
+| Official top-1 match rate (`topk_api_k20`) | **93.8867%** | **#15 / 164** ranked Qwen4 arms (`2026-12-28` live snapshot); **+1.43 pt** over prior best FITQ (`#37`, 92.46%) and beats Official FP8 (`#18`, 93.81%) |
 | Official `macro_all_kl` (`topk_api_k20` lower bound) | **0.0174437** | Fidelity `98.2708%`, token-weighted KL `0.0197036` |
 | Full-vocab harness `kl_mean` / `domain_macro` / `row_macro` | 0.0240279 / 0.0251807 / 0.0285621 | `fitq.eval` on the same 70 rows |
 | Full-vocab top-1 / top-5 / domain-macro top-1 | 94.18% / 99.82% / 94.38% | `kl_p99` 0.31589 |
@@ -55,10 +54,8 @@ Both reversible scale-healing passes regressed on official `fast_core` top-1 and
 
 | Run | Recipe | Internal val KL | Official top-1 | Official `macro_all_kl` | Verdict |
 |---|---|---:|---:|---:|---|
-| Track B heal v1 | Default `lr=6e-4`, `batch=4`, 256/42 rows (GB10 resident, `ckpt=40/40L`, `micro_bs=1`, `peak_vram=39.34 GiB`, 57 min) | oscillated (+2.0% to −3.5%) | 93.887% → **93.762%** (−0.125 pt) | 0.017444 → 0.017582 | **REVERTED** |
-| Track B heal v2 | `lr=1.5e-4`, `batch=8`, 512/84 rows (`default_calib.jsonl.gz`), 40 steps (3.1 h) | 0.019044 → 0.019018 (−0.136%) | 93.887% → **93.797%** (−0.090 pt) | 0.017444 → 0.017579 | **REVERTED** *(full-vocab KL mean −2.09%, macro −4.19%)* |
-
-Note: on the separate ThinkingCap Track A control (`tc-fitq201`, ineligible for clean-base leaderboard), PC heal (`sm_89`, `torch._grouped_mm` disabled via monkeypatch, 7.55 h) improved official top-1 `93.322% → 93.473%` (+0.151 pt). Track A→B delta (+0.57 pt top-1; `realmark_sessions` KL `0.1031 → 0.0128`) confirmed the realmark tail was distillation-driven, not quantization.
+| Heal pass 1 | Default `lr=6e-4`, `batch=4`, 256/42 rows (GB10 resident, `ckpt=40/40L`, `micro_bs=1`, `peak_vram=39.34 GiB`, 57 min) | oscillated (+2.0% to −3.5%) | 93.887% → **93.762%** (−0.125 pt) | 0.017444 → 0.017582 | **REVERTED** |
+| Heal pass 2 | `lr=1.5e-4`, `batch=8`, 512/84 rows (`default_calib.jsonl.gz`), 40 steps (3.1 h) | 0.019044 → 0.019018 (−0.136%) | 93.887% → **93.797%** (−0.090 pt) | 0.017444 → 0.017579 | **REVERTED** *(full-vocab KL mean −2.09%, macro −4.19%)* |
 
 ## Credits & licenses
 

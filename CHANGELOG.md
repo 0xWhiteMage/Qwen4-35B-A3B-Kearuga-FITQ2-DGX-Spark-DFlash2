@@ -4,6 +4,16 @@ All notable releases, measurements, PR milestones, and negative results for **Qw
 
 ---
 
+## [v0.2.3] - 2026-12-29
+
+### ✨ User-Facing Readability & Asset Polish
+* Rewrote `README.md` around clear reader questions and section-to-section hooks: why run it, quality vs FP8, real-world speed profiles, engine picker, quick start, memory footprint, first API request, honest verification scope, upstream PRs, and credits.
+* Regenerated all 4 PNG assets (`assets/header.png`, `assets/serving-performance.png`, `assets/quantmark-frontier.png`, `assets/optimization-progression.png`) with plain-English labels, smoothed vignette blending, zero overlaps, and zero internal run codenames.
+* Fixed `README.md` `curl` sample model ID (`kearuga-fitq2`, matching `scripts/serve_tensorfold.sh`) and updated stale status notes in `docs/recipes/rexl3.md`, `docs/conversion-recipe.md`, `INSIGHTS.md`, and `summary.md`.
+* Removed internal infrastructure/project notes (`Lium`, pod IDs, spend, `Track A/B`, and redundant "clean base" framing) across user-facing docs.
+
+---
+
 ## [v0.2.2] - 2026-12-29
 
 ### 🎨 Presentation, Visuals, Live CI & Complete Credits
@@ -39,8 +49,8 @@ All notable releases, measurements, PR milestones, and negative results for **Qw
 * [`kindlingai/quantmark#49`](https://github.com/kindlingai/quantmark/pull/49) **merged** at `2026-12-28T11:41:55Z` (`ac033bba`, rebuilt `dd1f894`). Live at [kindlingai.github.io/quantmark/models/qwen4/](https://kindlingai.github.io/quantmark/models/qwen4/).
 * **Live rank #15 / 164** ranked Qwen4 `fast_core` arms (477 total arms across families): **93.89%** top-1, **0.017444** macro KL (`topk_api_k20`), **6.0838** eff bpw — **#1 FITQ / FITQ 2.0 arm by 22 positions**, beating `qwen4-official-fp8` (#18, 93.81% @ 9.05 eff bpw). Snapshot: `benchmarks/live-leaderboard-20261228.json`.
 
-### ⚡ GB10 DFlash2 + All-Levers Sweep (36/36 Exact, `$0.64`)
-* Rented Lium GB10 pod `brave-eagle-b1` (`$0.25/h` intro; `2.6 h ≈ $0.64`; terminated cleanly, `lium ps` empty, balance `$2.22`).
+### ⚡ GB10 DFlash2 + All-Levers Sweep (36/36 Exact)
+* Benchmarked on one NVIDIA DGX Spark GB10 (`sm_121`, 121 GiB unified memory).
 * Built TensorFold `1.5.0` (`#12327` merged cleanly with `origin/main` `1272373b1b`, incl. `#12043` DFlash2-on-FITQ, `#12362` exact-BF16 `TF_QWEN4_PLE_POPULATE=1`, `#12149` SIMD fitq2, `#12324` parallel shard verify) on fast local overlay.
 * **Cold boot:** `2,431.0 s → 32.7 s` cold / `21.0 s` warm (**74–116× faster**).
 * **Plain decode (`1.5.0`):** `32.1 → 48.8 tok/s` (`+52%`; `TF_QWEN4_PROFILE=1` GPU `21.70 ms`: `gdn` 5.34, `head` 4.39, `hc` 4.22, `experts` 3.72, `qsa` 1.86, `shared_expert` 1.40, `router` 0.48, `ple` 0.18 ms). `TF_QWEN4_FAST_PROJ=0` confirmed −21.8% (`38.2 tok/s`).
@@ -57,7 +67,7 @@ All notable releases, measurements, PR milestones, and negative results for **Qw
 ### 🧹 Repo & CI Status
 * **TandemEngine [`#195`](https://github.com/TandemLLM/TandemEngine/pull/195) (`7a0cea9b`):** CI run `52250466730` completed — **all 7 prior `cpu suite` failures PASS** (`449/451 ok`, 3,539 tests, `cpu mla exact` PASS); only 2 unrelated runner timeouts remain.
 * **Deleted** the 3 superseded split private review repos (`TensorFold-kearuga-fitq2`, `TandemLLM-kearuga-fitq2`, `REXL3-kearuga-fitq2`).
-* Confirmed clean-base naming: retained `Qwen4-35B-A3B-Kearuga-FITQ2-DGX-Spark-DFlash2` (weights are derived from `Qwen/Qwen4-35B-A3B`, not ThinkingCap).
+* Confirmed repository naming: retained `Qwen4-35B-A3B-Kearuga-FITQ2-DGX-Spark-DFlash2` (matching `Qwen/Qwen4-35B-A3B`).
 
 ---
 
@@ -79,19 +89,17 @@ All notable releases, measurements, PR milestones, and negative results for **Qw
 
 ## [2026-12-27] - Conversion, Evaluation, Heal Negatives & GB10 Baseline
 
-### 📦 Track B Clean-Base Conversion & Official Scoring
-* Converted `Qwen/Qwen4-35B-A3B` (`c93e56b8…`) with FITQ 2.0.2 (`d39814ec…`) to `final_bpw` **5.70** (20 shards, 33,164 tensors, `weights_sha256` `d8685f46…`, `fitq verify` PASS) in 5.35 h on one Lium GB10 pod.
+### 📦 Model Conversion & Official Scoring
+* Converted `Qwen/Qwen4-35B-A3B` (`c93e56b8…`) with FITQ 2.0.2 (`d39814ec…`) to `final_bpw` **5.70** (20 shards, 33,164 tensors, `weights_sha256` `d8685f46…`, `fitq verify` PASS) in 5.35 h on one DGX Spark GB10.
 * QuantMark `fast_core` (70 rows, 72,743 scored tokens, `topk_api_k20` lower bound): **top-1 93.887%**, **`macro_all_kl` 0.017444**, **fidelity 98.27%** — best FITQ/FITQ 2.0 arm (+1.43 pt over prior best FITQ).
 * Full-vocab `fitq.eval` harness (same 70 rows, BF16 compute): `kl_mean` 0.024028, domain-macro 0.025181, row-macro 0.028562, top-1 94.18%, top-5 99.82%, `kl_p99` 0.31589.
 * Deleted two obsolete private FITQ 1.0 HF repos (`kxl3-qwen4-v10-fitq`, `Qwen4-35B-A3B-ThinkingCap-Kearuga-FITQ`) after archiving their metadata to clear the 100 GB private quota.
 
 ### 🚫 Scale Healing Negative Results (Reverted Byte-Exact)
-* **Track B heal v1** (`lr=6e-4`, `batch=4`, 256/42 rows; fixed `RC=137` cgroup OOM via `--weight-mode resident --ckpt-every 1 --micro-bs 1 --eval-bs 2 --logit-chunk 256`): official top-1 `93.887% → 93.762%` (−0.125 pt) → **reverted**.
-* **Track B heal v2** (`lr=1.5e-4`, `batch=8`, 512/84 rows, 40 steps): full-vocab KL mean −2.09% / macro −4.19%, yet official top-1 `93.887% → 93.797%` (−0.090 pt) → **reverted**.
-* **Track A control** (`tc-fitq201`, ThinkingCap, ineligible for clean-base leaderboard): PC `sm_89` heal (`torch._grouped_mm` fallback) improved official top-1 `93.322% → 93.473%` (+0.151 pt). Track A→B delta confirmed `realmark_sessions` KL `0.1031 → 0.0128` was distillation-driven.
+* **Heal pass 1** (`lr=6e-4`, `batch=4`, 256/42 rows; fixed `RC=137` cgroup OOM via `--weight-mode resident --ckpt-every 1 --micro-bs 1 --eval-bs 2 --logit-chunk 256`): official top-1 `93.887% → 93.762%` (−0.125 pt) → **reverted**.
+* **Heal pass 2** (`lr=1.5e-4`, `batch=8`, 512/84 rows, 40 steps): full-vocab KL mean −2.09% / macro −4.19%, yet official top-1 `93.887% → 93.797%` (−0.090 pt) → **reverted**.
 
 ### ⚡ TensorFold 1.4.10 GB10 Boot & Baseline
 * Resolved first-boot `FileNotFound` by installing the pinned `qwen4-ultra` tokenizer assets (`acfb8b5f…83262e`).
 * Second boot reached `HEALTH_OK` in **2,431.0 s** (serial shard SHA-256 over FUSE); smoke returned `"OK"`.
 * `tensorfold bench` (seed `20261220`, greedy, 128 tokens, thinking off, `--no-drafts`): `tg128` **32.097 tok/s** (TTFT 525.5 ms, ITL p50 30.47 ms); c=1 agg 28.95 tok/s; **c=4 agg 69.70 tok/s** (4/4 ok).
-* Pod terminated (`lium ps` clean; pod total billed $7.77).

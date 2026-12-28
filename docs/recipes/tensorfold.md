@@ -5,7 +5,7 @@ Serves **[`0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw`](https://huggingface.
 - **Merged upstream features used in our GB10 sweep (`1272373b1b`):** `#12043` (DFlash2 `--drafter` on FITQ), `#12149` (SIMD FITQ2 decode/FWHT), `#12362` (`TF_QWEN4_PLE_POPULATE=1` for exact-BF16 PLE), `#12200`, `#12263`, `#11440`, `#11041`, `#10256`.
 - **Parallel shard verify PR:** [ashhart/TensorFold#12324](https://github.com/ashhart/TensorFold/pull/12324) (`5553ad7b3`) — drops cold boot from **2,431 s → 32.7 s** (warm **21.0 s**).
 - **Draft Qwen4 FITQ 2.0 PR:** [ashhart/TensorFold#12327](https://github.com/ashhart/TensorFold/pull/12327) (`a88dee86`).
-- **Peak DFlash2 speedup patch:** [`../../patches/wave3-dflash2-cublaslt-pruned.patch`](../../patches/wave3-dflash2-cublaslt-pruned.patch) (`cublasLt` BF16 `M>=2`, pruned stock `98,592` BF16 draft head via `pruned_vocab.zig`, lone prices enabled for `--parallel > 1`, optional `TF_QWEN4_DFLASH_TIME=1`).
+- **Peak DFlash2 speedup patch** (split upstream as PRs [`#12413`](https://github.com/ashhart/TensorFold/pull/12413), [`#12414`](https://github.com/ashhart/TensorFold/pull/12414), [`#12418`](https://github.com/ashhart/TensorFold/pull/12418)): [`../../patches/wave3-dflash2-cublaslt-pruned.patch`](../../patches/wave3-dflash2-cublaslt-pruned.patch) (`cuBLASLt` BF16 `M>=2`, pruned stock `98,592` BF16 draft head via `pruned_vocab.zig`, lone prices enabled for `--parallel > 1`, optional `TF_QWEN4_DFLASH_TIME=1`).
 
 ## 1. Build (Zig 0.17.0 + CUDA 13)
 
@@ -47,7 +47,7 @@ hf download incoai/Qwen4-35B-A3B-DFlash2 \
 
 Place `./models/kearuga-fitq2` on local NVMe/overlay (avoid FUSE — FUSE slowed shard checks to ~583 MB/s).
 
-## 3. Serve — Best DFlash2 Recipes on One GB10 (`[PROVEN]`)
+## 3. Serve — Best DFlash2 Recipes on One DGX Spark
 
 ### A. Best all-around interactive + concurrent (`--parallel 4`, `g5_v98k_rx_par4`)
 
@@ -58,7 +58,7 @@ PACK_DIR=./models/kearuga-fitq2 DRAFTER_DIR=./models/dflash2-radixark-bf16 MODE=
   bash scripts/serve_tensorfold.sh
 ```
 
-With [`wave3-dflash2-cublaslt-pruned.patch`](../../patches/wave3-dflash2-cublaslt-pruned.patch) applied:
+With the DFlash2 speedup patch applied (or PRs `#12413`, `#12414`, `#12418`):
 
 ```sh
 export TF_QWEN4_PLE_POPULATE=1
@@ -77,7 +77,7 @@ zig-out/native/bin/tensorfold-native serve ./models/kearuga-fitq2 \
 
 *(Add `--embedding-residency host` to move the 0.947 GiB BF16 `embed_tokens` off GPU — lowers effective decoder bpw `6.084 → 5.852` at virtually identical speed: `59.5 tok/s` `tg128`, `106.7` `code_off`, `119.2` C4 code.)*
 
-### B. Unpatched `#12327 + origin/main` (no `wave3` patch)
+### B. Unpatched `#12327 + origin/main` (without the speedup patch)
 
 Use `--parallel 1` if you need `TF_QWEN4_DFLASH_PRICES_MS` on stock upstream (`dflash2_prices.zig` checks `d.entries.len == 1`):
 
@@ -104,7 +104,7 @@ Use `--parallel 16` with `TF_QWEN4_AGG_PREFILL=1` (`187.9 tok/s` C16 DFlash2 + `
 - **Grammar:** build `zig build grammar -Dxgrammar=DIR` (xgrammar v0.2.8) if you need `libtfgrammar.so` for structured output / `tool_choice: "required"`.
 - **Full context:** `--context 262144` loads in `53.0 s` and served `106.1 tok/s` C4 (`e8_rx_ctx262k`).
 
-## 4. Measured Speed Table (One GB10, 2026-12-28, `[PROVEN]`)
+## 4. Measured Speed Table (One DGX Spark, 28 Dec 2026)
 
 Full 36-arm matrix and raw receipts: [`../../benchmarks/dflash2-sweep-20261228/`](../../benchmarks/dflash2-sweep-20261228/) and [`../serving-levers.md`](../serving-levers.md). Every drafted run matched `draft: false` byte-exact (`sha=078247baac60`) and CLI `tg128` (`sha=ea032b3e8ed6`).
 

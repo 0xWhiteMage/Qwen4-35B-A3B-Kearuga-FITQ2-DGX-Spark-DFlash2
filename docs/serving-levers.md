@@ -63,7 +63,7 @@ OLS fits over `decode_s / rounds` vs `avg_w = 1 + proposed / rounds` (plain `w=1
 | **`TF_QWEN4_FUSED_ARGMAX=1`** | **47.48 vs 48.86 tok/s (−2.8% SLOWER)** on CUDA GB10 FITQ 2.0 | **SKIP (`0`)** |
 | **`TF_QWEN4_DFLASH_SHARED_2=1`** | Refused: `UnpricedSharedDrafts: no shared-round cost table` | **SKIP (blocked upstream)** |
 | **Scale healing v1 / v2** | Both lost on official QuantMark top-1 (−0.125 / −0.090 pt) | **SKIP (reverted)** |
-| **MTP layer-0 / Eagle** | Owner selected pure DFlash2; MTP refused on FITQ2 (`native_host.zig:331`) | **OUT OF SCOPE** |
+| **MTP layer-0 / Eagle** | Recipe focuses on DFlash2; MTP refused on FITQ2 (`native_host.zig:331`) | **OUT OF SCOPE** |
 
 ## TandemEngine & REXL3 Levers (Source-Verified; `[UNTESTED]` on This Pack)
 
