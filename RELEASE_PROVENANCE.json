@@ -1,0 +1,93 @@
+{
+  "schema": "kearuga-qwen4-fitq2-release-v1",
+  "release_repo": "0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw",
+  "source": {
+    "repo": "Qwen/Qwen4-35B-A3B",
+    "revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
+    "creator": "Alibaba Cloud / Qwen Team",
+    "license": "Apache-2.0",
+    "relation": "quantized clean-base weights; no fine-tune, abliteration or other derivative"
+  },
+  "format": {
+    "name": "FITQ 2.0",
+    "snapshot": "2.0",
+    "converter": {
+      "package": "fitq",
+      "version": "2.0.2",
+      "commit": "d39814ecbb72ffe7cfaeb223f8dd32cb801e76e8",
+      "repo": "https://github.com/Morrowmake/fitq"
+    },
+    "target_bpw": 5.7,
+    "final_bpw": 5.7,
+    "shards": 20,
+    "tensors": 33164,
+    "shard_bytes": 68506140672,
+    "on_disk_bytes": 68526188961,
+    "trellis_codes": {
+      "fq4": 527,
+      "fq5": 8390,
+      "fq6": 12090
+    },
+    "storage_kinds": {
+      "exact": 976,
+      "packed": 21007,
+      "plain8": 393,
+      "signs": 10788
+    },
+    "activation_route": "a8",
+    "a8_block_size": 128,
+    "rotation": {
+      "had_block_in": 128,
+      "had_block_out": 128,
+      "rht": true
+    },
+    "width_map": {
+      "method": "FITQ sensitivity-driven auto width map",
+      "allow_split": true,
+      "sha256": "7b221ffe1feeb1bd4d82aeac85689182a10e88b6950de27c58080c9b791262a2"
+    },
+    "calibration": {
+      "corpus": "FITQ bundled default calibration corpus v5 (7 domains)",
+      "rows": 781,
+      "active_tokens": 2098883
+    }
+  },
+  "integrity": {
+    "weights_sha256": "d8685f460c097c108f4d5906e7117dedbe813732e20b4aa592cb69d93bea78a6",
+    "manifest_file": "fitq_manifest.json",
+    "manifest_sha256": "068f6d7efdcac4ce653d83bd74a0dbef029821fd8fcbec0cd75b75f06d73aec0",
+    "manifest_signature": "671d67e6df8138814f25b6197f0381cbc9de76a33b11230b955c5ad67e8f8461",
+    "manifest_signature_sha256": "bdcc96c3a36f85c94ad6bb593eaa89339a26c409206e82eaf3061b18ebdf6c55",
+    "verification_receipt": "fitq verify: PASS; 33,164 payload hashes; 33,791,728 scales finite; TP=1/2/4",
+    "checksums_file": "SHA256SUMS",
+    "inventory_file": "FILES.json"
+  },
+  "benchmarks": {
+    "file": "BENCHMARKS.json",
+    "quantmark_fast_core_top1": 0.9388669700177337,
+    "quantmark_fast_core_macro_all_kl_topk_lower_bound": 0.017443673597415055,
+    "full_vocabulary_kl_mean": 0.0240278693848989,
+    "leaderboard_snapshot_utc": "2026-12-27T13:57:15Z"
+  },
+  "attribution": "ATTRIBUTIONS.md",
+  "footprint": {
+    "text_gpu_gib": 24.82,
+    "vision_gpu_gib": 0.42,
+    "mtp_gpu_gib": 0.41,
+    "total_gpu_gib": 25.64,
+    "host_ple_table_gib": 38.15,
+    "on_disk_gib": 63.82,
+    "effective_decoder_bpw": 6.0838,
+    "total_footprint_bpw": 9.6476
+  },
+  "serving": {
+    "measured": true,
+    "engine": "TensorFold 1.4.10 native CUDA (Kearuga branch kearuga-qwen4-fitq2)",
+    "hardware": "one NVIDIA DGX Spark GB10 / sm_121, 121 GiB unified memory",
+    "load_time_s": 2431.0,
+    "decode_tg128_tok_s": 32.097,
+    "concurrency_4_aggregate_tok_s": 69.6969,
+    "note": "single-run descriptive benchmark; MTP drafting refused for FITQ weights; default 8192 context; no tuned draft acceleration"
+  },
+  "generated_utc": "2026-12-27"
+}

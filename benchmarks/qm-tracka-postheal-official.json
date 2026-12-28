@@ -1,0 +1,82 @@
+{
+  "schema_version": "kearuga-quantmark-fastcore/1",
+  "teacher_pack": "C:\\kearuga-transit\\qm-teacher-pack-qwen4",
+  "teacher_repo": "Qwen/Qwen4-35B-A3B",
+  "teacher_revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
+  "teacher_dtype": "bf16",
+  "split": "fast_core",
+  "scoring_mode": "topk_lower_bound",
+  "kl_mode": "topk_api_k20",
+  "topk_k": 20,
+  "tail_bound_method": "intersection_two_bin_lumped_lower_bound",
+  "scored_tokens": 72743,
+  "macro_all_kl": 0.019247397126939424,
+  "macro_all_kl_rounded_domains": 0.0192475,
+  "fidelity_pct": 98.09366513118063,
+  "token_weighted_kl_mean": 0.021126965713765752,
+  "top1_match_rate": 0.9347291148289183,
+  "topk_coverage_rate": 0.9057874984534594,
+  "topk_mass_coverage": 0.9936700620993738,
+  "by_domain": {
+    "agentic": {
+      "mean_kl": 0.02467609343323734,
+      "rows": 7,
+      "scored_tokens": 3235,
+      "is_canary": false
+    },
+    "canary_legal": {
+      "mean_kl": 0.039552445213414604,
+      "rows": 7,
+      "scored_tokens": 13358,
+      "is_canary": true
+    },
+    "canary_literary": {
+      "mean_kl": 0.017643532276112445,
+      "rows": 7,
+      "scored_tokens": 13222,
+      "is_canary": true
+    },
+    "canary_scientific": {
+      "mean_kl": 0.01918292069008574,
+      "rows": 7,
+      "scored_tokens": 13370,
+      "is_canary": true
+    },
+    "canary_syslogs": {
+      "mean_kl": 0.01161251337907273,
+      "rows": 7,
+      "scored_tokens": 7234,
+      "is_canary": true
+    },
+    "code": {
+      "mean_kl": 0.01677579302277676,
+      "rows": 7,
+      "scored_tokens": 2359,
+      "is_canary": false
+    },
+    "multilingual": {
+      "mean_kl": 0.02137541574537557,
+      "rows": 7,
+      "scored_tokens": 4449,
+      "is_canary": false
+    },
+    "prose": {
+      "mean_kl": 0.017013872004386234,
+      "rows": 7,
+      "scored_tokens": 5706,
+      "is_canary": false
+    },
+    "realmark_sessions": {
+      "mean_kl": 0.014060659558478709,
+      "rows": 7,
+      "scored_tokens": 5562,
+      "is_canary": false
+    },
+    "reasoning": {
+      "mean_kl": 0.010580725946454135,
+      "rows": 7,
+      "scored_tokens": 4248,
+      "is_canary": false
+    }
+  }
+}

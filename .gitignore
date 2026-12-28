@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.safetensors
+*.fitq
+*.npz
+*.pt
+*.log
+.env
+.hf_tok
+tmp/

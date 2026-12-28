@@ -1,0 +1,196 @@
+{
+  "schema": "kearuga-user-facing-benchmarks-v1",
+  "model": "0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw",
+  "measurement_window_utc": "2026-12-27",
+  "scope": "Quantization quality of this release measured on QuantMark's public fast_core split and a full-vocabulary local harness over the same rows. No serving-throughput or task-accuracy measurement is claimed for this release.",
+  "teacher": {
+    "repo": "Qwen/Qwen4-35B-A3B",
+    "revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
+    "dtype": "bf16"
+  },
+  "quantmark_fast_core": {
+    "leaderboard_snapshot_utc": "2026-12-27T13:57:15Z",
+    "slice": "fast_core",
+    "rows": 70,
+    "scored_tokens": 72743,
+    "scoring_mode": "topk_lower_bound",
+    "kl_mode": "topk_api_k20",
+    "topk_k": 20,
+    "tail_bound_method": "intersection_two_bin_lumped_lower_bound",
+    "top1_match_rate": 0.9388669700177337,
+    "macro_all_kl": 0.017443673597415055,
+    "fidelity_pct": 98.27075864893419,
+    "token_weighted_kl_mean": 0.019703633430924676,
+    "topk_coverage_rate": 0.9092091335248752,
+    "topk_mass_coverage": 0.9939702421028729,
+    "by_domain": {
+      "agentic": {
+        "mean_kl": 0.018392925486135536,
+        "fidelity_pct": 98.18,
+        "rows": 7,
+        "scored_tokens": 3235,
+        "is_canary": false
+      },
+      "canary_legal": {
+        "mean_kl": 0.03911023717367541,
+        "fidelity_pct": 96.16,
+        "rows": 7,
+        "scored_tokens": 13358,
+        "is_canary": true
+      },
+      "canary_literary": {
+        "mean_kl": 0.016891655375300567,
+        "fidelity_pct": 98.33,
+        "rows": 7,
+        "scored_tokens": 13222,
+        "is_canary": true
+      },
+      "canary_scientific": {
+        "mean_kl": 0.01730477442732462,
+        "fidelity_pct": 98.28,
+        "rows": 7,
+        "scored_tokens": 13370,
+        "is_canary": true
+      },
+      "canary_syslogs": {
+        "mean_kl": 0.010720662753148535,
+        "fidelity_pct": 98.93,
+        "rows": 7,
+        "scored_tokens": 7234,
+        "is_canary": true
+      },
+      "code": {
+        "mean_kl": 0.015581555400655894,
+        "fidelity_pct": 98.45,
+        "rows": 7,
+        "scored_tokens": 2359,
+        "is_canary": false
+      },
+      "multilingual": {
+        "mean_kl": 0.0189240293901774,
+        "fidelity_pct": 98.13,
+        "rows": 7,
+        "scored_tokens": 4449,
+        "is_canary": false
+      },
+      "prose": {
+        "mean_kl": 0.015121058749759443,
+        "fidelity_pct": 98.5,
+        "rows": 7,
+        "scored_tokens": 5706,
+        "is_canary": false
+      },
+      "realmark_sessions": {
+        "mean_kl": 0.012757597454485958,
+        "fidelity_pct": 98.73,
+        "rows": 7,
+        "scored_tokens": 5562,
+        "is_canary": false
+      },
+      "reasoning": {
+        "mean_kl": 0.009632239763487179,
+        "fidelity_pct": 99.04,
+        "rows": 7,
+        "scored_tokens": 4248,
+        "is_canary": false
+      }
+    },
+    "limitations": "Top-20 intersection + two-bin residual lower bound (conservative). Not directly comparable in level to exact_full_vocab KL; top-1 match is token-level and comparable across modes. This submission has not yet been reviewed by QuantMark maintainers."
+  },
+  "full_vocabulary_harness": {
+    "suite": "QuantMark fast_core public split (70 rows, 72,743 scored tokens), packed token tensor",
+    "reference": "Qwen/Qwen4-35B-A3B BF16 at c93e56b88723044caa5fb44d752795e41f7a0cc8",
+    "evaluator": "fitq.eval on dequantized weights, BF16 compute, activation_route a16",
+    "kl_mean": 0.0240278693848989,
+    "kl_macro_mean": 0.028562116058901316,
+    "domain_macro_kl_mean": 0.025180712197852617,
+    "kl_p95": 0.09058997109532335,
+    "kl_p99": 0.31588645219802897,
+    "kl_max": 6.5990447998046875,
+    "top1_match": 0.9417950868124768,
+    "top5_match": 0.998240380517713,
+    "domain_macro_top1_match": 0.9437782603668501,
+    "hc_flip_rate": 0.0003201365916124213,
+    "ppl_orig": 6.297346950917443,
+    "ppl_quant": 6.287053317605635,
+    "limitations": "Agreement against the BF16 base on a fixed public split is not task accuracy; PyTorch dequant path differs slightly from serving kernels."
+  },
+  "footprint": {
+    "on_disk_bytes": 68526188961,
+    "shard_bytes": 68506140672,
+    "on_disk_gib": 63.82,
+    "shards": 20,
+    "tensors": 33164,
+    "text_gpu_gib": 24.82,
+    "vision_gpu_gib": 0.42,
+    "mtp_gpu_gib": 0.41,
+    "total_gpu_gib": 25.64,
+    "host_ple_table_gib": 38.15,
+    "effective_decoder_bpw": 6.0838,
+    "total_footprint_bpw": 9.6476,
+    "quantmark_decoder_params": 35038065792,
+    "quantmark_total_params": 56823261843,
+    "nominal_final_bpw": 5.7
+  },
+  "leaderboard_context": {
+    "snapshot_generated_at_utc": "2026-12-27T13:57:15Z",
+    "qwen4_arms": 162,
+    "all_arms": 460,
+    "rank_by_fast_core_top1_including_official_bf16": 15,
+    "rank_by_fast_core_top1_among_quantized": 14,
+    "best_fitq_family_prior_to_this_release": {
+      "arm": "Qwen4 Launch80 FITQ",
+      "top1_pct": 92.46,
+      "effective_bpw": 5.06,
+      "format": "fitq"
+    },
+    "best_fitq2_family_prior_to_this_release": {
+      "arm": "Qwen4 BobClawblaw FITQ 2.0 (4.00 bpw)",
+      "top1_pct": 92.11,
+      "effective_bpw": 4.997,
+      "format": "fitq2"
+    }
+  },
+  "not_measured": [
+    "task accuracy benchmarks",
+    "long-context behaviour beyond the 2,048-token fast_core rows",
+    "vision / video / MTP path quality"
+  ],
+  "serving": {
+    "engine": "TensorFold 1.4.10 native CUDA, Kearuga branch kearuga-qwen4-fitq2",
+    "hardware": "one NVIDIA DGX Spark GB10 / sm_121, 121 GiB unified memory",
+    "command": "tensorfold-native serve <pack> (engine-default context 8192, 57 lanes); bench: tensorfold bench --suite decode|concurrency --max-tokens 128 --seed 20261220",
+    "load_time_s": 2431.0,
+    "load_note": "dominated by one-time serial SHA-256 verification of all 20 shards",
+    "context_default": 8192,
+    "drafts": "MTP drafting refused for FITQ weights; copied drafts only",
+    "decode_tg128": {
+      "tok_s": 32.097,
+      "ttft_ms": 525.4863,
+      "itl_p50_ms": 30.4707,
+      "itl_p95_ms": 35.5892,
+      "completion_tokens": 128,
+      "drafts_enabled": true,
+      "spec_drafted": 0
+    },
+    "concurrency": [
+      {
+        "concurrency": 1,
+        "aggregate_tok_s": 28.9547,
+        "per_stream_tok_s": 32.4755,
+        "ttft_p50_ms": 502.8622,
+        "ttft_p95_ms": 502.8622,
+        "e2e_p50_ms": 4414.3618
+      },
+      {
+        "concurrency": 4,
+        "aggregate_tok_s": 69.6969,
+        "per_stream_tok_s": 19.2977,
+        "ttft_p50_ms": 752.8344,
+        "ttft_p95_ms": 1276.2571,
+        "e2e_p50_ms": 7335.3236
+      }
+    ],
+    "limitations": "single run, one boot, default settings (no tuned draft acceleration); descriptive, not a powered benchmark"
+  }
+}
