@@ -2,7 +2,8 @@
 
 ## Checkpoint
 
-* **Hugging Face**: [`0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw`](https://huggingface.co/0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw) (commit `3040b071f8427bf843dc57010d3c8cbe4c60336b`, 43 files)
+* **Hugging Face**: [`0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw`](https://huggingface.co/0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw) (47 files, 20 shards)
+* **ModelScope**: [`WhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw`](https://www.modelscope.cn/models/WhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw) (mirror, 47 files, SHA-256 verified)
 * **Base model**: `Qwen/Qwen4-35B-A3B` (`c93e56b88723044caa5fb44d752795e41f7a0cc8`, Apache-2.0)
 * **Converter**: FITQ 2.0.2 (`d39814ecbb72ffe7cfaeb223f8dd32cb801e76e8`), `final_bpw` **5.70**, bundled 7-domain v5 calibration (781 rows / 2.10M active tokens)
 * **Integrity**: 20 shards, 33,164 tensors, `weights_sha256` `d8685f460c097c10…`, `fitq verify` PASS

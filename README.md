@@ -11,6 +11,7 @@
 [![Speed](https://img.shields.io/badge/DFlash2-111.6_tok%2Fs-275cbd)](#speed-that-feels-instant)
 [![QuantMark](https://img.shields.io/badge/QuantMark-%2315%2F164_(%231_FITQ)-2ea043)](https://kindlingai.github.io/quantmark/models/qwen4/)
 [![Weights](https://img.shields.io/badge/Hugging_Face-weights-ffd21e)](https://huggingface.co/0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw)
+[![ModelScope](https://img.shields.io/badge/ModelScope-mirror-624aff)](https://www.modelscope.cn/models/WhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw)
 [![Checks](https://github.com/0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-DGX-Spark-DFlash2/actions/workflows/checks.yml/badge.svg)](https://github.com/0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-DGX-Spark-DFlash2/actions/workflows/checks.yml)
 [![Follow on X](https://img.shields.io/badge/X-@0xWhiteMage-000000?logo=x&logoColor=white)](https://x.com/0xWhiteMage)
 [![Donate on Ko-fi](https://img.shields.io/badge/Ko--fi-Donate-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/0xwhitemage)
@@ -147,8 +148,13 @@ Your OpenAI-compatible client
 ### 1. Download and verify the weights
 
 ```bash
+# Hugging Face (primary)
 hf download 0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw \
   --local-dir ./Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw
+
+# Or ModelScope mirror
+modelscope download --model WhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw \
+  --local_dir ./Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw
 
 # Optional integrity check (33,164 payload hashes; expects PASS / d8685f46...)
 python -m fitq.cli verify ./Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw
