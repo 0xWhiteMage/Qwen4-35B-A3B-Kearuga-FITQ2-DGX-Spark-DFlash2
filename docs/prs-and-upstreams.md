@@ -28,4 +28,4 @@ The three earlier split private review copies mirror the public fork branches ab
 - `0xWhiteMage/TandemLLM-kearuga-fitq2` (mirrors `0xWhiteMage/TandemLLM-kearuga:kearuga-qwen4-fitq2`)
 - `0xWhiteMage/REXL3-kearuga-fitq2` (mirrors `kearuga-qwen4-fitq2` + `engine/fitq-exl3-bridge` + `engine/fitq2-qwen4-recipe-doc`)
 
-Safe to archive/delete once you finish reviewing this unified repo — none of the upstream PRs point at them.
+None of the upstream PRs point at them (verified via `gh pr view` on `#12324`, `#12327`, `#195`, `#273`, `#274`). Deletion via `gh repo delete` requires the `delete_repo` OAuth scope (`gh auth refresh -h github.com -s delete_repo`).
