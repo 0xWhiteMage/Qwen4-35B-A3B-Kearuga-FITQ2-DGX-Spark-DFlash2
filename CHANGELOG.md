@@ -4,6 +4,18 @@ All notable releases, measurements, PR milestones, and negative results for **Qw
 
 ---
 
+## [v0.2.2] - 2026-12-29
+
+### 🎨 Presentation, Visuals, Live CI & Complete Credits
+* Rebuilt `README.md` to match the White Mage / Kearuga recipe layout (`thinkingcap-qwen3.8-27b-exl3-tandemllm`): centered hero banner, 8 `shields.io` badges, release-at-a-glance cards, architecture diagram, collapsible `<details>` evidence sections, OpenAI-compatible API example, and explicit reproducibility boundaries.
+* Added 4 branded PNG assets rendered straight from verified repository JSON receipts (`assets/header.png`, `assets/serving-performance.png`, `assets/quantmark-frontier.png`, `assets/optimization-progression.png`).
+* Updated QuantMark leaderboard table and frontier plot to the live `2026-12-28T13:11:20Z` snapshot (`benchmarks/live-leaderboard-20261228.json`, 477 total arms, 164 ranked Qwen4 arms, **#15 / 164**).
+* Synced live PR CI status: REXL3 `#273`/`#274` **10/10 `SUCCESS`** (CLA signed), TensorFold `#12324` marked **`READY`** by `ashhart`, TandemEngine `#195` **3/3 CPU CI jobs `SUCCESS`**.
+* Completed contributor credits & Apache-2.0 notices in `README.md`, `ATTRIBUTIONS.md`, and `THIRD_PARTY_NOTICES.md` (adding `RadixArk`, `incoai`, `z-lab`, `0xBakeer`, `am423`, `amir-ag`, and `nvmmonkey`).
+* Added `.github/workflows/checks.yml` (JSON validation, README relative-link/asset check, `bash -n`, `py_compile`).
+
+---
+
 ## [v0.2.1] - 2026-12-29
 
 ### 🔧 Upstream PR Reviews Addressed & `wave3` Split

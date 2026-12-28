@@ -32,10 +32,10 @@
 | Engine / Track | PR / Issue | Commit | Status |
 |---|---|---|---|
 | QuantMark | [`kindlingai/quantmark#49`](https://github.com/kindlingai/quantmark/pull/49) | `ac033bba` | **MERGED** (`2026-12-28T11:41:55Z`); live **#15 / 164** Qwen4 |
-| TensorFold (parallel verify) | [`ashhart/TensorFold#12324`](https://github.com/ashhart/TensorFold/pull/12324) | `5553ad7b3` | Open; review fixes pushed (`19/19`, `pr_check` 0 errors) |
-| TensorFold (lone prices par>1) | [`ashhart/TensorFold#12413`](https://github.com/ashhart/TensorFold/pull/12413) | `9221b2c02` | Open; split `wave3` #1 (`18/18`, `pr_check` 0 errors) |
-| TensorFold (`cublasLt` BF16 DF2) | [`ashhart/TensorFold#12414`](https://github.com/ashhart/TensorFold/pull/12414) | `6b4b3683b` | Open; split `wave3` #2 (`134/134` env + `30/30` sync, `pr_check` 0 errors) |
-| TensorFold (pruned BF16 head) | [`ashhart/TensorFold#12418`](https://github.com/ashhart/TensorFold/pull/12418) | `4c5f6d636` | Open; split `wave3` #3 (`48/48`, `pr_check` 0 errors) |
-| TensorFold (Qwen4 FITQ 2.0) | [`ashhart/TensorFold#12327`](https://github.com/ashhart/TensorFold/pull/12327) | `a88dee86` | Draft; held on `#11417` A8 policy & `cantkow` `#12365` |
-| TandemEngine (FITQ 1.0/2.0) | [`TandemLLM/TandemEngine#195`](https://github.com/TandemLLM/TandemEngine/pull/195) | `9f40480d` | Open; all 4 `0xBakeer` fixes pushed (`6/6` CPU suites green) |
-| REXL3 (FITQ → EXL3 bridge) | [`#272`](https://github.com/REXL3/REXL3/issues/272) / [`#273`](https://github.com/REXL3/REXL3/pull/273) / [`#274`](https://github.com/REXL3/REXL3/pull/274) | `67b29c2` / `18aada8` | Open; unit tests `5/5` + `[finding]` fields added; CLA pending owner click |
+| TensorFold (parallel verify) | [`ashhart/TensorFold#12324`](https://github.com/ashhart/TensorFold/pull/12324) | `5553ad7b3` | Open; **`ashhart` marked `READY`** (`zig` `No GPU` running) |
+| TensorFold (lone prices par>1) | [`ashhart/TensorFold#12413`](https://github.com/ashhart/TensorFold/pull/12413) | `9221b2c02` | Open; split `wave3` #1 (`action_required` CI hold) |
+| TensorFold (`cublasLt` BF16 DF2) | [`ashhart/TensorFold#12414`](https://github.com/ashhart/TensorFold/pull/12414) | `6b4b3683b` | Open; split `wave3` #2 (`action_required` CI hold) |
+| TensorFold (pruned BF16 head) | [`ashhart/TensorFold#12418`](https://github.com/ashhart/TensorFold/pull/12418) | `4c5f6d636` | Open; split `wave3` #3 (`action_required` CI hold) |
+| TensorFold (Qwen4 FITQ 2.0) | [`ashhart/TensorFold#12327`](https://github.com/ashhart/TensorFold/pull/12327) | `a88dee86a` | Draft; held on `#11417` A8 policy & `cantkow` `#12365` |
+| TandemEngine (FITQ 1.0/2.0) | [`TandemLLM/TandemEngine#195`](https://github.com/TandemLLM/TandemEngine/pull/195) | `9f40480da` | Open; **3/3 CPU CI jobs `SUCCESS`**; `gate` awaits Spark GPU report |
+| REXL3 (FITQ → EXL3 bridge) | [`#272`](https://github.com/REXL3/REXL3/issues/272) / [`#273`](https://github.com/REXL3/REXL3/pull/273) / [`#274`](https://github.com/REXL3/REXL3/pull/274) | `67b29c290` / `18aada84d` | Open; **10/10 CI checks `SUCCESS`** (CLA signed); awaiting review |

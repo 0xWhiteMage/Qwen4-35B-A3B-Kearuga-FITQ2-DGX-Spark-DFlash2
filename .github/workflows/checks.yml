@@ -1,0 +1,45 @@
+name: Recipe checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate JSON receipts and provenance
+        run: |
+          python - <<'PY'
+          import json, pathlib
+          files = list(pathlib.Path("benchmarks").rglob("*.json")) + [pathlib.Path("RELEASE_PROVENANCE.json")]
+          for p in files:
+              json.loads(p.read_text(encoding="utf-8"))
+          print(f"Validated {len(files)} JSON files")
+          PY
+      - name: Check relative markdown links and assets in README
+        run: |
+          python - <<'PY'
+          import pathlib, re, sys
+          readme = pathlib.Path("README.md").read_text(encoding="utf-8")
+          bad = []
+          for target in re.findall(r'!?\[[^\]]*\]\(([^)]+)\)', readme):
+              if target.startswith(("http://", "https://", "#")):
+                  continue
+              path_part = target.split("#", 1)[0]
+              if path_part and not pathlib.Path(path_part).exists():
+                  bad.append(target)
+          if bad:
+              print("Missing relative links/assets:", bad)
+              sys.exit(1)
+          print("All relative README links/assets exist")
+          PY
+      - name: Syntax-check shell launchers and Python helpers
+        run: |
+          bash -n scripts/*.sh
+          python -m py_compile scripts/*.py
