@@ -71,9 +71,9 @@ def case_list():
         }
 
     return [
-        case_case("greedy_below_block", 7, 4101),
-        case_case("greedy_at_block", 8, 4102),
-        case_case("greedy_above_block", 9, 4103),
+        code_case("greedy_below_block", 7, 4101),
+        code_case("greedy_at_block", 8, 4102),
+        code_case("greedy_above_block", 9, 4103),
         {
             "name": "greedy_warm",
             "prompt": WARM_PROMPT + "\nBenchmark case: greedy_warm.",
@@ -82,7 +82,7 @@ def case_list():
             "seed": 4104,
             "repeat": 2,
         },
-        case_case("greedy_long_speed", 192, 4105),
+        code_case("greedy_long_speed", 192, 4105),
         sample_case("sampled_below_block", 7, 5101),
         sample_case("sampled_above_block", 17, 5102),
         {
@@ -367,7 +367,7 @@ def write_markdown(path, summary, records):
         if summary["mode"] == "cublas":
             rate = ""
         lines.append(f"| {arm} | {acc.get('accepted','?')}/{acc.get('proposed','?')} | {acc.get('ratio',0):.4f} | {width} | {rate} |")
-    if summary["mode"] == "cublas":
+    if summary["mode"] == "cublas" and "cublas1_long_decode" in summary:
         sp = summary["cublas1_long_decode"]
         lines.append("")
         lines.append(f"CUBLAS=1 long greedy decode: draft {sp['draft_srv_tok_s']} tok/s, draft:false {sp['nodraft_srv_tok_s']} tok/s, speedup {sp['speedup']}.")
