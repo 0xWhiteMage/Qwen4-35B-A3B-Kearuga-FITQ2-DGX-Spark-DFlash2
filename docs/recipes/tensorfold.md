@@ -2,14 +2,15 @@
 
 Serves **[`0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw`](https://huggingface.co/0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw)** natively through TensorFold's `families/qwen4` backend on CUDA (DGX Spark GB10 / `sm_121`) with **DFlash2 speculative decoding** (`#12043`). No flag selects FITQ 2.0 — TensorFold detects it from `fitq_manifest.json` and `config.json` (`quantization_config.quant_method == "fitq"`).
 
-- **Merged upstream features used in our GB10 sweep (`1272373b1b`):** `#12043` (DFlash2 `--drafter` on FITQ), `#12149` (SIMD FITQ2 decode/FWHT), `#12362` (`TF_QWEN4_PLE_POPULATE=1` for exact-BF16 PLE), `#12200`, `#12263`, `#11440`, `#11041`, `#10256`.
-- **Parallel shard verify PR:** [ashhart/TensorFold#12324](https://github.com/ashhart/TensorFold/pull/12324) (`5553ad7b3`) — drops cold boot from **2,431 s → 32.7 s** (warm **21.0 s**).
-- **Draft Qwen4 FITQ 2.0 PR:** [ashhart/TensorFold#12327](https://github.com/ashhart/TensorFold/pull/12327) (`a88dee86`).
-- **Peak DFlash2 speedup patch** (split upstream as PRs [`#12413`](https://github.com/ashhart/TensorFold/pull/12413), [`#12414`](https://github.com/ashhart/TensorFold/pull/12414), [`#12418`](https://github.com/ashhart/TensorFold/pull/12418)): [`../../patches/wave3-dflash2-cublaslt-pruned.patch`](../../patches/wave3-dflash2-cublaslt-pruned.patch) (`cuBLASLt` BF16 `M>=2`, pruned stock `98,592` BF16 draft head via `pruned_vocab.zig`, lone prices enabled for `--parallel > 1`, optional `TF_QWEN4_DFLASH_TIME=1`).
+- **Serving branch:** `0xWhiteMage/TensorFold:serve/kearuga-qwen4-fitq2-dflash2` @ `2717db597` — upstream `main` `b4761efc` + draft FITQ 2.0 PR `#12327` + the reviewed open heads of `#12414`/`#12418` as opt-ins.
+- **Merged upstream:** `#12324` (parallel shard verification; cold boot **2,431 s → 32.7 s** in the archived sweep) and `#12413` (multi-slot lone DFlash2 prices) are now in `ashhart/TensorFold` `main`; the serving branch is rebased onto that main.
+- **Still upstream-review dependent:** `#12327` (Qwen4 FITQ 2.0) remains draft; `#12414` (`TF_QWEN4_DFLASH_CUBLAS`) and `#12418` (`TF_QWEN4_DFLASH_VOCAB`) remain open, so the serving branch carries them. No monolithic patch is needed.
+- **Other merged upstream features in the branch:** `#12043` (DFlash2 `--drafter` on FITQ), `#12149` (SIMD FITQ2 decode/FWHT), `#12362` (`TF_QWEN4_PLE_POPULATE=1` for exact-BF16 PLE), `#12200`, `#12263`, `#11440`, `#11041`, `#10256`.
+- **Measurement status:** the 28 Dec speed table below is archived data from predecessor branch `eefe98f7a` / upstream `1272373b1b`; rebenchmarking on `2717db597` is pending.
 
 ## 1. Build (Zig 0.17.0 + CUDA 13)
 
-All-in-one serving branch (`0xWhiteMage/TensorFold:serve/kearuga-qwen4-fitq2-dflash2` @ `eefe98f7a` — combines `kearuga-qwen4-fitq2`, tested upstream `1272373b1b`, and `patches/wave3-dflash2-cublaslt-pruned.patch`):
+All-in-one serving branch (`0xWhiteMage/TensorFold:serve/kearuga-qwen4-fitq2-dflash2` @ `2717db597` — upstream `main` `b4761efc`, `#12327` FITQ 2.0 support, and the open `#12414`/`#12418` opt-ins):
 
 ```sh
 git clone -b serve/kearuga-qwen4-fitq2-dflash2 https://github.com/0xWhiteMage/TensorFold.git
@@ -54,7 +55,7 @@ PACK_DIR=./models/kearuga-fitq2 DRAFTER_DIR=./models/dflash2-radixark-bf16 MODE=
   bash scripts/serve_tensorfold.sh
 ```
 
-With the DFlash2 speedup patch applied (or PRs `#12413`, `#12414`, `#12418`):
+With the serving branch's open-PR opt-ins enabled (the turnkey launcher does this by default):
 
 ```sh
 export TF_QWEN4_PLE_POPULATE=1
@@ -73,24 +74,26 @@ zig-out/native/bin/tensorfold-native serve ./models/kearuga-fitq2 \
 
 *(Add `--embedding-residency host` to move the 0.947 GiB BF16 `embed_tokens` off GPU — lowers effective decoder bpw `6.084 → 5.852` at virtually identical speed: `59.5 tok/s` `tg128`, `106.7` `code_off`, `119.2` C4 code.)*
 
-### B. Unpatched `#12327 + origin/main` (without the speedup patch)
+### B. Same serving branch with the open opt-ins disabled
 
-Use `--parallel 1` if you need `TF_QWEN4_DFLASH_PRICES_MS` on stock upstream (`dflash2_prices.zig` checks `d.entries.len == 1`):
+Use this ablation to compare against the full BF16 DFlash2 head and row-dot draft projections. `#12413` is merged upstream, so measured lone prices apply at `--parallel > 1`; the old `--parallel 1` restriction is gone.
 
 ```sh
 TF_QWEN4_PLE_POPULATE=1 \
+TF_QWEN4_DFLASH_CUBLAS=0 \
+TF_QWEN4_DFLASH_VOCAB=0 \
 TF_QWEN4_DFLASH_PRICES_MS="20.46,22.47,24.49,26.50,28.51,30.52,32.54,34.55,14.70" \
 zig-out/native/bin/tensorfold-native serve ./models/kearuga-fitq2 \
   --name kearuga-fitq2 \
   --drafter ./models/dflash2-radixark-bf16 \
-  --parallel 1 \
+  --parallel 4 \
   --context 8192 \
   --temperature 0
 ```
 
 ### C. High-concurrency server (`--parallel 16` or `32`)
 
-Use `--parallel 16` with `TF_QWEN4_AGG_PREFILL=1` (`187.9 tok/s` C16 DFlash2 + `110.5 tok/s` lone `code_off` with patch; or `--no-drafts` for `202.0 tok/s` plain C16). `--parallel 32` reached `216.4 tok/s` aggregate (`32/32` OK; `TF_QWEN4_PLE_POPULATE=1` gracefully skips if free room < 40.96 GB).
+Use `--parallel 16` with `TF_QWEN4_AGG_PREFILL=1` (archived best: `187.9 tok/s` C16 DFlash2 + `110.5 tok/s` lone `code_off` with the opt-ins; or `--no-drafts` for `202.0 tok/s` plain C16). `--parallel 32` reached `216.4 tok/s` aggregate (`32/32` OK; `TF_QWEN4_PLE_POPULATE=1` gracefully skips if free room < 40.96 GB).
 
 ### Flags to skip / caveats
 
@@ -100,9 +103,9 @@ Use `--parallel 16` with `TF_QWEN4_AGG_PREFILL=1` (`187.9 tok/s` C16 DFlash2 + `
 - **Grammar:** build `zig build grammar -Dxgrammar=DIR` (xgrammar v0.2.8) if you need `libtfgrammar.so` for structured output / `tool_choice: "required"`.
 - **Full context:** `--context 262144` loads in `53.0 s` and served `106.1 tok/s` C4 (`e8_rx_ctx262k`).
 
-## 4. Measured Speed Table (One DGX Spark, 28 Dec 2026)
+## 4. Archived Measured Speed Table (One DGX Spark, 28 Dec 2026)
 
-Full 36-arm matrix and raw receipts: [`../../benchmarks/dflash2-sweep-20261228/`](../../benchmarks/dflash2-sweep-20261228/) and [`../serving-levers.md`](../serving-levers.md). Every drafted run matched `draft: false` byte-exact (`sha=078247baac60`) and CLI `tg128` (`sha=ea032b3e8ed6`).
+These are **archived predecessor-branch results** (`eefe98f7a`, upstream base `1272373b1b`, monolithic Wave 3 prototype), retained as the best available evidence until the rebased serving branch `2717db597` is rebenchmarked. Full 36-arm matrix and raw receipts: [`../../benchmarks/dflash2-sweep-20261228/`](../../benchmarks/dflash2-sweep-20261228/) and [`../serving-levers.md`](../serving-levers.md). Every drafted run matched `draft: false` byte-exact (`sha=078247baac60`) and CLI `tg128` (`sha=ea032b3e8ed6`).
 
 | Config | Load | `tg128` | `code_off` | `prose_off` | `json_off` | `code_on` | `math_on` | C4 (`cli`/`code`) | C8/C16/C32 (`cli`) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|

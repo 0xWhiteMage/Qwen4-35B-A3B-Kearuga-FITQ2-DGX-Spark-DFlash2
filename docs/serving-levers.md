@@ -4,6 +4,8 @@
 
 All runs use **[`0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw`](https://huggingface.co/0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw)** @ `3040b071…` (`weights_sha256` `d8685f46…`). **36/36** runs verified exact (`draft` vs `draft: false` SHA `078247baac60`; CLI `tg128` SHA `ea032b3e8ed6`). Raw receipts: [`../benchmarks/dflash2-sweep-20261228/`](../benchmarks/dflash2-sweep-20261228/).
 
+> **Measurement status (2026-12-29):** these are archived results from predecessor serving branch `eefe98f7a` and the monolithic Wave 3 prototype. The current serving branch `2717db597` is rebased onto upstream `main` `b4761efc` and carries the reviewed split implementations of `#12414`/`#12418`; rebenchmarking is pending. `TF_QWEN4_DFLASH_TIME` existed only in the prototype and is not in the final serving branch.
+
 | Stage | Config | Cold/Warm load | `tg128` | `code_off` | `prose_off` | `json_off` | `code_on` | `math_on` | C4 (`cli` / `code`) | C8 / C16 / C32 (`cli`) |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Prior baseline (`1.4.10`, FUSE) | `--no-drafts --parallel 1` | 2,431.0 s | 32.1 | — | — | — | — | — | 69.7 / — | — |
@@ -36,8 +38,8 @@ OLS fits over `decode_s / rounds` vs `avg_w = 1 + proposed / rounds` (plain `w=1
 | `cublasLt` BF16 + pruned `65,536` (`g3`) | — | — | `0.00 / 4.39 / 0.01 ms` |
 | `cublasLt` BF16 + pruned `32,768` (`g4`) | — | — | `0.00 / 3.76 / 0.01 ms` |
 
-- **Recommended `TF_QWEN4_DFLASH_PRICES_MS` (with patch):** `20.46,22.32,24.18,26.04,27.90,29.76,31.62,33.48,10.69`
-- **Recommended `TF_QWEN4_DFLASH_PRICES_MS` (unpatched `248k`):** `20.46,22.47,24.49,26.50,28.51,30.52,32.54,34.55,14.70`
+- **Archived measurement / current launcher default `TF_QWEN4_DFLASH_PRICES_MS` (opt-ins enabled):** `20.46,22.32,24.18,26.04,27.90,29.76,31.62,33.48,10.69` — re-fit after rebenchmarking.
+- **Full-head/full-BF16 ablation `TF_QWEN4_DFLASH_PRICES_MS`:** `20.46,22.47,24.49,26.50,28.51,30.52,32.54,34.55,14.70` — multi-slot use is now supported upstream by merged `#12413`.
 - **Standalone cold-DRAM GB10 micro-bench (`M=8`, L2 flushed):**
   - `cublasLt` BF16: `lm_head` (`248,320×2048`) **4.405 ms** (230.9 GB/s) + 5 DFlash2 layers **2.754 ms** = **7.159 ms total** (216.9 GB/s eff).
   - `cublasLt` FP8 E4M3 `lm_head` (`248,320×2048`): **2.293 ms** (221.9 GB/s) — potential future −0.8 ms over BF16 `98,592` (`1.75 ms`), not wired (requires BF16→FP8 cast kernel).
@@ -53,7 +55,7 @@ OLS fits over `decode_s / rounds` vs `avg_w = 1 + proposed / rounds` (plain `w=1
 | **Parallel shard SHA-256 (`#12324`) + local overlay** | Boot `2,431.0 s → 32.7 s` cold / `21.0 s` warm (**74–116× faster**) | **KEEP (default)** |
 | **DFlash2 `--drafter` (`#12043`, `RadixArk` vs `incoai`)** | `RadixArk` wins `code_off` (`111.6` vs `102.5`), `code_on` (`74.9` vs `71.3`), `json_off` (`83.3` vs `82.3`), `tg128` (`60.3` vs `57.7`); `incoai` wins `math_on` (`87.7` vs `86.2`) | **KEEP (`RadixArk` default, `incoai` alt)** |
 | **`TF_QWEN4_DFLASH_PRICES_MS` (measured OLS)** | Unpriced defaults draft only `1.5–2.6` of `7` tokens/round; measured prices jump `code_off` **+26%**, `math_on` **+34%**, `prose_off` **+24%** | **KEEP** |
-| **`patches/wave3-dflash2-cublaslt-pruned.patch`** (`cublasLt` BF16 + `pruned_vocab.stock` `98,592` + lone prices for `parallel>1`) | `DFLASH_TIME` `~9.5 ms → 7.79 ms → 5.02 ms`; `code_off` `98.3 → 102.0 → 111.64 tok/s`, `tg128` `52.7 → 55.2 → 60.3 tok/s`; `100%` exact | **KEEP (`98,592` sweet spot)** |
+| **Archived Wave 3 prototype** (`cublasLt` BF16 + pruned `98,592` BF16 head + lone prices for `parallel>1`) | `DFLASH_TIME` `~9.5 ms → 7.79 ms → 5.02 ms`; `code_off` `98.3 → 102.0 → 111.64 tok/s`, `tg128` `52.7 → 55.2 → 60.3 tok/s`; `100%` exact | **Superseded by `#12413` merged + `#12414`/`#12418` opt-ins in serving branch `2717db597`; rebenchmark pending** |
 | **`TF_QWEN4_PLE_POPULATE=1` (`#12362`, exact-BF16)** | Prefaults **40.96 GB** in **230–385 ms** (par1/4); eliminates cold page faults (auto-skips safely at `par32` when room < table) | **KEEP** |
 | **`TF_QWEN4_FAST_PROJ`** | Auto-on (`1`) = **48.9** vs `0` = **38.2 tok/s** (**+28.0%**) | **KEEP (default)** |
 | **`TF_QWEN4_AGG_PREFILL=1`** | C16 `187.11` vs `185.93` (+0.6%), TTFT p50 `881.5` vs `887.7 ms` | **KEEP (with `parallel>1`)** |

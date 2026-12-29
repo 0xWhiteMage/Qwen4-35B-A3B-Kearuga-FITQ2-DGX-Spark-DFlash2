@@ -24,7 +24,7 @@
 
 Running a 35B MoE model locally usually forces a painful trade: **give up accuracy for VRAM, or give up speed waiting for tokens.**
 
-This release ends that trade on a single 128 GB **NVIDIA DGX Spark (GB10)**. **[Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw](https://huggingface.co/0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw)** delivers **#15 of 164** on the live QuantMark Qwen4 leaderboard — **#1 among all FITQ models by 22 places**, ahead of Official FP8 at a third fewer GPU bits — and pairs it with **byte-exact DFlash2 serving recipes** across **TensorFold**, **TandemEngine**, and **REXL3**.
+This release ends that trade on a single 128 GB **NVIDIA DGX Spark (GB10)**. **[Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw](https://huggingface.co/0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw)** delivers **#15 of 164** on the live QuantMark Qwen4 leaderboard — **#1 among all FITQ models by 22 places**, ahead of Official FP8 at a third fewer GPU bits — and pairs it with a **byte-exact measured TensorFold DFlash2 recipe**, plus source-routed launchers for **TandemEngine** and **REXL3**.
 
 ### At a glance
 
@@ -91,7 +91,9 @@ Source: live [QuantMark Qwen4 leaderboard](https://kindlingai.github.io/quantmar
 
 ## Speed that feels instant
 
-**Out of the box, speculative decoding left most of its performance on the table.** On one DGX Spark with TensorFold `1.5.0` and DFlash2, this recipe takes you from **49 tok/s plain** to **111.6 tok/s on code**, **87.7 tok/s on thinking math**, and **216.4 tok/s across 32 concurrent streams** — while every single drafted token matches greedy decoding exactly.
+**Out of the box, speculative decoding left most of its performance on the table.** In the archived 28 Dec DGX Spark sweep with TensorFold `1.5.0` and DFlash2, this recipe went from **49 tok/s plain** to **111.6 tok/s on code**, **87.7 tok/s on thinking math**, and **216.4 tok/s across 32 concurrent streams** — while every single drafted token matched greedy decoding exactly.
+
+> Measurement status: those speeds were recorded on predecessor serving branch `eefe98f7a`. The current serving branch `2717db597` is rebased onto upstream `main` and carries the reviewed successors of the same opt-ins; rebenchmarking is pending.
 
 ![Serving speed on one DGX Spark](assets/serving-performance.png)
 
@@ -135,9 +137,9 @@ Your OpenAI-compatible client
 
 | Engine | Best for | Recipe & launcher | Current status |
 | --- | --- | --- | --- |
-| **TensorFold** *(Apache-2.0)* | **Lowest VRAM & fastest measured DGX Spark speed** | **[TensorFold recipe](docs/recipes/tensorfold.md)** · [`serve_tensorfold.sh`](scripts/serve_tensorfold.sh) | Measured on DGX Spark (36/36 exact) |
-| **TandemEngine** *(AGPL-3.0)* | Users already running Tandem's MXFP8 runtime | **[Tandem recipe](docs/recipes/tandem.md)** · [`serve_tandem.sh`](scripts/serve_tandem.sh) | CPU CI 3/3 green · GPU gate pending |
-| **REXL3** *(AGPL-3.0)* | Exporting to EXL3 for REXL3's runtime | **[REXL3 recipe](docs/recipes/rexl3.md)** · [`convert_rexl3.sh`](scripts/convert_rexl3.sh) · [`serve_rexl3.sh`](scripts/serve_rexl3.sh) | CI 10/10 green · GB10 serve pending |
+| **TensorFold** *(Apache-2.0)* | **Lowest VRAM & fastest measured DGX Spark speed** | **[TensorFold recipe](docs/recipes/tensorfold.md)** · [`serve_tensorfold.sh`](scripts/serve_tensorfold.sh) | Serving branch rebased on upstream `main`; 28 Dec measurements archived pending re-run |
+| **TandemEngine** *(AGPL-3.0)* | Users already running Tandem's MXFP8 runtime | **[Tandem recipe](docs/recipes/tandem.md)** · [`serve_tandem.sh`](scripts/serve_tandem.sh) | **#195 merged upstream** · GPU gate pending |
+| **REXL3** *(AGPL-3.0)* | Exporting to EXL3 for REXL3's runtime | **[REXL3 recipe](docs/recipes/rexl3.md)** · [`convert_rexl3.sh`](scripts/convert_rexl3.sh) · [`serve_rexl3.sh`](scripts/serve_rexl3.sh) | Fork-only (`#273`/`#274` closed upstream) · GB10 serve pending |
 
 > Ready to spin it up? Copy three commands below and you're serving locally.
 
@@ -179,12 +181,12 @@ MODE=balanced \
   bash scripts/serve_tensorfold.sh
 ```
 
-#### Option B — TandemEngine *(MXFP8 runtime)*
+#### Option B — TandemEngine *(MXFP8 runtime — merged upstream)*
 
 ```bash
-git clone -b kearuga-qwen4-fitq2 https://github.com/0xWhiteMage/TandemLLM-kearuga.git
+git clone https://github.com/TandemLLM/TandemEngine.git
 
-TANDEM_DIR=./TandemLLM-kearuga \
+TANDEM_DIR=./TandemEngine \
 PACK_DIR=./Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw \
 DRAFTER=dflash2 \
 DRAFTER_DIR=./Qwen4-35B-A3B-DFlash2 \
@@ -259,7 +261,7 @@ Honest scope matters when you're betting your local stack on a recipe:
 | REXL3 FITQ 2.0 → EXL3 bridge & passing CI (10/10 green) | Lossy EXL3 pack quality / KL & DGX Spark serving speed |
 | Turnkey launchers, conversion/eval scripts, and automated link/JSON CI | Bit-identical rebuilds across different CUDA / Zig / driver versions |
 
-> Serving runs from the `0xWhiteMage` engine forks and included patch for now — see [Quick start](#quick-start) above.
+> TensorFold uses the combined `0xWhiteMage/TensorFold` serving branch while `#12327`, `#12414`, and `#12418` remain upstream-review dependent; TandemEngine `#195` is merged upstream; REXL3 remains a maintained fork because upstream closed the bridge as out of scope.
 
 ---
 
@@ -279,7 +281,7 @@ docs/
   conversion-recipe.md        FITQ 2.0.2 conversion settings & reverted heal notes
   serving-levers.md           All 36 DGX Spark runs, OLS fits, CUDA profile & rejected knobs
   troubleshooting.md          Common issues & verified fixes
-patches/                      DFlash2 speedup patch for TensorFold
+patches/                      Archived Wave 3 measurement prototype (superseded by split TensorFold PRs)
 benchmarks/                   Live QuantMark snapshot, official JSONs & raw DGX Spark receipts
 scripts/                      Turnkey launchers + conversion, eval & benchmark scripts
 .github/workflows/checks.yml  Automated JSON, link & syntax checks

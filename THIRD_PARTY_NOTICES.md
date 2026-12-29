@@ -12,9 +12,9 @@ This repository contains documentation, charts, benchmark JSON receipts, and reu
 
 ## Separately distributed serving engines (not vendored here)
 
-- **TensorFold** (`ashhart/TensorFold`, **Apache-2.0**): Kearuga's PRs (`#12324`, `#12413`, `#12414`, `#12418`, draft `#12327`) live on `0xWhiteMage/TensorFold`, remain Apache-2.0, and carry credits to `cantkow` (`#11417`, `#12362`, `#12364`, `#12365`), `abliter8-ai` (`#12043`), `joshuaswarren` (`#12149`), `amir-ag` (`#12263`), and `nvmmonkey` (`#12200`).
-- **TandemEngine** (`TandemLLM/TandemEngine`, **AGPL-3.0**): Kearuga's PR (`#195`) lives on `0xWhiteMage/TandemLLM-kearuga` and stays **AGPL-3.0**. This repository's Apache-2.0 license does **not** relicense TandemEngine.
-- **REXL3** (`REXL3/REXL3`, **AGPL-3.0**): Kearuga's PRs (`#273`, `#274`) live on `0xWhiteMage/REXL3` and stay **AGPL-3.0**. This repository's Apache-2.0 license does **not** relicense REXL3.
+- **TensorFold** (`ashhart/TensorFold`, **Apache-2.0**): `#12324` and `#12413` are merged upstream in `ashhart/TensorFold` `main`; open PRs (`#12414`, `#12418`, draft `#12327`) and the combined serving branch live on `0xWhiteMage/TensorFold`, remain Apache-2.0, and carry credits to `cantkow` (`#11417`, `#12362`, `#12364`, `#12365`), `abliter8-ai` (`#12043`), `joshuaswarren` (`#12149`), `amir-ag` (`#12263`), and `nvmmonkey` (`#12200`).
+- **TandemEngine** (`TandemLLM/TandemEngine`, **AGPL-3.0**): Kearuga's PR (`#195`) is merged upstream in `TandemLLM/TandemEngine` `main` and stays **AGPL-3.0**. This repository's Apache-2.0 license does **not** relicense TandemEngine.
+- **REXL3** (`REXL3/REXL3`, **AGPL-3.0**): The FITQ-to-EXL3 converter bridge (`#273`, `#274`, closed upstream as out of scope) is maintained on `0xWhiteMage/REXL3` and stays **AGPL-3.0**. This repository's Apache-2.0 license does **not** relicense REXL3.
 
 ## Toolchain
 

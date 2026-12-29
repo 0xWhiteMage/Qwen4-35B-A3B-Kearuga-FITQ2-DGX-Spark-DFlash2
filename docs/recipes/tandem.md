@@ -2,15 +2,14 @@
 
 Adds a native FITQ 1.0/2.0 loader to TandemEngine's `qwen4_moe` path (`engine/models/qwen4_moe/fitq_loader.py`). Folder dispatch is automatic via `fitq_manifest.json` (FITQ 2.0) or `model.fitq` (FITQ 1.0) in `engine/models/qwen4_moe/names.py`.
 
-- **Upstream PR:** [TandemLLM/TandemEngine#195](https://github.com/TandemLLM/TandemEngine/pull/195) (`0xWhiteMage/TandemLLM-kearuga:kearuga-qwen4-fitq2` @ `9f40480d`)
-- **Status:** **`[PROVEN]`** CPU tests & golden guards (all 4 `0xBakeer` Spark boot review fixes applied); **`[UNTESTED]`** full-model GPU serving speed on this 5.70 bpw pack (queued for Spark GPU gate).
+- **Upstream PR:** [TandemLLM/TandemEngine#195](https://github.com/TandemLLM/TandemEngine/pull/195) (**MERGED** into `TandemLLM/TandemEngine` `main` @ `7d4108c49`)
+- **Status:** **`[PROVEN]`** merged upstream with CPU tests & golden guards; **`[UNTESTED]`** full-model GPU serving speed on this 5.70 bpw pack (queued for Spark GPU gate).
 
-## Fetch the branch & pack
+## Fetch upstream & pack
 
 ```sh
-git clone https://github.com/0xWhiteMage/TandemLLM-kearuga.git
-cd TandemLLM-kearuga
-git checkout kearuga-qwen4-fitq2
+git clone https://github.com/TandemLLM/TandemEngine.git
+cd TandemEngine
 
 hf download 0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw \
   --local-dir ./Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw
@@ -19,7 +18,7 @@ hf download 0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw \
 ## Serve (turnkey optimized launcher)
 
 ```sh
-TANDEM_DIR=./TandemLLM-kearuga \
+TANDEM_DIR=./TandemEngine \
 PACK_DIR=./Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw \
 DRAFTER=dflash2 \
 DRAFTER_DIR=./Qwen4-35B-A3B-Dflash2 \

@@ -4,6 +4,18 @@ All notable releases, measurements, PR milestones, and negative results for **Qw
 
 ---
 
+## [v0.2.4] - 2026-12-29
+
+### 🔀 Upstream Merges Routed Back Into the Recipe
+* **TandemEngine [`#195`](https://github.com/TandemLLM/TandemEngine/pull/195) merged upstream** (`main` @ `7d4108c49`): README, recipe, launcher, notices, PR ledger, and summary now clone `TandemLLM/TandemEngine` directly instead of the `0xWhiteMage` fork.
+* **TensorFold [`#12324`](https://github.com/ashhart/TensorFold/pull/12324) and [`#12413`](https://github.com/ashhart/TensorFold/pull/12413) merged upstream.** The combined serving branch was rebuilt as `0xWhiteMage/TensorFold:serve/kearuga-qwen4-fitq2-dflash2` @ **`2717db597`**: upstream `main` `b4761efc` + draft `#12327` + reviewed open `#12414` (`bc88bb242c`) / `#12418` (`505a0730a`) opt-ins.
+* Post-rebase TensorFold verification: focused suites **66/66 steps / 305/305 tests**, full `test-qwen4-host` **61/61 steps / 755/755 tests**, and `compile-native-cuda-windows` **17/17 steps**.
+* Updated user-facing TensorFold docs and `scripts/serve_tensorfold.sh`: no monolithic Wave 3 patch is needed; `TENSORFOLD_OPTINS=1` (legacy alias `WAVE3_PATCHED`) enables `TF_QWEN4_DFLASH_CUBLAS=1` and numeric `TF_QWEN4_DFLASH_VOCAB` (`98592` default in most drafted modes), while `0` runs the full-head/full-BF16 ablation.
+* Marked all 28 Dec speed measurements as archived predecessor-branch (`eefe98f7a`) evidence pending a fresh GPU benchmark of `2717db597`; documented that `TF_QWEN4_DFLASH_TIME` existed only in the prototype and is not in the final serving branch.
+* Fixed `MODE=low-vram` so it actually defaults to `--context 65536` unless the caller explicitly sets `CONTEXT`; verified mode composition with a stub launcher.
+
+---
+
 ## [v0.2.3] - 2026-12-29
 
 ### ✨ User-Facing Readability & Asset Polish

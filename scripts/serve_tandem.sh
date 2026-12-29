@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Turnkey TandemEngine serving launcher for Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw (requires PR #195 @ 9f40480d+).
+# Turnkey TandemEngine serving launcher for Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw (merged upstream in TandemLLM/TandemEngine#195).
 # NOTE: CPU tests & golden guards pass; full-model GPU serve on this 5.70 bpw pack is [UNTESTED] until Spark GPU gate runs.
 set -euo pipefail
 
-TANDEM_DIR="${TANDEM_DIR:-./TandemLLM-kearuga}"
+TANDEM_DIR="${TANDEM_DIR:-./TandemEngine}"
 PACK_DIR="${PACK_DIR:-./Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw}"
 DRAFTER="${DRAFTER:-dflash2}"        # dflash2 | mtp | none
 DRAFTER_DIR="${DRAFTER_DIR:-}"       # required for DRAFTER=dflash2 (e.g. RadixArk/Qwen4-35B-A3B-Dflash2)

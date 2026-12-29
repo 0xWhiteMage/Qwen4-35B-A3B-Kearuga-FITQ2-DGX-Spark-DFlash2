@@ -19,7 +19,7 @@
 * **Disk**: **63.82 GiB** (`68.5 GB` decimal; total-footprint bpw **9.65**)
 * **GPU weights (TensorFold)**: **24.82 GiB** decoder (`eff_bpw` **6.08**, or **5.85** with `--embedding-residency host`) + 0.42 GiB vision + 0.41 GiB MTP = **25.64 GiB**
 * **Host-mapped RAM**: **38.15 GiB** exact-BF16 PLE n-gram table
-* **TensorFold `1.5.0` + DFlash2 speed** (greedy output verified exact vs drafting off):
+* **TensorFold `1.5.0` + DFlash2 speed** (greedy output verified exact vs drafting off; **archived 28 Dec predecessor-branch measurements** — rebenchmarking rebased branch `2717db597` is pending):
   * Cold / warm start: **`32.7 s` / `21.0 s`** (down from `40.5 min` — **74–116× faster**)
   * Balanced (`MODE=balanced`, 4 slots, `98.6k` head): `tg128` **59.6**, code **111.6**, prose **72.5**, JSON **80.4**, code-thinking **74.8**, math-thinking **80.7** (**87.7** with `incoai`)
   * Concurrent: **C4 `107.2` / `119.6` code**, **C8 `149.3` / `165.1` code**, **C16 `187.9` DF2 / `202.0` plain**, **C32 `216.4 tok/s`**
@@ -32,6 +32,6 @@
 
 | Engine | Repository & branch | Status |
 |---|---|---|
-| TensorFold | `0xWhiteMage/TensorFold:serve/kearuga-qwen4-fitq2-dflash2` (`eefe98f7a`) | Measured on DGX Spark (36/36 exact) |
-| TandemEngine | `0xWhiteMage/TandemLLM-kearuga:kearuga-qwen4-fitq2` | CPU CI 3/3 green · GPU gate pending |
-| REXL3 | `0xWhiteMage/REXL3:engine/fitq-exl3-bridge` | CI 10/10 green · GB10 serve pending |
+| TensorFold | `0xWhiteMage/TensorFold:serve/kearuga-qwen4-fitq2-dflash2` (`2717db597`) | Rebased on upstream `main` `b4761efc`; carries open `#12414`/`#12418` opt-ins; 28 Dec DGX Spark measurements archived pending re-run |
+| TandemEngine | `TandemLLM/TandemEngine:main` (`#195` merged) | Merged upstream · GPU gate pending |
+| REXL3 | `0xWhiteMage/REXL3:engine/fitq-exl3-bridge` | Fork-only (`#273`/`#274` closed upstream) · GB10 serve pending |

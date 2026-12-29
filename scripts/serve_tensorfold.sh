@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Turnkey TensorFold 1.5.0+ serving launcher for Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw on one DGX Spark (GB10 / sm_121).
-# Default MODE=balanced matches the verified Wave 3 GB10 sweep (g5: 111.64 code_off, 59.6 tg128, C4 107.2/119.6 tok/s, exact).
+# Turnkey TensorFold serving launcher for Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw on one DGX Spark (GB10 / sm_121).
+# Use with 0xWhiteMage/TensorFold:serve/kearuga-qwen4-fitq2-dflash2 @ 2717db597 (upstream main b4761efc + #12327 + open #12414/#12418 opt-ins).
+# Default MODE=balanced matches the archived 28 Dec GB10 sweep (g5: 111.64 code_off, 59.6 tg128, C4 107.2/119.6 tok/s, exact); rebenchmarking on the rebased branch is pending.
 set -euo pipefail
 
 PACK_DIR="${PACK_DIR:-./Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw}"
@@ -10,17 +11,18 @@ MODE="${MODE:-balanced}" # balanced | single | math | batch | low-vram | plain
 HOST="${HOST:-127.0.0.1}"
 PORT="${PORT:-8899}"
 NAME="${MODEL_NAME:-kearuga-fitq2}"
+USER_CONTEXT="${CONTEXT:-}"
 CONTEXT="${CONTEXT:-8192}"
 PARALLEL="${PARALLEL:-}"
 EMBED_RESIDENCY="${EMBED_RESIDENCY:-auto}"
-PATCHED="${WAVE3_PATCHED:-1}" # 1 when built with patches/wave3-dflash2-cublaslt-pruned.patch (or split PRs)
+OPTINS="${TENSORFOLD_OPTINS:-${WAVE3_PATCHED:-1}}" # 1 enables the serving branch's reviewed #12414/#12418 opt-ins; WAVE3_PATCHED remains as a legacy alias
 
 case "$MODE" in
   balanced) PARALLEL="${PARALLEL:-4}"; VOCAB="${TF_QWEN4_DFLASH_VOCAB:-98592}" ;;
   single)   PARALLEL="${PARALLEL:-1}"; VOCAB="${TF_QWEN4_DFLASH_VOCAB:-98592}" ;;
   math)     PARALLEL="${PARALLEL:-1}"; VOCAB="${TF_QWEN4_DFLASH_VOCAB:-65536}" ;;
   batch)    PARALLEL="${PARALLEL:-16}"; VOCAB="${TF_QWEN4_DFLASH_VOCAB:-98592}" ;;
-  low-vram) PARALLEL="${PARALLEL:-4}"; CONTEXT="${CONTEXT:-65536}"; EMBED_RESIDENCY="host"; VOCAB="${TF_QWEN4_DFLASH_VOCAB:-98592}" ;;
+  low-vram) PARALLEL="${PARALLEL:-4}"; if [ -z "$USER_CONTEXT" ]; then CONTEXT=65536; fi; EMBED_RESIDENCY="host"; VOCAB="${TF_QWEN4_DFLASH_VOCAB:-98592}" ;;
   plain)    PARALLEL="${PARALLEL:-16}"; VOCAB="0" ;;
   *) echo "Unknown MODE='$MODE' (expected balanced|single|math|batch|low-vram|plain)" >&2; exit 2 ;;
 esac
@@ -47,11 +49,14 @@ if [ "$MODE" = "plain" ] || [ -z "$DRAFTER" ]; then
   fi
   ARGS+=(--no-drafts)
 else
-  if [ "$PATCHED" = "1" ]; then
+  if [ "$OPTINS" = "1" ]; then
     export TF_QWEN4_DFLASH_CUBLAS="${TF_QWEN4_DFLASH_CUBLAS:-1}"
     export TF_QWEN4_DFLASH_VOCAB="$VOCAB"
     export TF_QWEN4_DFLASH_PRICES_MS="${TF_QWEN4_DFLASH_PRICES_MS:-20.46,22.32,24.18,26.04,27.90,29.76,31.62,33.48,10.69}"
   else
+    # Full-head/full-BF16 ablation. #12413 is merged upstream, so multi-slot prices work here too.
+    export TF_QWEN4_DFLASH_CUBLAS=0
+    export TF_QWEN4_DFLASH_VOCAB=0
     export TF_QWEN4_DFLASH_PRICES_MS="${TF_QWEN4_DFLASH_PRICES_MS:-20.46,22.47,24.49,26.50,28.51,30.52,32.54,34.55,14.70}"
   fi
   ARGS+=(--drafter "$DRAFTER")
