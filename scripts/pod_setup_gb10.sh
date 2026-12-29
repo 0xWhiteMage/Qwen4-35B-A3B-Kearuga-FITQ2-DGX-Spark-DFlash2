@@ -29,6 +29,14 @@ if [ -z "$DRAFTER_REV" ]; then
 fi
 DRAFTER_SHA256="${DRAFTER_SHA256:-50dd263ecee4e8e8ec26c1a7c3d3b9630450305483c35cad2f4b60cb7ad3dc9d}"
 export TARGET_REPO TARGET_DIR_NAME TARGET_REV DRAFTER_REPO DRAFTER_REV
+if [ "$TF_SRC_DIR" = "tf-src" ]; then
+  RECEIPT_SUFFIX=""
+else
+  RECEIPT_SUFFIX="-$TF_SRC_DIR"
+fi
+LOG_DIR="$BENCH_ROOT/logs/$TF_SRC_DIR"
+TARGET_CHECK_FILE="$BENCH_ROOT/target-sha256-check$RECEIPT_SUFFIX.txt"
+DRAFTER_CHECK_FILE="$BENCH_ROOT/drafter-sha256-check$RECEIPT_SUFFIX.txt"
 ZIG_URL="${ZIG_URL:-https://ziglang.org/download/0.17.0/zig-aarch64-linux-0.17.0.tar.xz}"
 ZIG_DIR="${ZIG_DIR:-$BENCH_ROOT/zig-aarch64-linux-0.17.0}"
 
@@ -111,7 +119,7 @@ snapshot_download(
 PY
   cd "/opt/bench/models/$TARGET_DIR_NAME"
   if [ -f SHA256SUMS ]; then
-    grep -v '^[[:space:]]*$' SHA256SUMS | sha256sum -c - > /opt/bench/target-sha256-check.txt
+    grep -v '^[[:space:]]*$' SHA256SUMS | sha256sum -c - > "$TARGET_CHECK_FILE"
     echo TARGET_SHA256_OK
   else
     python3 - <<'PY'
@@ -145,7 +153,7 @@ def one(item):
     return name + '  ' + got
 with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
     lines = list(ex.map(one, entries))
-with open('/opt/bench/target-sha256-check.txt', 'w') as out:
+with open(os.environ.get('TARGET_CHECK_FILE', '/opt/bench/target-sha256-check.txt'), 'w') as out:
     out.write('target_repo=' + repo + '\nrevision=' + rev + '\n' + '\n'.join(lines) + '\n')
 print('TARGET_LFS_SHA256_OK files=' + str(len(entries)))
 PY
@@ -163,7 +171,7 @@ snapshot_download(
 )
 PY
   cd /opt/bench/models/dflash2-radixark-bf16
-  echo "$DRAFTER_SHA256  model.safetensors" | sha256sum -c - > /opt/bench/drafter-sha256-check.txt
+  echo "$DRAFTER_SHA256  model.safetensors" | sha256sum -c - > "$DRAFTER_CHECK_FILE"
   echo DRAFTER_SHA256_OK
 }
 
@@ -174,9 +182,11 @@ download_tokenizers() {
     https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/main/tokenizer-compat/tokenizer.json
   curl -fL --retry 3 -o "$dest/chat_template.jinja" \
     https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/main/tokenizer-compat/chat_template.jinja
-  cd "$dest"
-  echo 'acfb8b5f1aefe5b6705cb33f4bd82e0525efcd6c26658f26a15397696983262e  tokenizer.json' | sha256sum -c -
-  echo '33d8fe1cbc49b3320af4afe54b00b9cb14dbf26745e2284fa601bbf46eb958e0  chat_template.jinja' | sha256sum -c -
+  (
+    cd "$dest"
+    echo 'acfb8b5f1aefe5b6705cb33f4bd82e0525efcd6c26658f26a15397696983262e  tokenizer.json' | sha256sum -c -
+    echo '33d8fe1cbc49b3320af4afe54b00b9cb14dbf26745e2284fa601bbf46eb958e0  chat_template.jinja' | sha256sum -c -
+  )
   echo TOKENIZERS_SHA256_OK
 }
 
@@ -188,28 +198,29 @@ build_tensorfold() {
 }
 
 echo "=== parallel build/downloads ==="
-mkdir -p models logs
-download_target > logs/download-target.log 2>&1 & pid_target=$!
-download_drafter > logs/download-drafter.log 2>&1 & pid_drafter=$!
-build_tensorfold > logs/build-tensorfold.log 2>&1 & pid_build=$!
+mkdir -p models "$LOG_DIR"
+export TARGET_CHECK_FILE
+download_target > "$LOG_DIR/download-target.log" 2>&1 & pid_target=$!
+download_drafter > "$LOG_DIR/download-drafter.log" 2>&1 & pid_drafter=$!
+build_tensorfold > "$LOG_DIR/build-tensorfold.log" 2>&1 & pid_build=$!
 
 status=0
 wait "$pid_target" || status=1
 wait "$pid_drafter" || status=1
 wait "$pid_build" || status=1
 if [ "$status" = 0 ]; then
-  download_tokenizers > logs/download-tokenizers.log 2>&1 || status=1
+  download_tokenizers > "$LOG_DIR/download-tokenizers.log" 2>&1 || status=1
 fi
 if [ "$status" != 0 ]; then
   echo "=== setup failed; tails ===" >&2
-  for f in logs/download-target.log logs/download-drafter.log logs/download-tokenizers.log logs/build-tensorfold.log; do
+  for f in "$LOG_DIR/download-target.log" "$LOG_DIR/download-drafter.log" "$LOG_DIR/download-tokenizers.log" "$LOG_DIR/build-tensorfold.log"; do
     echo "--- $f ---" >&2
     tail -80 "$f" >&2 || true
   done
   exit 1
 fi
 
-cp target-sha256-check.txt drafter-sha256-check.txt logs/ 2>/dev/null || true
+cp "$TARGET_CHECK_FILE" "$DRAFTER_CHECK_FILE" "$LOG_DIR/" 2>/dev/null || true
 {
   echo "date_utc=$(date -u +%FT%TZ)"
   echo "tf_src_dir=$TF_SRC_DIR"
@@ -224,10 +235,11 @@ cp target-sha256-check.txt drafter-sha256-check.txt logs/ 2>/dev/null || true
   echo "drafter_rev=$DRAFTER_REV"
   echo "drafter_sha256=$DRAFTER_SHA256"
   nvidia-smi || true
-} > setup-receipt.txt
+} > "setup-receipt$RECEIPT_SUFFIX.txt"
 
 test -x "/opt/bench/$TF_SRC_DIR/zig-out/native/bin/tensorfold-native"
 test -f "/opt/bench/models/$TARGET_DIR_NAME/config.json"
 test -f /opt/bench/models/dflash2-radixark-bf16/model.safetensors
 test -f /opt/bench/recipe/scripts/tf_lever_abba.sh
-echo "POD_SETUP_OK root=$BENCH_ROOT"
+touch "POD_SETUP_OK$RECEIPT_SUFFIX"
+echo "POD_SETUP_OK root=$BENCH_ROOT id=$TF_SRC_DIR"
