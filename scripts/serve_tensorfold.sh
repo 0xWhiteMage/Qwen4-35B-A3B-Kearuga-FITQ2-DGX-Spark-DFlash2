@@ -16,6 +16,9 @@ CONTEXT="${CONTEXT:-8192}"
 PARALLEL="${PARALLEL:-}"
 EMBED_RESIDENCY="${EMBED_RESIDENCY:-auto}"
 OPTINS="${TENSORFOLD_OPTINS:-${WAVE3_PATCHED:-1}}" # 1 enables the serving branch's reviewed #12414/#12418 opt-ins; WAVE3_PATCHED remains as a legacy alias
+FP8="${TENSORFOLD_FP8:-}"           # optional prototype arm: 1 exports TF_QWEN4_DFLASH_FP8=1
+SUFFIX="${TENSORFOLD_SUFFIX:-}"     # optional prototype arm: 1 exports TF_INDEXED_SUFFIX=1
+EDIT_COPY="${TENSORFOLD_EDIT_COPY:-}" # optional experimental arm: 1 exports TF_EDIT_COPY_DRAFT=1
 
 case "$MODE" in
   balanced) PARALLEL="${PARALLEL:-4}"; VOCAB="${TF_QWEN4_DFLASH_VOCAB:-98592}" ;;
@@ -59,6 +62,9 @@ else
     export TF_QWEN4_DFLASH_VOCAB=0
     export TF_QWEN4_DFLASH_PRICES_MS="${TF_QWEN4_DFLASH_PRICES_MS:-20.46,22.47,24.49,26.50,28.51,30.52,32.54,34.55,14.70}"
   fi
+  if [ -n "$FP8" ]; then export TF_QWEN4_DFLASH_FP8="$FP8"; fi
+  if [ -n "$SUFFIX" ]; then export TF_INDEXED_SUFFIX="$SUFFIX"; fi
+  if [ -n "$EDIT_COPY" ]; then export TF_EDIT_COPY_DRAFT="$EDIT_COPY"; fi
   ARGS+=(--drafter "$DRAFTER")
 fi
 

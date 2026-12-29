@@ -8,6 +8,7 @@ PROMPTS = {
     "json_off": (False, 400, 'Return only valid JSON describing a 4-stage CI pipeline for a Rust+CUDA project with keys: pipeline_name, triggers, stages (array of objects with name, image, needs, timeout_minutes, commands, artifacts).'),
     "code_on": (True, 512, "Write a Python function merge_intervals_with_weights(intervals) that merges overlapping [start, end, weight] intervals summing weights on overlaps and splitting adjacent differing weights. Provide clean code."),
     "math_on": (True, 512, "How many positive integers n <= 1000 satisfy gcd(n, 30) = 1 and n is a sum of two squares? Show the exact count clearly."),
+    "copy_repeat_off": (False, 512, "Repeat the following passage exactly five times, with one blank line between repetitions and no other text. Passage: The orange workshop sits beside the quiet river. Every morning, Maya checks the brass clock, opens the blue shutters, and writes three lines in her notebook. She measures twice, cuts once, and never rushes careful work. When rain taps the window, she smiles, because the garden needed water and the day needed a slower rhythm."),
 }
 
 def http_json(url, payload=None, timeout=300):
@@ -16,16 +17,18 @@ def http_json(url, payload=None, timeout=300):
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read().decode())
 
-def chat_stream(base_url, model, prompt, enable_thinking, max_tokens, extra=None, timeout=300):
+def chat_stream(base_url, model, prompt, enable_thinking, max_tokens, extra=None, timeout=300, temperature=0.0, seed=None):
     body = {
         "model": model,
         "messages": [{"role": "user", "content": prompt}],
         "max_tokens": max_tokens,
-        "temperature": 0.0,
+        "temperature": temperature,
         "stream": True,
         "stream_options": {"include_usage": True},
         "chat_template_kwargs": {"enable_thinking": enable_thinking},
     }
+    if seed is not None:
+        body["seed"] = seed
     if extra:
         body.update(extra)
     req = urllib.request.Request(
@@ -74,6 +77,7 @@ def chat_stream(base_url, model, prompt, enable_thinking, max_tokens, extra=None
     return {
         "id": cid,
         "prompt_tokens": ptok,
+        "cached_tokens": ((usage or {}).get("prompt_tokens_details") or {}).get("cached_tokens"),
         "completion_tokens": ctok,
         "ttft_s": round(ttft, 4) if ttft is not None else None,
         "decode_s": round(dec, 4) if dec is not None else None,
@@ -87,7 +91,7 @@ def chat_stream(base_url, model, prompt, enable_thinking, max_tokens, extra=None
     }
 
 def parse_server_log(log_path):
-    pat = re.compile(r"done\s+(chatcmpl-\w+)\s+.*?tokens=(\d+)\s+sha=([0-9a-f]+)\s+finish=(\w+)\s+rounds=(\d+)\s+accepted=(\d+)/(\d+)\s+ttft=([\d.]+)\s+decode=([\d.]+).*?tok/s=([\d.]+)")
+    pat = re.compile(r"done\s+(chatcmpl-\w+)\s+prompt=(\d+)\s+cached=(\d+)\s+.*?tokens=(\d+)\s+sha=([0-9a-f]+)\s+finish=(\w+).*?rounds=(\d+)\s+accepted=(\d+)/(\d+)\s+ttft=([\d.]+)\s+decode=([\d.]+).*?tok/s=([\d.]+)")
     out = {}
     if not log_path or not os.path.exists(log_path):
         return out
@@ -96,15 +100,17 @@ def parse_server_log(log_path):
             m = pat.search(line)
             if m:
                 out[m.group(1)] = {
-                    "tokens": int(m.group(2)),
-                    "sha": m.group(3),
-                    "finish": m.group(4),
-                    "rounds": int(m.group(5)),
-                    "accepted": int(m.group(6)),
-                    "proposed": int(m.group(7)),
-                    "ttft_s": float(m.group(8)),
-                    "decode_s": float(m.group(9)),
-                    "srv_tok_s": float(m.group(10)),
+                    "prompt_tokens": int(m.group(2)),
+                    "cached_tokens": int(m.group(3)),
+                    "tokens": int(m.group(4)),
+                    "sha": m.group(5),
+                    "finish": m.group(6),
+                    "rounds": int(m.group(7)),
+                    "accepted": int(m.group(8)),
+                    "proposed": int(m.group(9)),
+                    "ttft_s": float(m.group(10)),
+                    "decode_s": float(m.group(11)),
+                    "srv_tok_s": float(m.group(12)),
                 }
     return out
 
@@ -115,10 +121,11 @@ def main():
     ap.add_argument("--tag", required=True)
     ap.add_argument("--log", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--tf-bin", default="/opt/bench/tf-kearuga/zig-out/native/bin/tensorfold-native")
+    ap.add_argument("--tf-bin", default="/opt/bench/tf-src/zig-out/native/bin/tensorfold-native")
     ap.add_argument("--conc", default="1,4")
     ap.add_argument("--skip-cli-bench", action="store_true")
     ap.add_argument("--extra-prompts", action="store_true")
+    ap.add_argument("--copy-probe", action="store_true", help="add a repetition-heavy prompt that gives indexed suffix/copy drafting a fair workload")
     args = ap.parse_args()
 
     res = {"tag": args.tag, "health": http_json(f"{args.url}/health", timeout=30)}
@@ -158,6 +165,8 @@ def main():
     keys = ["code_off", "prose_off", "json_off"]
     if args.extra_prompts:
         keys += ["code_on", "math_on"]
+    if args.copy_probe:
+        keys += ["copy_repeat_off"]
     for k in keys:
         think, mt, pr = PROMPTS[k]
         r = chat_stream(args.url, args.model, pr, think, mt)
