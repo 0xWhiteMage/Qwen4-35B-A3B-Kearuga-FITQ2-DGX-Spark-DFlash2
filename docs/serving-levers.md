@@ -1,10 +1,46 @@
-# Qwen4-35B-A3B FITQ 2.0 (5.70 bpw) — serving results & levers (2026-12-28)
+# Qwen4-35B-A3B FITQ 2.0 (5.70 bpw) — serving results & levers (updated 2026-12-29)
 
 ## Headline GB10 Progression (one NVIDIA DGX Spark GB10 / `sm_121`, 121 GiB)
 
 All runs use **[`0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw`](https://huggingface.co/0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw)** @ `3040b071…` (`weights_sha256` `d8685f46…`). **36/36** runs verified exact (`draft` vs `draft: false` SHA `078247baac60`; CLI `tg128` SHA `ea032b3e8ed6`). Raw receipts: [`../benchmarks/dflash2-sweep-20261228/`](../benchmarks/dflash2-sweep-20261228/).
 
-> **Measurement status (2026-12-29):** these are archived results from predecessor serving branch `eefe98f7a` and the monolithic Wave 3 prototype. The current serving branch `2717db597` is rebased onto upstream `main` `b4761efc` and carries the reviewed split implementations of `#12414`/`#12418`; rebenchmarking is pending. `TF_QWEN4_DFLASH_TIME` existed only in the prototype and is not in the final serving branch.
+> **Measurement status (2026-12-29):** the large table below is archived data from predecessor serving branch `eefe98f7a` and the monolithic Wave 3 prototype. The current serving branch `a17aaab15ade21a80a2737fff70022d68b2df993` is rebased onto upstream `main` `b4761efc`, carries the reviewed split implementations of `#12414`/`#12418`, and adds FP8-pruned draft-head support. Fresh focused lever measurements are in the next section; `TF_QWEN4_DFLASH_TIME` existed only in the prototype and is not in the final serving branch.
+
+## Current serving-branch lever measurements (2026-12-29)
+
+Fresh GB10 ABBA evidence is archived in
+[`../evidence/tensorfold-lever-abba-20261229/`](../evidence/tensorfold-lever-abba-20261229/).
+The final run used serving/prototype commit `a17aaab15`, order
+`fp8 base fp8_suffix suffix suffix fp8_suffix base fp8`, and passed server-hash
+exactness on every boot. All arms used cuBLASLt and the 98,592-row pruned head;
+FP8 arms quantized that same pruned head rather than the full vocabulary.
+
+| arm | code_off tok/s | prose_off | json_off | copy_repeat_off | C4 aggregate | mean ratio vs base |
+|---|---:|---:|---:|---:|---:|---|
+| base | 107.54 | 68.47 | 78.27 | 225.37 | 111.31 | ×1.000 |
+| fp8 (pruned head) | 113.55 | 73.66 | 82.33 | 234.32 | 112.32 | code ×1.056 · prose ×1.076 · json ×1.052 · copy ×1.040 · C4 ×1.009 |
+| suffix | 106.09 | 69.20 | 78.72 | 215.98 | 112.55 | code ×0.987 · prose ×1.011 · json ×1.006 · copy ×0.958 · C4 ×1.011 |
+| fp8+suffix | 111.12 | 73.79 | 83.11 | 223.69 | 113.59 | code ×1.033 · prose ×1.078 · json ×1.062 · copy ×0.993 · C4 ×1.021 |
+
+Interpretation:
+
+- **Lever 1 — FP8 DFlash2 head/layers:** the FP8-pruned head is a real serial
+  speed lever in this evidence. It is available with `TF_QWEN4_DFLASH_FP8=1`,
+  remains prototype-quality, and is **not** a launcher default. The first ABBA
+  run had accidentally compared a full-vocabulary FP8 head against pruned BF16;
+  use only the second run for the head-size-fair comparison.
+- **Lever 2 — CUDA graph verify widths 2–8:** assessed but not implemented;
+  TensorFold's existing CUDA graph is single-token-only and the DFlash2
+  feature/tap rollback path makes multi-token graphing unsafe. See
+  [`tensorfold-lever2-cuda-graph-assessment.md`](tensorfold-lever2-cuda-graph-assessment.md).
+- **Lever 3 — indexed suffix/copy drafting:** `TF_INDEXED_SUFFIX=1` slightly
+  helps acceptance/C4 but costs copy-heavy serial throughput and is inconsistent
+  otherwise. It is not adopted. FP8+suffix may be worth an explicit experiment
+  for prose/JSON/C4-heavy use, not a general default.
+- **Important serving caveat:** fresh probes found a general long/wide-prefill
+  defect in the integrated FITQ2 path. Even a fresh non-drafted 1,082-token
+  prompt can fail with `Qwen4ProjectionShape`; this is independent of drafting
+  and remains unfixed. See the evidence README for exact probes and limits.
 
 | Stage | Config | Cold/Warm load | `tg128` | `code_off` | `prose_off` | `json_off` | `code_on` | `math_on` | C4 (`cli` / `code`) | C8 / C16 / C32 (`cli`) |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -55,7 +91,7 @@ OLS fits over `decode_s / rounds` vs `avg_w = 1 + proposed / rounds` (plain `w=1
 | **Parallel shard SHA-256 (`#12324`) + local overlay** | Boot `2,431.0 s → 32.7 s` cold / `21.0 s` warm (**74–116× faster**) | **KEEP (default)** |
 | **DFlash2 `--drafter` (`#12043`, `RadixArk` vs `incoai`)** | `RadixArk` wins `code_off` (`111.6` vs `102.5`), `code_on` (`74.9` vs `71.3`), `json_off` (`83.3` vs `82.3`), `tg128` (`60.3` vs `57.7`); `incoai` wins `math_on` (`87.7` vs `86.2`) | **KEEP (`RadixArk` default, `incoai` alt)** |
 | **`TF_QWEN4_DFLASH_PRICES_MS` (measured OLS)** | Unpriced defaults draft only `1.5–2.6` of `7` tokens/round; measured prices jump `code_off` **+26%**, `math_on` **+34%**, `prose_off` **+24%** | **KEEP** |
-| **Archived Wave 3 prototype** (`cublasLt` BF16 + pruned `98,592` BF16 head + lone prices for `parallel>1`) | `DFLASH_TIME` `~9.5 ms → 7.79 ms → 5.02 ms`; `code_off` `98.3 → 102.0 → 111.64 tok/s`, `tg128` `52.7 → 55.2 → 60.3 tok/s`; `100%` exact | **Superseded by `#12413` merged + `#12414`/`#12418` opt-ins in serving branch `2717db597`; rebenchmark pending** |
+| **Archived Wave 3 prototype** (`cublasLt` BF16 + pruned `98,592` BF16 head + lone prices for `parallel>1`) | `DFLASH_TIME` `~9.5 ms → 7.79 ms → 5.02 ms`; `code_off` `98.3 → 102.0 → 111.64 tok/s`, `tg128` `52.7 → 55.2 → 60.3 tok/s`; `100%` exact | **Superseded by `#12413` merged + `#12414`/`#12418` opt-ins in serving branch `a17aaab15`; fresh focused measurements above** |
 | **`TF_QWEN4_PLE_POPULATE=1` (`#12362`, exact-BF16)** | Prefaults **40.96 GB** in **230–385 ms** (par1/4); eliminates cold page faults (auto-skips safely at `par32` when room < table) | **KEEP** |
 | **`TF_QWEN4_FAST_PROJ`** | Auto-on (`1`) = **48.9** vs `0` = **38.2 tok/s** (**+28.0%**) | **KEEP (default)** |
 | **`TF_QWEN4_AGG_PREFILL=1`** | C16 `187.11` vs `185.93` (+0.6%), TTFT p50 `881.5` vs `887.7 ms` | **KEEP (with `parallel>1`)** |

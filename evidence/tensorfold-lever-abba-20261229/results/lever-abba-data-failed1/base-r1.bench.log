@@ -1,0 +1,13 @@
+=== TAG=base-r1 load=59.5s ctx=8192 lanes=4 ===
+  WL code_off  : 97.79 tok/s (srv=97.8), tok=400, rnd=91, acc=308/515, ttft=0.1352s, sha=f36fe4c6ea38
+  WL prose_off : 68.01 tok/s (srv=68.0), tok=400, rnd=147, acc=252/497, ttft=0.1318s, sha=e1bdc67f2c4f
+  WL json_off  : 73.66 tok/s (srv=73.7), tok=400, rnd=120, acc=279/718, ttft=0.1425s, sha=6a67ef456fb8
+  WL copy_repeat_off: 220.75 tok/s (srv=220.7), tok=340, rnd=25, acc=314/332, ttft=0.1499s, sha=69ec6b9e60cb
+  CODE c=4: agg=110.81 tok/s wall=9.241s tot=1024
+Traceback (most recent call last):
+  File "/opt/bench/recipe/scripts/bench_suite.py", line 244, in <module>
+    main()
+  File "/opt/bench/recipe/scripts/bench_suite.py", line 241, in main
+    print(f"  EXACT(draft vs draft=false): match={ex['sha_match']} nd={ex.get('nodraft_srv',{}).get('sha')} dr={ex.get('draft_srv',{}).get('sha')}")
+                                                                                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'get'

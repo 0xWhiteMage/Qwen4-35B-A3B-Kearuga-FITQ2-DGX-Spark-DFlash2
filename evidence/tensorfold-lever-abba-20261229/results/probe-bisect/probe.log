@@ -1,0 +1,66 @@
+{
+  "initial_flush": {
+    "status": 200,
+    "body": "{\"object\": \"prompt_cache.flush\", \"states\": 0, \"ram_bytes\": 0, \"disk_bytes\": 0, \"disk\": false, \"waited_seconds\": 0.002074437}"
+  },
+  "W_code_off": {
+    "ct": 400,
+    "finish": "length",
+    "sha": "250abae11d04a8d0",
+    "toks": 104.7
+  },
+  "W_prose_off": {
+    "ct": 400,
+    "finish": "length",
+    "sha": "5895961c1e2ff2fc",
+    "toks": 69.24
+  },
+  "W_json_off": {
+    "ct": 400,
+    "finish": "length",
+    "sha": "978b1ffc4f191885",
+    "toks": 79.9
+  },
+  "W_copy_repeat_off": {
+    "ct": 340,
+    "finish": "stop",
+    "sha": "ae91f769624d1b47",
+    "toks": 223.41
+  },
+  "after_workloads_nodraft": {
+    "ct": 128,
+    "finish": "length",
+    "sha": "9a61e09eeb936efd",
+    "toks": 46.62
+  },
+  "after_workloads_draft": {
+    "ct": 128,
+    "finish": "length",
+    "sha": "9a61e09eeb936efd",
+    "toks": 108.21
+  },
+  "mid_flush": {
+    "status": 200,
+    "body": "{\"object\": \"prompt_cache.flush\", \"states\": 14, \"ram_bytes\": 1012421140, \"disk_bytes\": 0, \"disk\": false, \"waited_seconds\": 0.004137306}"
+  },
+  "C4": {
+    "ct": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sha": [
+      "6e340b9cffb37a98",
+      "6e340b9cffb37a98",
+      "6e340b9cffb37a98",
+      "6e340b9cffb37a98"
+    ]
+  },
+  "after_c4_nodraft": {
+    "exception": "<HTTPError 503: 'Service Unavailable'>"
+  },
+  "after_c4_draft": {
+    "exception": "<HTTPError 503: 'Service Unavailable'>"
+  }
+}

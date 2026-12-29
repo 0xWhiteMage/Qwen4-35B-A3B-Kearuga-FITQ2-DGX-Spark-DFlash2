@@ -1,0 +1,9 @@
+From https://github.com/0xWhiteMage/TensorFold
+ * branch              prototype/qwen4-dflash2-fp8-pruned -> FETCH_HEAD
+Previous HEAD position was 457ccfbb Fix CUDA GDN M1 header double inclusion
+HEAD is now at a17aaab1 Quantize the pruned Qwen4 DFlash2 head
+head=a17aaab15ade21a80a2737fff70022d68b2df993
+rc=0
+-rwxr-xr-x 1 root root 144753552 Dec 29 21:51 zig-out/native/bin/tensorfold-native
+9b455dfbaa3f244bdc577276b94af85a8d9c23b7014a0e2a61086b2a398074ca  zig-out/native/bin/tensorfold-native
+BUILD_FP8PRUNED_OK

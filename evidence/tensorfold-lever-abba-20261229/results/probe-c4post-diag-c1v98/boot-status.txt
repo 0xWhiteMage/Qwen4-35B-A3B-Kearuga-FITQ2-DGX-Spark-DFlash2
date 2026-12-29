@@ -1,0 +1,1 @@
+healthy=1 pid=69815 cublas=1 vocab=98592 prices=1 c4draft=1 order=nodraft_first shared2=0

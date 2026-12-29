@@ -1,0 +1,8 @@
+fp8-r1
+base-r1
+fp8_suffix-r1
+suffix-r1
+suffix-r2
+fp8_suffix-r2
+base-r2
+fp8-r2

@@ -93,7 +93,7 @@ Source: live [QuantMark Qwen4 leaderboard](https://kindlingai.github.io/quantmar
 
 **Out of the box, speculative decoding left most of its performance on the table.** In the archived 28 Dec DGX Spark sweep with TensorFold `1.5.0` and DFlash2, this recipe went from **49 tok/s plain** to **111.6 tok/s on code**, **87.7 tok/s on thinking math**, and **216.4 tok/s across 32 concurrent streams** — while every single drafted token matched greedy decoding exactly.
 
-> Measurement status: those speeds were recorded on predecessor serving branch `eefe98f7a`. The current serving branch `2717db597` is rebased onto upstream `main` and carries the reviewed successors of the same opt-ins; rebenchmarking is pending.
+> Measurement status: those full-matrix speeds were recorded on predecessor serving branch `eefe98f7a`. The current serving branch `a17aaab15` is rebased onto upstream `main` and carries the reviewed successors of the same opt-ins plus FP8-pruned draft-head support. A focused 29 Dec GB10 rerun passed exactness on every boot and measured another **+4–8% serial speed** from the optional FP8-pruned prototype; it is narrower evidence, not a repeat of the full 36-arm matrix.
 
 ![Serving speed on one DGX Spark](assets/serving-performance.png)
 
@@ -137,9 +137,11 @@ Your OpenAI-compatible client
 
 | Engine | Best for | Recipe & launcher | Current status |
 | --- | --- | --- | --- |
-| **TensorFold** *(Apache-2.0)* | **Lowest VRAM & fastest measured DGX Spark speed** | **[TensorFold recipe](docs/recipes/tensorfold.md)** · [`serve_tensorfold.sh`](scripts/serve_tensorfold.sh) | Serving branch rebased on upstream `main`; 28 Dec measurements archived pending re-run |
+| **TensorFold** *(Apache-2.0)* | **Lowest VRAM & fastest measured DGX Spark speed** | **[TensorFold recipe](docs/recipes/tensorfold.md)** · [`serve_tensorfold.sh`](scripts/serve_tensorfold.sh) | Serving branch `a17aaab15` rebased on upstream `main`; focused 29 Dec lever evidence archived |
 | **TandemEngine** *(AGPL-3.0)* | Users already running Tandem's MXFP8 runtime | **[Tandem recipe](docs/recipes/tandem.md)** · [`serve_tandem.sh`](scripts/serve_tandem.sh) | **#195 merged upstream** · GPU gate pending |
 | **REXL3** *(AGPL-3.0)* | Exporting to EXL3 for REXL3's runtime | **[REXL3 recipe](docs/recipes/rexl3.md)** · [`convert_rexl3.sh`](scripts/convert_rexl3.sh) · [`serve_rexl3.sh`](scripts/serve_rexl3.sh) | Fork-only (`#273`/`#274` closed upstream) · GB10 serve pending |
+
+> **Known TensorFold serving caveat:** the integrated FITQ2 path currently has an unfixed long/wide-prefill defect. In GB10 probes, even a fresh non-drafted 1,082-token prompt failed with `Qwen4ProjectionShape`; see [`evidence/tensorfold-lever-abba-20261229/`](evidence/tensorfold-lever-abba-20261229/) before using long prompts or long cache-continuation prefills.
 
 > Ready to spin it up? Copy three commands below and you're serving locally.
 

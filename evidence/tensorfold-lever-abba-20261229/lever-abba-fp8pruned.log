@@ -1,0 +1,113 @@
+From https://github.com/0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-DGX-Spark-DFlash2
+ * branch            main       -> FETCH_HEAD
+   3697db9..cfe47df  main       -> origin/main
+From https://github.com/0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-DGX-Spark-DFlash2
+ * branch            main       -> FETCH_HEAD
+Updating 3697db9..cfe47df
+Fast-forward
+ evidence/tensorfold-pr-parity-20261229/README.md   |  36 +
+ .../tensorfold-pr-parity-20261229/bench-driver.log |  16 +
+ .../drafter-sha256-check.txt                       |   1 +
+ .../exact-binary-receipt.txt                       |  10 +
+ .../results/pr12414-cublas/cublas0.cases.json      | 908 +++++++++++++++++++++
+ .../results/pr12414-cublas/cublas0.serve.log       |  93 +++
+ .../results/pr12414-cublas/cublas1.cases.json      | 908 +++++++++++++++++++++
+ .../results/pr12414-cublas/cublas1.serve.log       |  94 +++
+ .../results/pr12414-cublas/driver.log              |   9 +
+ .../results/pr12414-cublas/driver.rc               |   1 +
+ .../results/pr12414-cublas/environment.json        |  30 +
+ .../results/pr12414-cublas/parity.json             |  78 ++
+ .../results/pr12414-cublas/summary.md              |  33 +
+ .../results/pr12418-vocab/driver.log               |  13 +
+ .../results/pr12418-vocab/driver.rc                |   1 +
+ .../results/pr12418-vocab/environment.json         |  37 +
+ .../results/pr12418-vocab/parity.json              | 113 +++
+ .../results/pr12418-vocab/summary.md               |  33 +
+ .../results/pr12418-vocab/vocab_prefix.cases.json  | 908 +++++++++++++++++++++
+ .../results/pr12418-vocab/vocab_prefix.serve.log   |  94 +++
+ .../results/pr12418-vocab/vocab_stock.cases.json   | 908 +++++++++++++++++++++
+ .../results/pr12418-vocab/vocab_stock.serve.log    |  93 +++
+ .../results/pr12418-vocab/vocab_unset.cases.json   | 908 +++++++++++++++++++++
+ .../results/pr12418-vocab/vocab_unset.serve.log    |  93 +++
+ .../results/pr12418-vocab/vocab_zero.cases.json    | 908 +++++++++++++++++++++
+ .../results/pr12418-vocab/vocab_zero.serve.log     |  93 +++
+ .../setup-pr12418.log                              |  40 +
+ .../target-sha256-check.txt                        |  37 +
+ scripts/tf_lever_abba.sh                           |   8 +-
+ 29 files changed, 6503 insertions(+), 1 deletion(-)
+ create mode 100644 evidence/tensorfold-pr-parity-20261229/README.md
+ create mode 100644 evidence/tensorfold-pr-parity-20261229/bench-driver.log
+ create mode 100644 evidence/tensorfold-pr-parity-20261229/drafter-sha256-check.txt
+ create mode 100644 evidence/tensorfold-pr-parity-20261229/exact-binary-receipt.txt
+ create mode 100644 evidence/tensorfold-pr-parity-20261229/results/pr12414-cublas/cublas0.cases.json
+ create mode 100644 evidence/tensorfold-pr-parity-20261229/results/pr12414-cublas/cublas0.serve.log
+ create mode 100644 evidence/tensorfold-pr-parity-20261229/results/pr12414-cublas/cublas1.cases.json
+ create mode 100644 evidence/tensorfold-pr-parity-20261229/results/pr12414-cublas/cublas1.serve.log
+ create mode 100644 evidence/tensorfold-pr-parity-20261229/results/pr12414-cublas/driver.log
+ create mode 100644 evidence/tensorfold-pr-parity-20261229/results/pr12414-cublas/driver.rc
+ create mode 100644 evidence/tensorfold-pr-parity-20261229/results/pr12414-cublas/environment.json
+ create mode 100644 evidence/tensorfold-pr-parity-20261229/results/pr12414-cublas/parity.json
+ create mode 100644 evidence/tensorfold-pr-parity-20261229/results/pr12414-cublas/summary.md
+ create mode 100644 evidence/tensorfold-pr-parity-20261229/results/pr12418-vocab/driver.log
+ create mode 100644 evidence/tensorfold-pr-parity-20261229/results/pr12418-vocab/driver.rc
+ create mode 100644 evidence/tensorfold-pr-parity-20261229/results/pr12418-vocab/environment.json
+ create mode 100644 evidence/tensorfold-pr-parity-20261229/results/pr12418-vocab/parity.json
+ create mode 100644 evidence/tensorfold-pr-parity-20261229/results/pr12418-vocab/summary.md
+ create mode 100644 evidence/tensorfold-pr-parity-20261229/results/pr12418-vocab/vocab_prefix.cases.json
+ create mode 100644 evidence/tensorfold-pr-parity-20261229/results/pr12418-vocab/vocab_prefix.serve.log
+ create mode 100644 evidence/tensorfold-pr-parity-20261229/results/pr12418-vocab/vocab_stock.cases.json
+ create mode 100644 evidence/tensorfold-pr-parity-20261229/results/pr12418-vocab/vocab_stock.serve.log
+ create mode 100644 evidence/tensorfold-pr-parity-20261229/results/pr12418-vocab/vocab_unset.cases.json
+ create mode 100644 evidence/tensorfold-pr-parity-20261229/results/pr12418-vocab/vocab_unset.serve.log
+ create mode 100644 evidence/tensorfold-pr-parity-20261229/results/pr12418-vocab/vocab_zero.cases.json
+ create mode 100644 evidence/tensorfold-pr-parity-20261229/results/pr12418-vocab/vocab_zero.serve.log
+ create mode 100644 evidence/tensorfold-pr-parity-20261229/setup-pr12418.log
+ create mode 100644 evidence/tensorfold-pr-parity-20261229/target-sha256-check.txt
+=== BOOT fp8-r1 2026-12-29T21:59:12Z ===
+=== DONE fp8-r1 2026-12-29T22:00:26Z ===
+=== BOOT base-r1 2026-12-29T22:00:26Z ===
+=== DONE base-r1 2026-12-29T22:01:41Z ===
+=== BOOT fp8_suffix-r1 2026-12-29T22:01:41Z ===
+=== DONE fp8_suffix-r1 2026-12-29T22:02:54Z ===
+=== BOOT suffix-r1 2026-12-29T22:02:54Z ===
+=== DONE suffix-r1 2026-12-29T22:04:10Z ===
+=== BOOT suffix-r2 2026-12-29T22:04:10Z ===
+=== DONE suffix-r2 2026-12-29T22:05:25Z ===
+=== BOOT fp8_suffix-r2 2026-12-29T22:05:25Z ===
+=== DONE fp8_suffix-r2 2026-12-29T22:06:38Z ===
+=== BOOT base-r2 2026-12-29T22:06:38Z ===
+=== DONE base-r2 2026-12-29T22:07:53Z ===
+=== BOOT fp8-r2 2026-12-29T22:07:53Z ===
+=== DONE fp8-r2 2026-12-29T22:09:07Z ===
+# TensorFold lever ABBA summary
+
+Order: `fp8-r1, base-r1, fp8_suffix-r1, suffix-r1, suffix-r2, fp8_suffix-r2, base-r2, fp8-r2`
+
+| Arm | Boots | Load s | Exact all | code_off tok/s | prose_off | json_off | copy_repeat_off | copy speedup | C4 agg tok/s | C4 speedup |
+| --- | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| base | 2 | 42.0 | yes | 107.54 | 68.47 | 78.27 | 225.37 | 1.000 | 111.31 | 1.000 |
+| fp8 | 2 | 42.0 | yes | 113.55 | 73.66 | 82.33 | 234.32 | 1.040 | 112.32 | 1.009 |
+| suffix | 2 | 42.1 | yes | 106.09 | 69.20 | 78.72 | 215.98 | 0.958 | 112.55 | 1.011 |
+| fp8_suffix | 2 | 42.0 | yes | 111.12 | 73.79 | 83.11 | 223.69 | 0.993 | 113.59 | 1.020 |
+
+| Arm | Workload | tok/s each boot | accepted/proposed | accept ratio |
+| --- | --- | --- | ---: | ---: |
+| base | code_off | 107.64, 107.44 | 628/974 | 0.645 |
+| base | prose_off | 68.87, 68.07 | 498/1047 | 0.476 |
+| base | json_off | 78.84, 77.69 | 563/1356 | 0.415 |
+| base | copy_repeat_off | 223.21, 227.52 | 628/668 | 0.940 |
+| fp8 | code_off | 115.03, 112.06 | 633/1029 | 0.615 |
+| fp8 | prose_off | 74.21, 73.12 | 527/1353 | 0.390 |
+| fp8 | json_off | 83.70, 80.96 | 562/1352 | 0.416 |
+| fp8 | copy_repeat_off | 234.01, 234.63 | 628/660 | 0.952 |
+| suffix | code_off | 106.38, 105.81 | 625/973 | 0.642 |
+| suffix | prose_off | 68.85, 69.55 | 515/1235 | 0.417 |
+| suffix | json_off | 77.69, 79.76 | 559/1285 | 0.435 |
+| suffix | copy_repeat_off | 214.33, 217.62 | 618/641 | 0.964 |
+| fp8_suffix | code_off | 110.14, 112.09 | 627/1001 | 0.626 |
+| fp8_suffix | prose_off | 73.81, 73.77 | 528/1342 | 0.393 |
+| fp8_suffix | json_off | 82.38, 83.84 | 564/1311 | 0.430 |
+| fp8_suffix | copy_repeat_off | 219.73, 227.66 | 620/643 | 0.964 |
+
+Exactness column is the server/hash comparison of drafted generation against `draft:false` on `code_off` for every boot.
+LEVER_ABBA_OK out=/opt/bench/results/lever-abba-fp8pruned

@@ -1,0 +1,32 @@
+| boot | pos | metric | tok/s | interpolated control | ratio |
+|---|---:|---|---:|---:|---:|
+| fp8-r1 | 0 | code_off | 115.03 | outside | — |
+| fp8-r1 | 0 | prose_off | 74.21 | outside | — |
+| fp8-r1 | 0 | json_off | 83.70 | outside | — |
+| fp8-r1 | 0 | copy_repeat_off | 234.01 | outside | — |
+| fp8-r1 | 0 | c4 | 112.38 | outside | — |
+| fp8_suffix-r1 | 2 | code_off | 110.14 | 107.60 | 1.024 |
+| fp8_suffix-r1 | 2 | prose_off | 73.81 | 68.71 | 1.074 |
+| fp8_suffix-r1 | 2 | json_off | 82.38 | 78.61 | 1.048 |
+| fp8_suffix-r1 | 2 | copy_repeat_off | 219.73 | 224.07 | 0.981 |
+| fp8_suffix-r1 | 2 | c4 | 113.38 | 111.37 | 1.018 |
+| suffix-r1 | 3 | code_off | 106.38 | 107.56 | 0.989 |
+| suffix-r1 | 3 | prose_off | 68.85 | 68.55 | 1.004 |
+| suffix-r1 | 3 | json_off | 77.69 | 78.38 | 0.991 |
+| suffix-r1 | 3 | copy_repeat_off | 214.33 | 224.93 | 0.953 |
+| suffix-r1 | 3 | c4 | 112.86 | 111.33 | 1.014 |
+| suffix-r2 | 4 | code_off | 105.81 | 107.52 | 0.984 |
+| suffix-r2 | 4 | prose_off | 69.55 | 68.39 | 1.017 |
+| suffix-r2 | 4 | json_off | 79.76 | 78.15 | 1.021 |
+| suffix-r2 | 4 | copy_repeat_off | 217.62 | 225.80 | 0.964 |
+| suffix-r2 | 4 | c4 | 112.23 | 111.30 | 1.008 |
+| fp8_suffix-r2 | 5 | code_off | 112.09 | 107.48 | 1.043 |
+| fp8_suffix-r2 | 5 | prose_off | 73.77 | 68.23 | 1.081 |
+| fp8_suffix-r2 | 5 | json_off | 83.84 | 77.92 | 1.076 |
+| fp8_suffix-r2 | 5 | copy_repeat_off | 227.66 | 226.66 | 1.004 |
+| fp8_suffix-r2 | 5 | c4 | 113.80 | 111.26 | 1.023 |
+| fp8-r2 | 7 | code_off | 112.06 | outside | — |
+| fp8-r2 | 7 | prose_off | 73.12 | outside | — |
+| fp8-r2 | 7 | json_off | 80.96 | outside | — |
+| fp8-r2 | 7 | copy_repeat_off | 234.63 | outside | — |
+| fp8-r2 | 7 | c4 | 112.27 | outside | — |

@@ -1,0 +1,9 @@
+date_utc=2026-12-29T22:10:49Z
+tf_src_head=a17aaab15ade21a80a2737fff70022d68b2df993
+recipe_head=cfe47dfe1dcdd0e7feb522484494179f803b6b29
+-rwxr-xr-x 1 root root 144752400 Dec 29 21:15 /opt/bench/tensorfold-native-pristine-457ccfbb
+c3ee1fbfbc62569254f0afd291b198fa19e9abceb928fe821ebf166d68c86cff  /opt/bench/tensorfold-native-pristine-457ccfbb
+-rwxr-xr-x 1 root root 144763920 Dec 29 21:40 /opt/bench/tensorfold-native-diagnostic-4adc
+4adc845ba79570aad20ac05f24b1f1086b75cc851902258f5a69dc408727d292  /opt/bench/tensorfold-native-diagnostic-4adc
+-rwxr-xr-x 1 root root 144753552 Dec 29 21:51 /opt/bench/tf-src/zig-out/native/bin/tensorfold-native
+9b455dfbaa3f244bdc577276b94af85a8d9c23b7014a0e2a61086b2a398074ca  /opt/bench/tf-src/zig-out/native/bin/tensorfold-native

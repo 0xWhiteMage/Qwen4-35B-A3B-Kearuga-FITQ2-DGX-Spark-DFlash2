@@ -1,0 +1,28 @@
+{
+  "C4_drafted": {
+    "ct": [
+      256,
+      256,
+      256,
+      256
+    ],
+    "sha": [
+      "36ab6dac243a7b02",
+      "ae1993f0860259ef",
+      "8abc877a958a23f1",
+      "e8723afb33f94ce6"
+    ]
+  },
+  "post_nodraft": {
+    "ct": 128,
+    "finish": "length",
+    "sha": "9a61e09eeb936efd",
+    "toks": 46.53
+  },
+  "post_draft": {
+    "ct": 0,
+    "finish": null,
+    "sha": "6e340b9cffb37a98",
+    "toks": null
+  }
+}

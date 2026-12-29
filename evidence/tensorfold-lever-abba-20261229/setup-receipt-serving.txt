@@ -1,0 +1,32 @@
+date_utc=2026-12-29T19:43:21Z
+tf_src_dir=tf-src
+tf_commit=457ccfbbfe5dc8210e23a1576bf518abbe1a2f29
+recipe_commit=9b7618b86f9f72b2674afc604b46c179a3184bcf
+zig=0.17.0
+nvcc_path=/usr/local/cuda/bin/nvcc
+target_repo=0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw
+target_rev=5a176f10fa0fec3be70a9566789ceb372b9ba26f
+target_dir_name=kearuga-fitq2
+drafter_repo=RadixArk/Qwen4-35B-A3B-Dflash2
+drafter_rev=162f0a55c9d0649a91eaf7d4514df15f6c5c95c8
+drafter_sha256=50dd263ecee4e8e8ec26c1a7c3d3b9630450305483c35cad2f4b60cb7ad3dc9d
+Tue Dec 29 19:43:21 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 620.73.04              KMD Version: 620.73.04     CUDA UMD Version: 13.5     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GB10                    On  |   0000000F:01:00.0 Off |                  N/A |
+| N/A   60C    P8              5W /  N/A  | Not Supported          |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+

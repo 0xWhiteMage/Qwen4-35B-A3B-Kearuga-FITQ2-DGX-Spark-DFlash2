@@ -1,0 +1,1 @@
+healthy=1 pid=55662 cublas=0 vocab=0

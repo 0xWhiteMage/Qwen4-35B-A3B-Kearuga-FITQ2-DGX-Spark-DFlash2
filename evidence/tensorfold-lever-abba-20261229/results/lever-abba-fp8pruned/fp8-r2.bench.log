@@ -1,0 +1,7 @@
+=== TAG=fp8-r2 load=42.0s ctx=8192 lanes=4 ===
+  WL code_off  : 112.06 tok/s (srv=112.1), tok=400, rnd=85, acc=314/500, ttft=0.1183s, sha=f36fe4c6ea38
+  WL prose_off : 73.12 tok/s (srv=73.1), tok=400, rnd=137, acc=262/674, ttft=0.12s, sha=e1bdc67f2c4f
+  WL json_off  : 80.96 tok/s (srv=81.0), tok=400, rnd=121, acc=278/677, ttft=0.1277s, sha=6a67ef456fb8
+  WL copy_repeat_off: 234.63 tok/s (srv=234.6), tok=340, rnd=25, acc=314/328, ttft=0.1426s, sha=69ec6b9e60cb
+  CODE c=4: agg=112.27 tok/s wall=9.121s tot=1024
+  EXACT(draft vs draft=false): match=True nd=5d396d047e07 dr=5d396d047e07

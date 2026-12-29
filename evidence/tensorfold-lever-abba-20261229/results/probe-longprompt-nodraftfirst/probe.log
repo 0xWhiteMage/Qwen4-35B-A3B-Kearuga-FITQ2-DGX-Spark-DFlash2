@@ -1,0 +1,14 @@
+{
+  "prompt_words": 1058,
+  "order": "nodraft_first",
+  "long_nodraft": {
+    "ct": 0,
+    "finish": null,
+    "sha": "6e340b9cffb37a98",
+    "toks": null,
+    "prompt_tokens": 0
+  },
+  "long_draft": {
+    "exception": "<HTTPError 503: 'Service Unavailable'>"
+  }
+}

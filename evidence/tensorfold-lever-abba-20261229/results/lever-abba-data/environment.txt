@@ -1,0 +1,30 @@
+date_utc=2026-12-29T20:22:00Z
+tf_bin=/opt/bench/tf-src/zig-out/native/bin/tensorfold-native
+pack_dir=/opt/bench/models/kearuga-fitq2
+drafter_dir=/opt/bench/models/dflash2-radixark-bf16
+repo_dir=/opt/bench/recipe
+parallel=4 context=8192 vocab=98592
+prices=20.46,22.32,24.18,26.04,27.90,29.76,31.62,33.48,10.69
+Linux 8d403177695e 7.0.0-1027-nvidia #28~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC Thu Dec  3 01:49:45 UTC 2 aarch64 aarch64 aarch64 GNU/Linux
+Tue Dec 29 20:22:00 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 620.73.04              KMD Version: 620.73.04     CUDA UMD Version: 13.5     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GB10                    On  |   0000000F:01:00.0 Off |                  N/A |
+| N/A   58C    P8              5W /  N/A  | Not Supported          |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+457ccfbbfe5dc8210e23a1576bf518abbe1a2f29
+3697db948254e70a55267fd6aa0806b091b4deb4

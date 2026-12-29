@@ -1,10 +1,10 @@
 # Kearuga Qwen4-35B-A3B FITQ 2.0 (5.70 bpw) — Conversion Record
 
-**Status:** **Public on Hugging Face** (`3040b071…`), **live on QuantMark** ([PR `#49`](https://github.com/kindlingai/quantmark/pull/49) merged, **#15 / 164** Qwen4), **TensorFold DGX Spark DFlash2 validated** (`111.6 tok/s` code, `216.4 tok/s` C32, `32.7 s` cold load).
+**Status:** **Public on Hugging Face** (`5a176f10…`), **live on QuantMark** ([PR `#49`](https://github.com/kindlingai/quantmark/pull/49) merged, **#15 / 164** Qwen4), **TensorFold DGX Spark DFlash2 validated** (`111.6 tok/s` code, `216.4 tok/s` C32, `32.7 s` cold load in the archived 28 Dec predecessor-branch sweep).
 
 ## Artifact
 
-- **Hugging Face (public):** `https://huggingface.co/0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw` @ `3040b071f8427bf843dc57010d3c8cbe4c60336b` (43 files, 63.84 GiB)
+- **Hugging Face (public):** `https://huggingface.co/0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw` @ `5a176f10fa0fec3be70a9566789ceb372b9ba26f` (47 files, 63.84 GiB)
 - **QuantMark submission:** `https://github.com/kindlingai/quantmark/pull/49` (`submissions/qwen4/kearuga/qwen4-kearuga-fitq2-5.70bpw.json` + `PUBLIC_THIRD_PARTY_FITQ_REPOS` allowlist entry)
 - **Source:** `Qwen/Qwen4-35B-A3B` BF16 @ `c93e56b88723044caa5fb44d752795e41f7a0cc8` (Apache-2.0)
 - **Converter:** FITQ 2.0 (`fitq` 2.0.2, commit `d39814ecbb72ffe7cfaeb223f8dd32cb801e76e8`), `final_bpw` **5.70**

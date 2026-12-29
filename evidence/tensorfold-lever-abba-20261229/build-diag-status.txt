@@ -1,0 +1,2 @@
+rc=0
+4adc845ba79570aad20ac05f24b1f1086b75cc851902258f5a69dc408727d292  zig-out/native/bin/tensorfold-native

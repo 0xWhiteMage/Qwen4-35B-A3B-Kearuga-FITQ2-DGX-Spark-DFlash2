@@ -1,0 +1,139 @@
+diff --git a/zig/src/families/qwen4/cuda_draw.zig b/zig/src/families/qwen4/cuda_draw.zig
+index 55081342a..992e2e950 100644
+--- a/zig/src/families/qwen4/cuda_draw.zig
++++ b/zig/src/families/qwen4/cuda_draw.zig
+@@ -109,10 +109,22 @@ pub fn Drawer(comptime C: type, comptime L: type, comptime B: type) type {
+             }
+         }
+         pub fn read(d: *Self, offset: usize, out: []u32) !void {
+-            if (offset % 4 != 0 or offset > d.output.len or out.len * 4 > d.output.len - offset) return error.Qwen4DrawBuffer;
+-            try d.backend.drain();
+-            try d.output.download(offset, std.mem.sliceAsBytes(out));
+-            for (out) |token| if (token >= d.vocab) return error.Qwen4DrawToken;
++            if (offset % 4 != 0 or offset > d.output.len or out.len * 4 > d.output.len - offset) {
++                std.log.err("qwen4 draw read buffer refused: offset={d} out={d} bytes={d}", .{ offset, out.len, d.output.len });
++                return error.Qwen4DrawBuffer;
++            }
++            d.backend.drain() catch |err| {
++                std.log.err("qwen4 draw read drain failed: {s}", .{@errorName(err)});
++                return err;
++            };
++            d.output.download(offset, std.mem.sliceAsBytes(out)) catch |err| {
++                std.log.err("qwen4 draw read download failed: {s} offset={d} out={d}", .{ @errorName(err), offset, out.len });
++                return err;
++            };
++            for (out, 0..) |token, i| if (token >= d.vocab) {
++                std.log.err("qwen4 draw token out of range: index={d} token={d} vocab={d} offset={d} out={d}", .{ i, token, d.vocab, offset, out.len });
++                return error.Qwen4DrawToken;
++            };
+         }
+     };
+ }
+diff --git a/zig/src/families/qwen4/engine.zig b/zig/src/families/qwen4/engine.zig
+index 700e3674b..824dcf35f 100644
+--- a/zig/src/families/qwen4/engine.zig
++++ b/zig/src/families/qwen4/engine.zig
+@@ -574,6 +574,7 @@ pub fn Engine(comptime G: type) type {
+             _ = try e.own(&slot.state);
+             const all = count == slot.state.rows;
+             slot.state.keep(count) catch |err| {
++                std.log.err("qwen4 engine keep failed: {s} count={d} rows={d} pos={d} base_pos={d}", .{ @errorName(err), count, slot.state.rows, slot.state.pos, slot.state.base_pos });
+                 e.fail();
+                 return err;
+             };
+diff --git a/zig/src/families/qwen4/lanes_adapter.zig b/zig/src/families/qwen4/lanes_adapter.zig
+index 4f0f7856f..5ab54693a 100644
+--- a/zig/src/families/qwen4/lanes_adapter.zig
++++ b/zig/src/families/qwen4/lanes_adapter.zig
+@@ -251,8 +251,14 @@ pub fn Adapter(comptime E: type, comptime D: type, comptime L: type) type {
+                 const apply_bridges = if (@hasDecl(E, "loopPromptSplit")) !l.e.loopPromptSplit() else true;
+                 const capture = E.NoDraw{ .decision_rows = if (lane.decision != null) &decision_rows else null };
+                 if (@hasDecl(E, "forwardRowsPrefill")) {
+-                    try l.e.forwardRowsPrefill(&.{.{ .state = &lane.slot.?.state, .tokens = s.prompt()[lane.filled..end] }}, head_rows, apply_bridges, skip_taps, capture, &problem);
+-                } else try l.e.forwardRowsMode(&.{.{ .state = &lane.slot.?.state, .tokens = s.prompt()[lane.filled..end] }}, head_rows, apply_bridges, capture, &problem);
++                    l.e.forwardRowsPrefill(&.{.{ .state = &lane.slot.?.state, .tokens = s.prompt()[lane.filled..end] }}, head_rows, apply_bridges, skip_taps, capture, &problem) catch |err| {
++                        std.log.err("qwen4 prefill forward failed: {s} filled={d} end={d} prompt={d}", .{ @errorName(err), lane.filled, end, s.prompt_len });
++                        return err;
++                    };
++                } else l.e.forwardRowsMode(&.{.{ .state = &lane.slot.?.state, .tokens = s.prompt()[lane.filled..end] }}, head_rows, apply_bridges, capture, &problem) catch |err| {
++                    std.log.err("qwen4 prefill forward failed: {s} filled={d} end={d} prompt={d}", .{ @errorName(err), lane.filled, end, s.prompt_len });
++                    return err;
++                };
+             }
+             if (lane.decision) |st| {
+                 const j = l.joint.?;
+@@ -260,6 +266,7 @@ pub fn Adapter(comptime E: type, comptime D: type, comptime L: type) type {
+             }
+             if (lane.borrowed_rows == null) try l.e.keep(lane.slot.?, count);
+             l.e.backend.drain() catch |err| {
++                std.log.err("qwen4 prefill drain failed: {s} filled={d} end={d} prompt={d}", .{ @errorName(err), lane.filled, end, s.prompt_len });
+                 l.e.fail();
+                 return err;
+             };
+@@ -381,6 +388,7 @@ pub fn Adapter(comptime E: type, comptime D: type, comptime L: type) type {
+                 if (lane.value) |v| return v;
+                 var out: [1]u32 = undefined;
+                 l.d.read(l.outputOffset(lane), &out) catch |err| {
++                    std.log.err("qwen4 lane read failed: {s} offset={d}", .{ @errorName(err), l.outputOffset(lane) });
+                     l.e.fail();
+                     return err;
+                 };
+@@ -516,13 +524,20 @@ pub fn Adapter(comptime E: type, comptime D: type, comptime L: type) type {
+                     }
+                 }
+                 if (all_greedy) {
+-                    try l.e.forwardGreedy(segments[0..windows.len], l.d.output, 0, &problem);
++                    l.e.forwardGreedy(segments[0..windows.len], l.d.output, 0, &problem) catch |err| {
++                        std.log.err("qwen4 verify greedy forward failed: {s} windows={d} count={d}", .{ @errorName(err), windows.len, count });
++                        return err;
++                    };
+                     used_fused = true;
+                 }
+             }
+-            if (!used_fused) try l.e.forwardMode(segments[0..windows.len], true, Draw{ .l = l, .windows = windows }, &problem);
++            if (!used_fused) l.e.forwardMode(segments[0..windows.len], true, Draw{ .l = l, .windows = windows }, &problem) catch |err| {
++                std.log.err("qwen4 verify forward failed: {s} windows={d} count={d}", .{ @errorName(err), windows.len, count });
++                return err;
++            };
+             var sampled: [128]u32 = undefined;
+             l.d.read(0, sampled[0..count]) catch |err| {
++                std.log.err("qwen4 verify read failed: {s} windows={d} count={d}", .{ @errorName(err), windows.len, count });
+                 l.e.fail();
+                 return err;
+             };
+diff --git a/zig/src/families/qwen4/state.zig b/zig/src/families/qwen4/state.zig
+index 0eff206a6..12dd70fec 100644
+--- a/zig/src/families/qwen4/state.zig
++++ b/zig/src/families/qwen4/state.zig
+@@ -206,9 +206,17 @@ pub fn State(comptime B: type) type {
+         }
+         /// The shared lane verifier passes a prefix count; no discarded row's recurrent state is replayed or reused.
+         pub fn keep(s: *Self, count: usize) !void {
+-            if (s.phase != .verified or count > s.rows) return error.Qwen4StatePhase;
++            if (s.phase != .verified or count > s.rows) {
++                std.log.err("qwen4 state keep refused: phase={s} count={d} rows={d} pos={d} base_pos={d} in_place={} last_only={}", .{ @tagName(s.phase), count, s.rows, s.pos, s.base_pos, s.base_flags.in_place, s.last_only_run });
++                return error.Qwen4StatePhase;
++            }
+             if (s.base_flags.in_place) {
+-                if (count == 1) s.base_flags.parity ^= 1 else if (count != 0) return error.Qwen4StatePhase;
++                if (count == 1) {
++                    s.base_flags.parity ^= 1;
++                } else if (count != 0) {
++                    std.log.err("qwen4 state keep in-place refused: count={d} rows={d} pos={d} base_pos={d}", .{ count, s.rows, s.pos, s.base_pos });
++                    return error.Qwen4StatePhase;
++                }
+                 s.pos = s.base_pos + count;
+                 s.rows = 0;
+                 s.base_flags.valid = false;
+@@ -216,7 +224,10 @@ pub fn State(comptime B: type) type {
+                 s.phase = .ready;
+                 return;
+             }
+-            if (s.last_only_run and count != 0 and count != s.rows) return error.Qwen4StatePhase;
++            if (s.last_only_run and count != 0 and count != s.rows) {
++                std.log.err("qwen4 state keep last-only refused: count={d} rows={d} pos={d} base_pos={d}", .{ count, s.rows, s.pos, s.base_pos });
++                return error.Qwen4StatePhase;
++            }
+             const source = if (count == 0) @as(usize, 1) else if (s.last_only_run) @as(usize, 2) else count + 1;
+             s.poison();
+             try s.backend.copy(s.buffer, s.layout.kv_bytes, s.buffer, s.layout.kv_bytes + source * s.layout.state_bytes, s.layout.state_bytes);

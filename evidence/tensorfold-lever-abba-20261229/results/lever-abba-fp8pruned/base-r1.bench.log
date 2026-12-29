@@ -1,0 +1,7 @@
+=== TAG=base-r1 load=41.9s ctx=8192 lanes=4 ===
+  WL code_off  : 107.64 tok/s (srv=107.6), tok=400, rnd=85, acc=314/487, ttft=0.122s, sha=f36fe4c6ea38
+  WL prose_off : 68.87 tok/s (srv=68.9), tok=400, rnd=146, acc=253/566, ttft=0.121s, sha=e1bdc67f2c4f
+  WL json_off  : 78.84 tok/s (srv=78.8), tok=400, rnd=116, acc=283/689, ttft=0.1292s, sha=6a67ef456fb8
+  WL copy_repeat_off: 223.21 tok/s (srv=223.3), tok=340, rnd=25, acc=314/340, ttft=0.144s, sha=69ec6b9e60cb
+  CODE c=4: agg=111.41 tok/s wall=9.191s tot=1024
+  EXACT(draft vs draft=false): match=True nd=5d396d047e07 dr=5d396d047e07

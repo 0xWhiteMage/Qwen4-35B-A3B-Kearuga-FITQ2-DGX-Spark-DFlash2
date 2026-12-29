@@ -1,0 +1,25 @@
+{
+  "C4_drafted": {
+    "ct": [
+      256,
+      256,
+      256,
+      256
+    ],
+    "sha": [
+      "36ab6dac243a7b02",
+      "ae1993f0860259ef",
+      "8abc877a958a23f1",
+      "e8723afb33f94ce6"
+    ]
+  },
+  "post_nodraft": {
+    "ct": 0,
+    "finish": null,
+    "sha": "6e340b9cffb37a98",
+    "toks": null
+  },
+  "post_draft": {
+    "exception": "<HTTPError 503: 'Service Unavailable'>"
+  }
+}

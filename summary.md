@@ -19,12 +19,14 @@
 * **Disk**: **63.82 GiB** (`68.5 GB` decimal; total-footprint bpw **9.65**)
 * **GPU weights (TensorFold)**: **24.82 GiB** decoder (`eff_bpw` **6.08**, or **5.85** with `--embedding-residency host`) + 0.42 GiB vision + 0.41 GiB MTP = **25.64 GiB**
 * **Host-mapped RAM**: **38.15 GiB** exact-BF16 PLE n-gram table
-* **TensorFold `1.5.0` + DFlash2 speed** (greedy output verified exact vs drafting off; **archived 28 Dec predecessor-branch measurements** — rebenchmarking rebased branch `2717db597` is pending):
+* **TensorFold `1.5.0` + DFlash2 speed** (greedy output verified exact vs drafting off; **archived 28 Dec predecessor-branch measurements**):
   * Cold / warm start: **`32.7 s` / `21.0 s`** (down from `40.5 min` — **74–116× faster**)
   * Balanced (`MODE=balanced`, 4 slots, `98.6k` head): `tg128` **59.6**, code **111.6**, prose **72.5**, JSON **80.4**, code-thinking **74.8**, math-thinking **80.7** (**87.7** with `incoai`)
   * Concurrent: **C4 `107.2` / `119.6` code**, **C8 `149.3` / `165.1` code**, **C16 `187.9` DF2 / `202.0` plain**, **C32 `216.4 tok/s`**
   * Low-VRAM (`MODE=low-vram`, `65k` ctx, host embeddings): **59.5** `tg128`, **106.7** code, **119.2** C4 code (`eff_bpw` **5.85**)
   * Prior baseline (`1.4.10`, no drafting): `tg128` `32.1 tok/s`, C4 `69.7 tok/s`
+* **Fresh 29 Dec focused serving-branch evidence** (`a17aaab15`, narrower than the full matrix): exactness passed every ABBA boot; optional FP8-pruned DFlash2 head measured `code ×1.056`, `prose ×1.076`, `json ×1.052`, `copy ×1.040`, `C4 ×1.009` versus pruned-BF16 base. Suffix drafting was not adopted; width 2–8 CUDA graphing was assessed but not implemented. Details: [`evidence/tensorfold-lever-abba-20261229/`](evidence/tensorfold-lever-abba-20261229/).
+* **Known TensorFold caveat:** a general long/wide-prefill defect remains unfixed; even a fresh non-drafted 1,082-token prompt failed with `Qwen4ProjectionShape` in the GB10 probe.
 
 ---
 
@@ -32,6 +34,6 @@
 
 | Engine | Repository & branch | Status |
 |---|---|---|
-| TensorFold | `0xWhiteMage/TensorFold:serve/kearuga-qwen4-fitq2-dflash2` (`2717db597`) | Rebased on upstream `main` `b4761efc`; carries open `#12414`/`#12418` opt-ins; 28 Dec DGX Spark measurements archived pending re-run |
+| TensorFold | `0xWhiteMage/TensorFold:serve/kearuga-qwen4-fitq2-dflash2` (`a17aaab15`) | Rebased on upstream `main` `b4761efc`; carries open `#12414`/`#12418` opt-ins plus FP8-pruned prototype; focused 29 Dec measurements archived |
 | TandemEngine | `TandemLLM/TandemEngine:main` (`#195` merged) | Merged upstream · GPU gate pending |
 | REXL3 | `0xWhiteMage/REXL3:engine/fitq-exl3-bridge` | Fork-only (`#273`/`#274` closed upstream) · GB10 serve pending |

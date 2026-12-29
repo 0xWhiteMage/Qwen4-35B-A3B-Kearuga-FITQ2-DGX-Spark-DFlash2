@@ -1,0 +1,249 @@
+{
+  "tag": "suffix-r2",
+  "health": {
+    "status": "ok",
+    "model": "kearuga-fitq2",
+    "model_ids": [
+      "kearuga-fitq2"
+    ],
+    "max_batch_size": 4,
+    "policy": "Qwen4 FITQ 2.0 projections and routed experts with bf16 activations",
+    "warming": false,
+    "memory": {},
+    "live": {
+      "connections": 0,
+      "waiting": 0,
+      "decode_tokens_per_second": 0.0,
+      "prefill_tokens_per_second": 0.0
+    },
+    "capacity": {
+      "lanes": 4,
+      "estimated_streams": {
+        "4096": 58,
+        "16384": 47,
+        "32768": 37
+      },
+      "queue_depth": null,
+      "queue_depth_advised": 32,
+      "decode_gap_ms": 0
+    },
+    "version": "1.5.1",
+    "backend": "cuda",
+    "device": "NVIDIA GB10"
+  },
+  "load_s": 42.1,
+  "context": 8192,
+  "lanes": 4,
+  "workload": {
+    "code_off": {
+      "id": "chatcmpl-caa3a70ce212ecbd90541ba0c28300be",
+      "prompt_tokens": 61,
+      "cached_tokens": 16,
+      "completion_tokens": 400,
+      "ttft_s": 0.1262,
+      "decode_s": 3.771,
+      "elapsed_s": 3.8972,
+      "decode_tok_s": 105.81,
+      "e2e_tok_s": 102.64,
+      "finish": "length",
+      "text_sha": "250abae11d04a8d0",
+      "content_sha": "4e544b905b2c188c",
+      "preview": "```python\\nfrom typing import Optional\\n\\n\\nclass Node:\\n    \"\"\"Doubly linked list node for LRU cache.\"\"\"\\n\\n    __slots__ = (\"",
+      "srv": {
+        "prompt_tokens": 61,
+        "cached_tokens": 16,
+        "tokens": 400,
+        "sha": "f36fe4c6ea38",
+        "finish": "length",
+        "rounds": 87,
+        "accepted": 312,
+        "proposed": 480,
+        "ttft_s": 0.124,
+        "decode_s": 3.771,
+        "srv_tok_s": 105.8
+      }
+    },
+    "prose_off": {
+      "id": "chatcmpl-c0447a012f7354d9ddaace0a372c1a1f",
+      "prompt_tokens": 55,
+      "cached_tokens": 16,
+      "completion_tokens": 400,
+      "ttft_s": 0.0773,
+      "decode_s": 5.7366,
+      "elapsed_s": 5.8138,
+      "decode_tok_s": 69.55,
+      "e2e_tok_s": 68.8,
+      "finish": "length",
+      "text_sha": "5895961c1e2ff2fc",
+      "content_sha": "0838d9920911b3ad",
+      "preview": "# Speculative Decoding: Exact Distribution Preservation\\n\\n## The Core Problem\\n\\nWe want to generate tokens from a large **",
+      "srv": {
+        "prompt_tokens": 55,
+        "cached_tokens": 16,
+        "tokens": 400,
+        "sha": "e1bdc67f2c4f",
+        "finish": "length",
+        "rounds": 142,
+        "accepted": 257,
+        "proposed": 602,
+        "ttft_s": 0.076,
+        "decode_s": 5.736,
+        "srv_tok_s": 69.6
+      }
+    },
+    "json_off": {
+      "id": "chatcmpl-ff71c95fd6d9e0b43a60d6ae5b0f29b5",
+      "prompt_tokens": 67,
+      "cached_tokens": 16,
+      "completion_tokens": 400,
+      "ttft_s": 0.0864,
+      "decode_s": 5.0026,
+      "elapsed_s": 5.089,
+      "decode_tok_s": 79.76,
+      "e2e_tok_s": 78.6,
+      "finish": "length",
+      "text_sha": "978b1ffc4f191885",
+      "content_sha": "cbab3f8b2d189082",
+      "preview": "```json\\n{\\n  \"pipeline_name\": \"rust-cuda-ci\",\\n  \"triggers\": {\\n    \"branches\": [\"main\", \"develop\", \"release/*\"],\\n    \"even",
+      "srv": {
+        "prompt_tokens": 67,
+        "cached_tokens": 16,
+        "tokens": 400,
+        "sha": "6a67ef456fb8",
+        "finish": "length",
+        "rounds": 121,
+        "accepted": 278,
+        "proposed": 581,
+        "ttft_s": 0.085,
+        "decode_s": 5.002,
+        "srv_tok_s": 79.8
+      }
+    },
+    "copy_repeat_off": {
+      "id": "chatcmpl-056b6a482f1783fd31bbb7130e44bac4",
+      "prompt_tokens": 111,
+      "cached_tokens": 16,
+      "completion_tokens": 340,
+      "ttft_s": 0.1009,
+      "decode_s": 1.5578,
+      "elapsed_s": 1.6587,
+      "decode_tok_s": 217.62,
+      "e2e_tok_s": 204.98,
+      "finish": "stop",
+      "text_sha": "ae91f769624d1b47",
+      "content_sha": "f70e2b0ee303e653",
+      "preview": "The orange workshop sits beside the quiet river. Every morning, Maya checks the brass clock, opens the blue shutters, an",
+      "srv": {
+        "prompt_tokens": 111,
+        "cached_tokens": 16,
+        "tokens": 340,
+        "sha": "69ec6b9e60cb",
+        "finish": "stop",
+        "rounds": 30,
+        "accepted": 309,
+        "proposed": 319,
+        "ttft_s": 0.1,
+        "decode_s": 1.558,
+        "srv_tok_s": 217.6
+      }
+    }
+  },
+  "code_conc": {
+    "4": {
+      "wall_s": 9.124,
+      "total_tokens": 1024,
+      "agg_tok_s": 112.23,
+      "per_stream_tok_s": [
+        28.9,
+        29.58,
+        29.73,
+        29.12
+      ],
+      "srv": [
+        {
+          "prompt_tokens": 60,
+          "cached_tokens": 16,
+          "tokens": 256,
+          "sha": "cfff9dfe94e0",
+          "finish": "length",
+          "rounds": 243,
+          "accepted": 12,
+          "proposed": 16,
+          "ttft_s": 0.13,
+          "decode_s": 8.825,
+          "srv_tok_s": 28.9
+        },
+        {
+          "prompt_tokens": 60,
+          "cached_tokens": 16,
+          "tokens": 256,
+          "sha": "16c214388f8e",
+          "finish": "length",
+          "rounds": 239,
+          "accepted": 16,
+          "proposed": 18,
+          "ttft_s": 0.207,
+          "decode_s": 8.621,
+          "srv_tok_s": 29.6
+        },
+        {
+          "prompt_tokens": 60,
+          "cached_tokens": 16,
+          "tokens": 256,
+          "sha": "a5089b5f1668",
+          "finish": "length",
+          "rounds": 240,
+          "accepted": 15,
+          "proposed": 18,
+          "ttft_s": 0.284,
+          "decode_s": 8.578,
+          "srv_tok_s": 29.7
+        },
+        {
+          "prompt_tokens": 60,
+          "cached_tokens": 16,
+          "tokens": 256,
+          "sha": "8e60f443427e",
+          "finish": "length",
+          "rounds": 248,
+          "accepted": 7,
+          "proposed": 11,
+          "ttft_s": 0.362,
+          "decode_s": 8.756,
+          "srv_tok_s": 29.1
+        }
+      ]
+    }
+  },
+  "exactness_check": {
+    "nodraft_id": "chatcmpl-8fecff9ab759503cb928f8e25ae5275a",
+    "draft_id": "chatcmpl-ce9ecf012a43d19f1edbc80331b84bc7",
+    "nodraft_srv": {
+      "prompt_tokens": 61,
+      "cached_tokens": 16,
+      "tokens": 128,
+      "sha": "5d396d047e07",
+      "finish": "length",
+      "rounds": 127,
+      "accepted": 0,
+      "proposed": 0,
+      "ttft_s": 0.074,
+      "decode_s": 2.712,
+      "srv_tok_s": 46.8
+    },
+    "draft_srv": {
+      "prompt_tokens": 61,
+      "cached_tokens": 16,
+      "tokens": 128,
+      "sha": "5d396d047e07",
+      "finish": "length",
+      "rounds": 24,
+      "accepted": 103,
+      "proposed": 129,
+      "ttft_s": 0.081,
+      "decode_s": 1.028,
+      "srv_tok_s": 123.6
+    },
+    "sha_match": true
+  }
+}

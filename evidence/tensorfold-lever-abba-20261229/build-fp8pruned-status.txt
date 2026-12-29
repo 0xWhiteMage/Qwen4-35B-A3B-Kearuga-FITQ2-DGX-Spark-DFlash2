@@ -1,0 +1,5 @@
+head=a17aaab15ade21a80a2737fff70022d68b2df993
+rc=0
+-rwxr-xr-x 1 root root 144753552 Dec 29 21:51 zig-out/native/bin/tensorfold-native
+9b455dfbaa3f244bdc577276b94af85a8d9c23b7014a0e2a61086b2a398074ca  zig-out/native/bin/tensorfold-native
+BUILD_FP8PRUNED_OK

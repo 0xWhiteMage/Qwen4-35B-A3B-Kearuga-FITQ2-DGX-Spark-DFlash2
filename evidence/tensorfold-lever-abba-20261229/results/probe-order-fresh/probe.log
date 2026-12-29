@@ -1,0 +1,23 @@
+probe fresh order: nodraft then draft
+{
+  "1_nodraft": {
+    "id": "chatcmpl-06e91c8a85017e7f013d5f2b71f2b8db",
+    "completion_tokens": 128,
+    "finish": "length",
+    "text_sha": "9a61e09eeb936efd",
+    "preview": "```python\\nfrom typing import Optional\\n\\n\\nclass Node:\\n    \"\"\"Doubly linked list node for LRU cache.\"\"\"\\n\\n    __slots__ = (\"",
+    "decode_tok_s": 46.57
+  },
+  "2_draft": {
+    "id": "chatcmpl-689baa541233ec7b7223cf8568ef4d09",
+    "completion_tokens": 128,
+    "finish": "length",
+    "text_sha": "9a61e09eeb936efd",
+    "preview": "```python\\nfrom typing import Optional\\n\\n\\nclass Node:\\n    \"\"\"Doubly linked list node for LRU cache.\"\"\"\\n\\n    __slots__ = (\"",
+    "decode_tok_s": 120.78
+  },
+  "flush_after_pair": [
+    200,
+    "{\"object\": \"prompt_cache.flush\", \"states\": 3, \"ram_bytes\": 205283520, \"disk_bytes\": 0, \"disk\": false, \"waited_seconds\": 0.143728762}"
+  ]
+}

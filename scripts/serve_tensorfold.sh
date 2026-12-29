@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Turnkey TensorFold serving launcher for Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw on one DGX Spark (GB10 / sm_121).
-# Use with 0xWhiteMage/TensorFold:serve/kearuga-qwen4-fitq2-dflash2 @ 2717db597 (upstream main b4761efc + #12327 + open #12414/#12418 opt-ins).
-# Default MODE=balanced matches the archived 28 Dec GB10 sweep (g5: 111.64 code_off, 59.6 tg128, C4 107.2/119.6 tok/s, exact); rebenchmarking on the rebased branch is pending.
+# Use with 0xWhiteMage/TensorFold:serve/kearuga-qwen4-fitq2-dflash2 @ a17aaab15ade21a80a2737fff70022d68b2df993 (upstream main b4761efc + #12327 + open #12414/#12418 opt-ins + FP8-pruned prototype).
+# Default MODE=balanced matches the archived 28 Dec GB10 sweep (g5: 111.64 code_off, 59.6 tg128, C4 107.2/119.6 tok/s, exact); focused 29 Dec evidence is in evidence/tensorfold-lever-abba-20261229/.
+# TENSORFOLD_FP8=1 is an optional prototype: fresh evidence measured +4-8% serial speed, but it is not upstream-reviewed and remains off by default.
 set -euo pipefail
 
 PACK_DIR="${PACK_DIR:-./Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw}"
