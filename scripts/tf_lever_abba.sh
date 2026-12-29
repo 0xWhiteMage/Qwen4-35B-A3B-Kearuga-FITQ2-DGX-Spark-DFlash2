@@ -124,6 +124,10 @@ run_arm() {
 
 ORDER_SPEC="${ORDER_SPEC:-base fp8 suffix fp8_suffix fp8_suffix suffix fp8 base}"
 read -r -a ORDER <<< "$ORDER_SPEC"
+{
+  echo "order_spec=$ORDER_SPEC"
+  sha256sum "$TF_BIN" 2>/dev/null || true
+} >> "$OUT/environment.txt"
 declare -A REPS=()
 : > "$OUT/order.txt"
 for arm in "${ORDER[@]}"; do
