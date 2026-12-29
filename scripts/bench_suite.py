@@ -238,7 +238,7 @@ def main():
     for c, d in res["code_conc"].items():
         print(f"  CODE c={c}: agg={d['agg_tok_s']} tok/s wall={d['wall_s']}s tot={d['total_tokens']}")
     ex = res["exactness_check"]
-    print(f"  EXACT(draft vs draft=false): match={ex['sha_match']} nd={ex.get('nodraft_srv',{}).get('sha')} dr={ex.get('draft_srv',{}).get('sha')}")
+    print(f"  EXACT(draft vs draft=false): match={ex['sha_match']} nd={(ex.get('nodraft_srv') or {}).get('sha')} dr={(ex.get('draft_srv') or {}).get('sha')}")
 
 if __name__ == "__main__":
     main()
