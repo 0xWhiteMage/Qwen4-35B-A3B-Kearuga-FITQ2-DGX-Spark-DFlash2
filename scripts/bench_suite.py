@@ -173,6 +173,14 @@ def main():
         # Check exactness against draft:false on code_off
         res["workload"][k] = r
 
+    # Exactness vs draft:false on code_off. This must run before the multi-lane
+    # concurrency probe: current CUDA serving can enter a sticky device-failure
+    # state when a new drafted request follows that probe, even though the probe
+    # itself completed. Keeping the check here preserves the same single-lane
+    # exactness evidence without depending on the post-concurrency engine state.
+    r_nodraft = chat_stream(args.url, args.model, PROMPTS["code_off"][2], False, 128, extra={"draft": False})
+    r_draft = chat_stream(args.url, args.model, PROMPTS["code_off"][2], False, 128)
+
     # Multi-stream code_off C4 throughput test (real 400-token code prompts, distinct prefixes!)
     c_levels = [int(x) for x in args.conc.split(",") if int(x) > 1]
     res["code_conc"] = {}
@@ -198,9 +206,6 @@ def main():
             "ids": [o["id"] for o in outs],
         }
 
-    # Exactness vs draft:false on code_off (only meaningful when drafts on)
-    r_nodraft = chat_stream(args.url, args.model, PROMPTS["code_off"][2], False, 128, extra={"draft": False})
-    r_draft = chat_stream(args.url, args.model, PROMPTS["code_off"][2], False, 128)
     time.sleep(0.5)
     srv = parse_server_log(args.log)
     for k, r in res["workload"].items():
