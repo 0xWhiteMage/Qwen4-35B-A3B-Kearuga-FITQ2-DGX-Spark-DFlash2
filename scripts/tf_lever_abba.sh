@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # ABBA/mirror-order TensorFold lever benchmark on one GB10 pod.
 # Boots each arm twice in the order base, fp8, suffix, fp8+suffix, fp8+suffix, suffix, fp8, base.
+# ORDER_SPEC may replace that order for a repetition with a different position confound.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -121,7 +122,8 @@ run_arm() {
   echo "=== DONE $id $(date -u +%FT%TZ) ==="
 }
 
-ORDER=(base fp8 suffix fp8_suffix fp8_suffix suffix fp8 base)
+ORDER_SPEC="${ORDER_SPEC:-base fp8 suffix fp8_suffix fp8_suffix suffix fp8 base}"
+read -r -a ORDER <<< "$ORDER_SPEC"
 declare -A REPS=()
 : > "$OUT/order.txt"
 for arm in "${ORDER[@]}"; do
