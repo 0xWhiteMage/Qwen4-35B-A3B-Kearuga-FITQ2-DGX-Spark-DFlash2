@@ -1,0 +1,40 @@
+=== pod setup start 2026-12-29T19:33:53Z ===
+Linux 8d403177695e 7.0.0-1027-nvidia #28~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC Thu Dec  3 01:49:45 UTC 2 aarch64 aarch64 aarch64 GNU/Linux
+Tue Dec 29 19:33:53 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 620.73.04              KMD Version: 620.73.04     CUDA UMD Version: 13.5     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GB10                    On  |   0000000F:01:00.0 Off |                  N/A |
+| N/A   64C    P8              5W /  N/A  | Not Supported          |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+0.17.0
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2025 NVIDIA Corporation
+Built on Wed_Aug_20_01:57:39_PM_PDT_2025
+Cuda compilation tools, release 13.0, V13.0.88
+Build cuda_13.0.r13.0/compiler.36424714_0
+huggingface_hub 2.5.0
+=== cloning sources ===
+Cloning into 'tf-pr12418'...
+Updating files:  76% (17407/22872)Updating files:  77% (17612/22872)Updating files:  78% (17841/22872)Updating files:  79% (18069/22872)Updating files:  80% (18298/22872)Updating files:  81% (18527/22872)Updating files:  82% (18756/22872)Updating files:  83% (18984/22872)Updating files:  84% (19213/22872)Updating files:  85% (19442/22872)Updating files:  86% (19670/22872)Updating files:  87% (19899/22872)Updating files:  88% (20128/22872)Updating files:  89% (20357/22872)Updating files:  90% (20585/22872)Updating files:  91% (20814/22872)Updating files:  92% (21043/22872)Updating files:  93% (21271/22872)Updating files:  94% (21500/22872)Updating files:  95% (21729/22872)Updating files:  96% (21958/22872)Updating files:  97% (22186/22872)Updating files:  98% (22415/22872)Updating files:  99% (22644/22872)Updating files: 100% (22872/22872)Updating files: 100% (22872/22872), done.
+From https://github.com/0xWhiteMage/TensorFold
+ * branch              perf/qwen4-dflash2-pruned-head -> FETCH_HEAD
+0da1179a6d0e965d25f81df6b949364dd4346fb4
+9b7618b86f9f72b2674afc604b46c179a3184bcf
+=== parallel build/downloads ===
+cat: tf-commit-tf-pr12418.txt: No such file or directory
+cat: recipe-commit.txt: No such file or directory
+POD_SETUP_OK root=/opt/bench
