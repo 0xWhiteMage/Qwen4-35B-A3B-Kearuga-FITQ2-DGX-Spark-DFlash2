@@ -1,0 +1,78 @@
+{
+  "keys": [
+    "greedy_above_block.r1.draft",
+    "greedy_above_block.r1.nodraft",
+    "greedy_at_block.r1.draft",
+    "greedy_at_block.r1.nodraft",
+    "greedy_below_block.r1.draft",
+    "greedy_below_block.r1.nodraft",
+    "greedy_long_speed.r1.draft",
+    "greedy_long_speed.r1.nodraft",
+    "greedy_warm.r1.draft",
+    "greedy_warm.r1.nodraft",
+    "greedy_warm.r2.draft",
+    "greedy_warm.r2.nodraft",
+    "sampled_above_block.r1.draft",
+    "sampled_above_block.r1.nodraft",
+    "sampled_below_block.r1.draft",
+    "sampled_below_block.r1.nodraft",
+    "sampled_warm.r1.draft",
+    "sampled_warm.r1.nodraft",
+    "sampled_warm.r2.draft",
+    "sampled_warm.r2.nodraft"
+  ],
+  "sha_mismatches": [],
+  "cached_mismatches": [],
+  "missing_server_rows": {},
+  "mode": "cublas",
+  "draft_vs_nodraft_mismatches_cublas1": [],
+  "acceptance": {
+    "cublas0": {
+      "accepted": 308,
+      "proposed": 593,
+      "ratio": 0.5193929173693086
+    },
+    "cublas1": {
+      "accepted": 298,
+      "proposed": 573,
+      "ratio": 0.5200698080279232
+    }
+  },
+  "cublas1_long_decode": {
+    "draft_srv_tok_s": 59.4,
+    "nodraft_srv_tok_s": 35.6,
+    "speedup": 1.6685393258426966
+  },
+  "failures": [],
+  "pass": true,
+  "environment": {
+    "date_utc": "2026-12-29T19:48:56.029597+00:00",
+    "args": {
+      "mode": "cublas",
+      "tf_bin": "/opt/bench/tf-pr12414/zig-out/native/bin/tensorfold-native",
+      "pack_dir": "/opt/bench/models/qwen4-fp8",
+      "drafter_dir": "/opt/bench/models/dflash2-radixark-bf16",
+      "out": "/opt/bench/results/pr12414-cublas",
+      "model": "kearuga-fitq2",
+      "port": 8899,
+      "parallel": 4,
+      "context": 8192,
+      "boot_timeout": 720,
+      "request_timeout": 300,
+      "vocab_prefix": 32768,
+      "vocab_stock": 98592,
+      "full_vocab": 248320,
+      "prices": "20.46,22.32,24.18,26.04,27.90,29.76,31.62,33.48,10.69"
+    },
+    "arms": {
+      "cublas0": {
+        "TF_QWEN4_DFLASH_CUBLAS": "0",
+        "TF_QWEN4_DFLASH_PRICES_MS": "20.46,22.32,24.18,26.04,27.90,29.76,31.62,33.48,10.69"
+      },
+      "cublas1": {
+        "TF_QWEN4_DFLASH_CUBLAS": "1",
+        "TF_QWEN4_DFLASH_PRICES_MS": "20.46,22.32,24.18,26.04,27.90,29.76,31.62,33.48,10.69"
+      }
+    }
+  }
+}

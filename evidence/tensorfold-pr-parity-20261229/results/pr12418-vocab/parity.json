@@ -1,0 +1,113 @@
+{
+  "keys": [
+    "greedy_above_block.r1.draft",
+    "greedy_above_block.r1.nodraft",
+    "greedy_at_block.r1.draft",
+    "greedy_at_block.r1.nodraft",
+    "greedy_below_block.r1.draft",
+    "greedy_below_block.r1.nodraft",
+    "greedy_long_speed.r1.draft",
+    "greedy_long_speed.r1.nodraft",
+    "greedy_warm.r1.draft",
+    "greedy_warm.r1.nodraft",
+    "greedy_warm.r2.draft",
+    "greedy_warm.r2.nodraft",
+    "sampled_above_block.r1.draft",
+    "sampled_above_block.r1.nodraft",
+    "sampled_below_block.r1.draft",
+    "sampled_below_block.r1.nodraft",
+    "sampled_warm.r1.draft",
+    "sampled_warm.r1.nodraft",
+    "sampled_warm.r2.draft",
+    "sampled_warm.r2.nodraft"
+  ],
+  "sha_mismatches": [],
+  "cached_mismatches": [],
+  "missing_server_rows": {},
+  "mode": "vocab",
+  "selected_width": {
+    "vocab_unset": {
+      "expected": 248320,
+      "observed": 248320
+    },
+    "vocab_zero": {
+      "expected": 248320,
+      "observed": 248320
+    },
+    "vocab_prefix": {
+      "expected": 32768,
+      "observed": 32768
+    },
+    "vocab_stock": {
+      "expected": 98592,
+      "observed": 98592
+    }
+  },
+  "acceptance": {
+    "vocab_unset": {
+      "accepted": 302,
+      "proposed": 571,
+      "ratio": 0.5288966725043783
+    },
+    "vocab_zero": {
+      "accepted": 303,
+      "proposed": 566,
+      "ratio": 0.5353356890459364
+    },
+    "vocab_prefix": {
+      "accepted": 289,
+      "proposed": 663,
+      "ratio": 0.4358974358974359
+    },
+    "vocab_stock": {
+      "accepted": 302,
+      "proposed": 564,
+      "ratio": 0.5354609929078015
+    }
+  },
+  "greedy_long_draft_srv_tok_s": {
+    "vocab_unset": 59.2,
+    "vocab_zero": 59.3,
+    "vocab_prefix": 54.8,
+    "vocab_stock": 65.2
+  },
+  "failures": [],
+  "pass": true,
+  "environment": {
+    "date_utc": "2026-12-29T19:51:50.447982+00:00",
+    "args": {
+      "mode": "vocab",
+      "tf_bin": "/opt/bench/tf-pr12418/zig-out/native/bin/tensorfold-native",
+      "pack_dir": "/opt/bench/models/qwen4-fp8",
+      "drafter_dir": "/opt/bench/models/dflash2-radixark-bf16",
+      "out": "/opt/bench/results/pr12418-vocab",
+      "model": "kearuga-fitq2",
+      "port": 8899,
+      "parallel": 4,
+      "context": 8192,
+      "boot_timeout": 720,
+      "request_timeout": 300,
+      "vocab_prefix": 32768,
+      "vocab_stock": 98592,
+      "full_vocab": 248320,
+      "prices": "20.46,22.32,24.18,26.04,27.90,29.76,31.62,33.48,10.69"
+    },
+    "arms": {
+      "vocab_unset": {
+        "TF_QWEN4_DFLASH_PRICES_MS": "20.46,22.32,24.18,26.04,27.90,29.76,31.62,33.48,10.69"
+      },
+      "vocab_zero": {
+        "TF_QWEN4_DFLASH_VOCAB": "0",
+        "TF_QWEN4_DFLASH_PRICES_MS": "20.46,22.32,24.18,26.04,27.90,29.76,31.62,33.48,10.69"
+      },
+      "vocab_prefix": {
+        "TF_QWEN4_DFLASH_VOCAB": "32768",
+        "TF_QWEN4_DFLASH_PRICES_MS": "20.46,22.32,24.18,26.04,27.90,29.76,31.62,33.48,10.69"
+      },
+      "vocab_stock": {
+        "TF_QWEN4_DFLASH_VOCAB": "98592",
+        "TF_QWEN4_DFLASH_PRICES_MS": "20.46,22.32,24.18,26.04,27.90,29.76,31.62,33.48,10.69"
+      }
+    }
+  }
+}

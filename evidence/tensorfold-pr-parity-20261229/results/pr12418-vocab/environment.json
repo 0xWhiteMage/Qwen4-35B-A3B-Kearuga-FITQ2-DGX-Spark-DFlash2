@@ -1,0 +1,37 @@
+{
+  "date_utc": "2026-12-29T19:51:50.447982+00:00",
+  "args": {
+    "mode": "vocab",
+    "tf_bin": "/opt/bench/tf-pr12418/zig-out/native/bin/tensorfold-native",
+    "pack_dir": "/opt/bench/models/qwen4-fp8",
+    "drafter_dir": "/opt/bench/models/dflash2-radixark-bf16",
+    "out": "/opt/bench/results/pr12418-vocab",
+    "model": "kearuga-fitq2",
+    "port": 8899,
+    "parallel": 4,
+    "context": 8192,
+    "boot_timeout": 720,
+    "request_timeout": 300,
+    "vocab_prefix": 32768,
+    "vocab_stock": 98592,
+    "full_vocab": 248320,
+    "prices": "20.46,22.32,24.18,26.04,27.90,29.76,31.62,33.48,10.69"
+  },
+  "arms": {
+    "vocab_unset": {
+      "TF_QWEN4_DFLASH_PRICES_MS": "20.46,22.32,24.18,26.04,27.90,29.76,31.62,33.48,10.69"
+    },
+    "vocab_zero": {
+      "TF_QWEN4_DFLASH_VOCAB": "0",
+      "TF_QWEN4_DFLASH_PRICES_MS": "20.46,22.32,24.18,26.04,27.90,29.76,31.62,33.48,10.69"
+    },
+    "vocab_prefix": {
+      "TF_QWEN4_DFLASH_VOCAB": "32768",
+      "TF_QWEN4_DFLASH_PRICES_MS": "20.46,22.32,24.18,26.04,27.90,29.76,31.62,33.48,10.69"
+    },
+    "vocab_stock": {
+      "TF_QWEN4_DFLASH_VOCAB": "98592",
+      "TF_QWEN4_DFLASH_PRICES_MS": "20.46,22.32,24.18,26.04,27.90,29.76,31.62,33.48,10.69"
+    }
+  }
+}
