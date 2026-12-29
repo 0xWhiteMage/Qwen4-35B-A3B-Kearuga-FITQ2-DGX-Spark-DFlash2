@@ -44,10 +44,10 @@ trap cleanup EXIT INT TERM
 
 arm_extra() {
   case "$1" in
-    base) printf '%s\n' 'TF_QWEN4_DFLASH_FP8=0' 'TF_INDEXED_SUFFIX=0' ;;
-    fp8) printf '%s\n' 'TF_QWEN4_DFLASH_FP8=1' 'TF_INDEXED_SUFFIX=0' ;;
-    suffix) printf '%s\n' 'TF_QWEN4_DFLASH_FP8=0' 'TF_INDEXED_SUFFIX=1' ;;
-    fp8_suffix) printf '%s\n' 'TF_QWEN4_DFLASH_FP8=1' 'TF_INDEXED_SUFFIX=1' ;;
+    base) printf '%s\n' 'TF_QWEN4_DFLASH_FP8=0' 'TF_INDEXED_SUFFIX=0' 'TF_SUFFIX_VOTE=0' 'TF_EDIT_COPY_DRAFT=0' ;;
+    fp8) printf '%s\n' 'TF_QWEN4_DFLASH_FP8=1' 'TF_INDEXED_SUFFIX=0' 'TF_SUFFIX_VOTE=0' 'TF_EDIT_COPY_DRAFT=0' ;;
+    suffix) printf '%s\n' 'TF_QWEN4_DFLASH_FP8=0' 'TF_INDEXED_SUFFIX=1' 'TF_SUFFIX_VOTE=0' 'TF_EDIT_COPY_DRAFT=0' ;;
+    fp8_suffix) printf '%s\n' 'TF_QWEN4_DFLASH_FP8=1' 'TF_INDEXED_SUFFIX=1' 'TF_SUFFIX_VOTE=0' 'TF_EDIT_COPY_DRAFT=0' ;;
     *) echo "unknown arm $1" >&2; return 2 ;;
   esac
 }
