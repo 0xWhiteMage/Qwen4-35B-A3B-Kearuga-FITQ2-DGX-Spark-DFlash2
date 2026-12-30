@@ -6,6 +6,10 @@
 # with Qwen4ProjectionShape; post-fix, chunks of any admitted width succeed and
 # greedy output matches the <=128-row behavior exactly.
 #
+# Cache note: every probe prompt carries a unique leading nonce so prefix/radix
+# caching can never serve a later probe's wide prefill from an earlier probe's
+# cached rows — each ladder step genuinely executes its own wide chunk.
+#
 # Usage on a GB10 pod: BIN=/path/to/tensorfold-binary bash probe-row-threshold-pod.sh
 # Point BIN at the binary built from the branch carrying the fix.
 set -u
@@ -32,40 +36,47 @@ sys.path.insert(0,'/opt/bench/recipe/scripts')
 import bench_suite
 base='http://127.0.0.1:8899'; model='kearuga-fitq2'
 filler='speculative decoding verifies every drafted token with the target model while preserving greedy output exactly '
-# Ladder of filler repetitions -> increasing prompt lengths. Each fresh prompt's
-# first chunk is approximately its whole token count (<=2048), so pass/fail in
-# prompt_tokens space bisects the row threshold. Reps are swept densely around
-# the predicted 128-row threshold and sparsely beyond it.
-def prompt_for(reps):
-    return 'Summarize this text in one word. ' + filler*reps
+# Unique leading nonce per probe: defeats cross-request prefix reuse so each
+# prompt's wide prefill chunk really executes. Ladder prompt length grows with
+# reps; pass/fail in prompt_tokens space bisects the row threshold pre-fix and
+# must be all-pass post-fix.
+def prompt_for(tag, reps):
+    return 'Case %s: summarize this text in one word. ' % tag + filler*reps
 out={'ladder':[], 'correctness':{}}
 def probe(name, prompt, draft, max_tokens=8):
     try:
         r=bench_suite.chat_stream(base,model,prompt,False,max_tokens,extra=None if draft else {'draft':False})
-        return {'ct':r.get('completion_tokens'),'finish':r.get('finish'),'sha':r.get('text_sha'),'prompt_tokens':r.get('prompt_tokens')}
+        return {'ct':r.get('completion_tokens'),'finish':r.get('finish'),'sha':r.get('text_sha'),'prompt_tokens':r.get('prompt_tokens'),'cached_tokens':r.get('cached_tokens')}
     except Exception as e:
         return {'exception':repr(e)[:300]}
 # Short control first: this must always pass.
-out['control'] = probe('control', 'Say hi.', False)
-# Width ladder: reps chosen so prompt_tokens lands near 100..1600.
-# 20 filler words per rep ~ 20 tokens/rep + template overhead ~ 30 tokens.
-for reps in (4,5,6,7,8,10,12,15,20,30,45,70):
-    p = prompt_for(reps)
+out['control'] = probe('control', 'Case ctl: say hi.', False)
+# Width ladder, non-drafted: ~30 tokens/rep plus template overhead; reps 2..70
+# span roughly 90..2100+ prompt tokens, densely around the predicted 128-row
+# threshold and sparsely beyond it.
+for reps in (2,3,4,5,6,8,12,20,30,45,70):
+    p = prompt_for('lad%d' % reps, reps)
     r = probe('r%d' % reps, p, False)
     r['reps'] = reps
-    # a request error or a zero-completion/sticky server after this point marks failure
     out['ladder'].append(r)
     if 'exception' in r:
         # server may be sticky-dead; record and stop the ladder
         out['ladder_stopped_at'] = reps
         break
-# Correctness pair on a long document: drafted vs non-drafted greedy must match
-# (only meaningful if the ladder passes). Use ~70 reps (~1400+ tokens).
-p = prompt_for(70) + ' Write the word DONE.'
-r_nd = probe('long_nodraft', p, False, 16)
-r_d  = probe('long_draft',   p, True,  16)
-out['correctness'] = {'long_nodraft': r_nd, 'long_draft': r_d,
-                      'exact_match': r_nd.get('sha') is not None and r_nd.get('sha') == r_d.get('sha')}
+# Correctness: three long-document probes (~70 reps each, unique nonces).
+# 1. long_nodraft: fresh wide prefill, non-drafted greedy.
+# 2. long_draft_fresh: fresh wide prefill, drafted greedy — proves the drafted
+#    path also executes wide chunks (its prefill rows are not cache-served).
+# 3. long_draft_sameA: same document as (1) but drafted — hash must equal (1)
+#    exactly (lossless verify), even if its prefill is partly cache-served.
+pA = prompt_for('docA', 70) + ' Write the word DONE.'
+pB = prompt_for('docB', 70) + ' Write the word DONE.'
+r_nd  = probe('long_nodraft',      pA, False, 16)
+r_df  = probe('long_draft_fresh',  pB, True,  16)
+r_ds  = probe('long_draft_sameA',  pA, True,  16)
+out['correctness'] = {
+    'long_nodraft': r_nd, 'long_draft_fresh': r_df, 'long_draft_sameA': r_ds,
+    'exact_match': r_nd.get('sha') is not None and r_nd.get('sha') == r_ds.get('sha')}
 print(json.dumps(out, indent=2))
 PY
 echo "$?" > "$OUT/probe.rc"

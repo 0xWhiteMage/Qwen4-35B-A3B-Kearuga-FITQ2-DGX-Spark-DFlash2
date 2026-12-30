@@ -1,0 +1,1 @@
+healthy=1 pid=11506 bin=/opt/bench/tf-src/zig-out/native/bin/tensorfold-native
