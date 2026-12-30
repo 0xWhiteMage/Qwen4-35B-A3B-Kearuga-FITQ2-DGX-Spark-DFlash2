@@ -152,8 +152,19 @@ establish:
 The evidence therefore points first to a long/wide-prefill projection defect.
 Drafted long C4 makes that defect visible in a later cache-continuation pass;
 concurrency alone, the opt-in projections, drafting itself, and permanent CUDA
-device corruption are not sufficient explanations. The root cause is not fixed
-here.
+device corruption are not sufficient explanations.
+
+Root-cause follow-up (2026-12-31): the defect was statically traced to the FITQ
+paired-expert overlap path projecting the exact-BF16 n=1 shared-expert gate at
+the full wide-prefill row count, bypassing the runtime's 128-row slicing; the
+narrow-projection fast path that could otherwise carry it exists in no kernel
+module. A candidate fix (chunking that one projection so every piece executes
+the <=128-row path already used by all short-chunk traffic) is commit
+`a43287ac5c` on `integrate/serve-upstream-20261230`. It is compile- and
+host-test-verified only and **not yet GPU-validated**; none of the probe
+conclusions above change. `probe-row-threshold-pod.sh` in this directory is the
+prepared validation probe: it bisects the predicted 128-row threshold and
+checks drafted/non-drafted exactness on a long document.
 
 `probe-c4post-c4nodraft` (without `-v2`) is omitted from this public evidence
 set because its attempted nodraft edit did not actually add `draft:false`; it is
