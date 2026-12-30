@@ -95,6 +95,8 @@ Source: live [QuantMark Qwen4 leaderboard](https://kindlingai.github.io/quantmar
 
 > Measurement status: those full-matrix speeds were recorded on predecessor serving branch `eefe98f7a`. The current serving branch `a17aaab15` is rebased onto upstream `main` and carries the reviewed successors of the same opt-ins plus FP8-pruned draft-head support. A focused 29 Dec GB10 rerun passed exactness on every boot and measured another **+4–8% serial speed** from the optional FP8-pruned prototype; it is narrower evidence, not a repeat of the full 36-arm matrix.
 
+> **Numeric contract:** “exact” in the speed table means drafted greedy output matched the corresponding non-drafted greedy output token-for-token in those archived runs. The current TensorFold FITQ2 CUDA path still uses runtime block-128 int8 activation quantization (A8); it is **not** exact-activation or zero-loss BF16 serving. See [the TensorFold recipe](docs/recipes/tensorfold.md#numeric-contract-runtime-a8-not-exact-activation-execution).
+
 ![Serving speed on one DGX Spark](assets/serving-performance.png)
 
 ### Pick the profile that fits your day
@@ -263,7 +265,7 @@ Honest scope matters when you're betting your local stack on a recipe:
 | REXL3 FITQ 2.0 → EXL3 bridge & passing CI (10/10 green) | Lossy EXL3 pack quality / KL & DGX Spark serving speed |
 | Turnkey launchers, conversion/eval scripts, and automated link/JSON CI | Bit-identical rebuilds across different CUDA / Zig / driver versions |
 
-> TensorFold uses the combined `0xWhiteMage/TensorFold` serving branch while `#12327`, `#12414`, and `#12418` remain upstream-review dependent; TandemEngine `#195` is merged upstream; REXL3 remains a maintained fork because upstream closed the bridge as out of scope.
+> TensorFold uses the combined `0xWhiteMage/TensorFold` serving branch while `#12327` and `#12414` remain upstream-review dependent; `#12418` is merged upstream, with the FP8-pruned extension still local prototype work. TandemEngine `#195` is merged upstream; REXL3 remains a maintained fork because upstream closed the bridge as out of scope.
 
 ---
 

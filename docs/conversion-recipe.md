@@ -10,7 +10,7 @@
 - **Converter:** FITQ 2.0 (`fitq` 2.0.2, commit `d39814ecbb72ffe7cfaeb223f8dd32cb801e76e8`), `final_bpw` **5.70**
 - **Container:** 20 safetensors shards + `fitq_manifest.json`, 33,164 tensors, `weights_sha256` `d8685f460c097c10…`, manifest signature `671d67e6…`, `fitq verify` PASS
 - **Calibration:** FITQ bundled 7-domain v5 corpus (781 rows / 2,098,883 active tokens); zero QuantMark benchmark leakage
-- **Width map:** sensitivity-driven auto width map (`allow_split: true`, sha256 `7b221ffe…`), `rot_in`/`rot_out` 128, FP32 row scales, block-128 dynamic A8 activation route
+- **Width map:** sensitivity-driven auto width map (`allow_split: true`, sha256 `7b221ffe…`), `rot_in`/`rot_out` 128, FP32 row scales, block-128 dynamic A8 activation route. This is a **runtime activation-quantization** route: it is not exact-activation or zero-loss execution, even when archived drafted greedy outputs match non-drafted greedy outputs token-for-token.
 
 | Code | Bits | Tensors | Role |
 |---|---:|---:|---|

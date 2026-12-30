@@ -2,13 +2,13 @@
 
 All submissions for `0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw` (current public revision `5a176f10fa0fec3be70a9566789ceb372b9ba26f`):
 
-| Track | Repository | Ref | Head branch / commit | Status (2026-12-29) |
+| Track | Repository | Ref | Head branch / commit | Status (2026-12-30) |
 |---|---|---|---|---|
 | **QuantMark** | `kindlingai/quantmark` | [PR #49](https://github.com/kindlingai/quantmark/pull/49) | `0xWhiteMage:add-qwen4-kearuga-fitq2-submission` (`635e3fa`) | **MERGED** (`2026-12-28T11:41:55Z`, merge `ac033bba`, rebuilt `dd1f894`) — live at [kindlingai.github.io/quantmark/models/qwen4/](https://kindlingai.github.io/quantmark/models/qwen4/), **#15 / 164** ranked Qwen4 arms (#1 FITQ/FITQ 2.0 by 22 positions, beats Official FP8 #18) |
 | **TensorFold** | `ashhart/TensorFold` | [PR #12324](https://github.com/ashhart/TensorFold/pull/12324) | `0xWhiteMage:perf/fitq2-parallel-shard-verify` (`5553ad7b3`) | **MERGED** (`2026-12-29T00:36:10Z`, merge commit `406f7822`) — parallel shard verification |
 | **TensorFold** | `ashhart/TensorFold` | [PR #12413](https://github.com/ashhart/TensorFold/pull/12413) | `0xWhiteMage:perf/qwen4-dflash2-lone-prices-multislot` (`9221b2c02`) | **MERGED** (`2026-12-28T22:50:19Z`, merge commit `2e93b258`) — lone-stream `TF_QWEN4_DFLASH_PRICES_MS` at `--parallel > 1` |
-| **TensorFold** | `ashhart/TensorFold` | [PR #12414](https://github.com/ashhart/TensorFold/pull/12414) | `0xWhiteMage:perf/qwen4-dflash2-cublaslt` (`297c7f787d`) | OPEN — rebased on upstream `87bc32504`; Synthena review **READY / queued for landing** 2026-12-29; opt-in cached `cuBLASLt` BF16 projections (`TF_QWEN4_DFLASH_CUBLAS`, default `0`); GB10 CUDA served-token parity receipt passed (all committed-token hashes and cached counts equal across arms, long greedy draft speedup `1.669×`) |
-| **TensorFold** | `ashhart/TensorFold` | [PR #12418](https://github.com/ashhart/TensorFold/pull/12418) | `0xWhiteMage:perf/qwen4-dflash2-pruned-head` (`0da1179a6d`) | OPEN — rebased on upstream `abc2e4e86`; Synthena review **READY / queued for landing** 2026-12-29; opt-in pruned BF16 draft head (`TF_QWEN4_DFLASH_VOCAB`, numeric row cap; `98592` stock incl. special tokens); GB10 CUDA parity receipt passed for unset/zero/prefix/stock-width arms |
+| **TensorFold** | `ashhart/TensorFold` | [PR #12414](https://github.com/ashhart/TensorFold/pull/12414) | `0xWhiteMage:perf/qwen4-dflash2-cublaslt` (`403efb4fc`) | OPEN — current head refreshed 2026-12-30; opt-in cached `cuBLASLt` BF16 projections (`TF_QWEN4_DFLASH_CUBLAS`, default `0`); GB10 CUDA served-token parity receipt passed on the reviewed predecessor head (all committed-token hashes and cached counts equal across arms, long greedy draft speedup `1.669×`) |
+| **TensorFold** | `ashhart/TensorFold` | [PR #12418](https://github.com/ashhart/TensorFold/pull/12418) | `0xWhiteMage:perf/qwen4-dflash2-pruned-head` (`9b4da9ef1`) | **MERGED** (`2026-12-29T23:01:52Z`, merge commit `832ddf6f`) — opt-in pruned BF16 draft head (`TF_QWEN4_DFLASH_VOCAB`, numeric row cap; `98592` stock incl. special tokens); GB10 CUDA parity receipt passed for unset/zero/prefix/stock-width arms |
 | **TensorFold** | `ashhart/TensorFold` | [PR #12327](https://github.com/ashhart/TensorFold/pull/12327) | `0xWhiteMage:kearuga-qwen4-fitq2` (`a88dee86a`) | DRAFT — Qwen4 FITQ 2.0 integration; coordination note posted for `#12362`/`#12364`/`#12365` & `#12413`; held pending `#11417` A8 ruling |
 | **TensorFold** | `ashhart/TensorFold` | [#11417 comment](https://github.com/ashhart/TensorFold/issues/11417#issuecomment-8141165433) | — | POSTED — `cantkow` split `#12362`, `#12364` (merged), and `#12365` (Metal 3.2) |
 | **TandemEngine** | `TandemLLM/TandemEngine` | [PR #195](https://github.com/TandemLLM/TandemEngine/pull/195) | `TandemLLM/TandemEngine:main` (`7d4108c49`) | **MERGED** (`2026-12-28T19:04:58Z`) — upstream `main` now serves FITQ 1.0/2.0 directly; GPU gate on this 5.70 bpw pack pending |
@@ -24,7 +24,7 @@ It combines:
 
 1. upstream `ashhart/TensorFold` `main` `b4761efc` (including merged `#12324` and `#12413`),
 2. draft `#12327` Qwen4 FITQ 2.0 support, and
-3. the reviewed open heads of `#12414` (`297c7f787d`) and `#12418` (`0da1179a6d`) as explicit opt-ins,
+3. the reviewed `#12414` cuBLASLt head as an explicit opt-in and `#12418`-style pruned-head behavior (upstream has since merged `#12418`),
 4. the CUDA GDN M1 header double-inclusion fix, and
 5. the opt-in FP8 DFlash2 prototype (`TF_QWEN4_DFLASH_FP8`, default off), including quantized pruned-head support.
 
@@ -58,6 +58,6 @@ The monolithic [`../patches/wave3-dflash2-cublaslt-pruned.patch`](../patches/wav
 
 1. **`#12413` — merged upstream:** lone-stream `TF_QWEN4_DFLASH_PRICES_MS` applies at `--parallel > 1`.
 2. **`#12414` — open opt-in:** cached `cuBLASLt` BF16 DFlash2 projections behind `TF_QWEN4_DFLASH_CUBLAS=1`; default is `0`. The launcher explicitly opts in.
-3. **`#12418` — open opt-in:** pruned BF16 draft head behind numeric `TF_QWEN4_DFLASH_VOCAB`; `0` disables pruning and `98592` selects the stock subset including special tokens. The launcher defaults to `98592` in most drafted modes.
+3. **`#12418` — merged upstream:** pruned BF16 draft head behind numeric `TF_QWEN4_DFLASH_VOCAB`; `0` disables pruning and `98592` selects the stock subset including special tokens. The launcher defaults to `98592` in most drafted modes. The additional FP8-quantized pruned head is local prototype work, not upstream `#12418`.
 
 The old optional `TF_QWEN4_DFLASH_TIME=1` instrumentation existed only in the archived Wave 3 prototype and is **not** part of the final serving branch.

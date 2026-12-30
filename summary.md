@@ -34,6 +34,6 @@
 
 | Engine | Repository & branch | Status |
 |---|---|---|
-| TensorFold | `0xWhiteMage/TensorFold:serve/kearuga-qwen4-fitq2-dflash2` (`a17aaab15`) | Rebased on upstream `main` `b4761efc`; carries open `#12414`/`#12418` opt-ins plus FP8-pruned prototype; focused 29 Dec measurements archived |
+| TensorFold | `0xWhiteMage/TensorFold:serve/kearuga-qwen4-fitq2-dflash2` (`a17aaab15`) | Rebased on upstream `main` `b4761efc`; carries open `#12414` plus `#12418`-style pruning and the FP8-pruned prototype; focused 29 Dec measurements archived |
 | TandemEngine | `TandemLLM/TandemEngine:main` (`#195` merged) | Merged upstream · GPU gate pending |
 | REXL3 | `0xWhiteMage/REXL3:engine/fitq-exl3-bridge` | Fork-only (`#273`/`#274` closed upstream) · GB10 serve pending |

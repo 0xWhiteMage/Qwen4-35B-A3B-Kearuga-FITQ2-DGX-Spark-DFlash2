@@ -2,15 +2,21 @@
 
 Serves **[`0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw`](https://huggingface.co/0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw)** natively through TensorFold's `families/qwen4` backend on CUDA (DGX Spark GB10 / `sm_121`) with **DFlash2 speculative decoding** (`#12043`). No flag selects FITQ 2.0 — TensorFold detects it from `fitq_manifest.json` and `config.json` (`quantization_config.quant_method == "fitq"`).
 
-- **Serving branch:** `0xWhiteMage/TensorFold:serve/kearuga-qwen4-fitq2-dflash2` @ `a17aaab15ade21a80a2737fff70022d68b2df993` — upstream `main` `b4761efc` + draft FITQ 2.0 PR `#12327` + the reviewed open heads of `#12414`/`#12418` as opt-ins, plus the GDN CUDA header fix and the default-off FP8-pruned DFlash2 prototype.
+- **Serving branch:** `0xWhiteMage/TensorFold:serve/kearuga-qwen4-fitq2-dflash2` @ `a17aaab15ade21a80a2737fff70022d68b2df993` — upstream `main` `b4761efc` + draft FITQ 2.0 PR `#12327` + the reviewed `#12414` cuBLASLt opt-in and `#12418`-style pruned-head behavior, plus the GDN CUDA header fix and the default-off FP8-pruned DFlash2 prototype. Upstream has since merged `#12418`; the FP8-pruned extension remains local prototype work.
 - **Merged upstream:** `#12324` (parallel shard verification; cold boot **2,431 s → 32.7 s** in the archived sweep) and `#12413` (multi-slot lone DFlash2 prices) are now in `ashhart/TensorFold` `main`; the serving branch is rebased onto that main.
-- **Still upstream-review dependent:** `#12327` (Qwen4 FITQ 2.0) remains draft; `#12414` (`TF_QWEN4_DFLASH_CUBLAS`) and `#12418` (`TF_QWEN4_DFLASH_VOCAB`) remain open, so the serving branch carries them. No monolithic patch is needed.
+- **Still upstream-review dependent:** `#12327` (Qwen4 FITQ 2.0) remains draft and `#12414` (`TF_QWEN4_DFLASH_CUBLAS`) remains open, so the serving branch carries them. `#12418` (`TF_QWEN4_DFLASH_VOCAB`) is merged upstream; only the FP8-pruned extension remains local. No monolithic patch is needed.
 - **Other merged upstream features in the branch:** `#12043` (DFlash2 `--drafter` on FITQ), `#12149` (SIMD FITQ2 decode/FWHT), `#12362` (`TF_QWEN4_PLE_POPULATE=1` for exact-BF16 PLE), `#12200`, `#12263`, `#11440`, `#11041`, `#10256`.
 - **Measurement status:** the 28 Dec speed table below is archived data from predecessor branch `eefe98f7a` / upstream `1272373b1b`. Fresh 29 Dec focused lever measurements on the current serving branch are archived in [`../../evidence/tensorfold-lever-abba-20261229/`](../../evidence/tensorfold-lever-abba-20261229/) and summarized in [`../serving-levers.md`](../serving-levers.md); they are not a replacement for the full 36-arm matrix.
 
+## Numeric contract: runtime A8, not exact-activation execution
+
+The current TensorFold FITQ2 CUDA serving path uses direct low-bit weight kernels and **dynamically quantizes BF16 activations to int8 at runtime in 128-wide blocks** (the FITQ A8 route). “Exact” in the benchmark tables means two narrower things only: sensitive tensors are stored exactly (BF16/FP32/plain8 as documented), and archived drafted greedy outputs matched the corresponding non-drafted greedy outputs token-for-token. It does **not** mean exact-activation execution, zero-loss inference, or bit equality to a BF16 model.
+
+An exact-activation FITQ CUDA path is a separate research direction (for example TensorFold `#12465`'s FITQ-on-EXL3 kernels). It is **not** part of this serving recipe yet and currently lacks the Qwen4 mixed fq5/fq6 routed-expert path. Do not describe the recipe below as exact-activation serving.
+
 ## 1. Build (Zig 0.17.0 + CUDA 13)
 
-All-in-one serving branch (`0xWhiteMage/TensorFold:serve/kearuga-qwen4-fitq2-dflash2` @ `a17aaab15ade21a80a2737fff70022d68b2df993` — upstream `main` `b4761efc`, `#12327` FITQ 2.0 support, the open `#12414`/`#12418` opt-ins, and FP8-pruned DFlash2 support):
+All-in-one serving branch (`0xWhiteMage/TensorFold:serve/kearuga-qwen4-fitq2-dflash2` @ `a17aaab15ade21a80a2737fff70022d68b2df993` — upstream `main` `b4761efc`, `#12327` FITQ 2.0 support, the open `#12414` opt-in, `#12418`-style pruned-head support, and FP8-pruned DFlash2 support):
 
 ```sh
 git clone -b serve/kearuga-qwen4-fitq2-dflash2 https://github.com/0xWhiteMage/TensorFold.git
