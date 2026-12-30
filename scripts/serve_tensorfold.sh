@@ -16,7 +16,7 @@ USER_CONTEXT="${CONTEXT:-}"
 CONTEXT="${CONTEXT:-8192}"
 PARALLEL="${PARALLEL:-}"
 EMBED_RESIDENCY="${EMBED_RESIDENCY:-auto}"
-OPTINS="${TENSORFOLD_OPTINS:-${WAVE3_PATCHED:-1}}" # 1 enables the serving branch's reviewed #12414/#12418 opt-ins; WAVE3_PATCHED remains as a legacy alias
+OPTINS="${TENSORFOLD_OPTINS:-${WAVE3_PATCHED:-1}}" # 1 enables the serving branch's downstream-only #12414 and merged #12418 opt-ins; WAVE3_PATCHED remains as a legacy alias
 FP8="${TENSORFOLD_FP8:-}"           # optional prototype arm: 1 exports TF_QWEN4_DFLASH_FP8=1
 SUFFIX="${TENSORFOLD_SUFFIX:-}"     # optional prototype arm: 1 exports TF_INDEXED_SUFFIX=1
 EDIT_COPY="${TENSORFOLD_EDIT_COPY:-}" # optional experimental arm: 1 exports TF_EDIT_COPY_DRAFT=1
@@ -54,6 +54,7 @@ if [ "$MODE" = "plain" ] || [ -z "$DRAFTER" ]; then
   ARGS+=(--no-drafts)
 else
   if [ "$OPTINS" = "1" ]; then
+    # Downstream-only prototype: fast, served-token parity measured, but draft-projection bits are not byte-pinned to row-dot.
     export TF_QWEN4_DFLASH_CUBLAS="${TF_QWEN4_DFLASH_CUBLAS:-1}"
     export TF_QWEN4_DFLASH_VOCAB="$VOCAB"
     export TF_QWEN4_DFLASH_PRICES_MS="${TF_QWEN4_DFLASH_PRICES_MS:-20.46,22.32,24.18,26.04,27.90,29.76,31.62,33.48,10.69}"

@@ -25,7 +25,7 @@
   * Concurrent: **C4 `107.2` / `119.6` code**, **C8 `149.3` / `165.1` code**, **C16 `187.9` DF2 / `202.0` plain**, **C32 `216.4 tok/s`**
   * Low-VRAM (`MODE=low-vram`, `65k` ctx, host embeddings): **59.5** `tg128`, **106.7** code, **119.2** C4 code (`eff_bpw` **5.85**)
   * Prior baseline (`1.4.10`, no drafting): `tg128` `32.1 tok/s`, C4 `69.7 tok/s`
-* **Fresh 29 Dec focused serving-branch evidence** (`a17aaab15`, narrower than the full matrix): exactness passed every ABBA boot; optional FP8-pruned DFlash2 head measured `code ×1.056`, `prose ×1.076`, `json ×1.052`, `copy ×1.040`, `C4 ×1.009` versus pruned-BF16 base. Suffix drafting was not adopted; width 2–8 CUDA graphing was assessed but not implemented. Details: [`evidence/tensorfold-lever-abba-20261229/`](evidence/tensorfold-lever-abba-20261229/).
+* **Fresh 29 Dec focused serving-branch evidence** (`a17aaab15`, narrower than the full matrix): served-token exactness passed every ABBA boot; optional FP8-pruned DFlash2 head measured `code ×1.056`, `prose ×1.076`, `json ×1.052`, `copy ×1.040`, `C4 ×1.009` versus pruned-BF16 base. Suffix drafting was not adopted; width 2–8 CUDA graphing was assessed but not implemented. All arms used the downstream-only cuBLASLt draft-projection opt-in, whose internal bits are not byte-pinned to row-dot. Details: [`evidence/tensorfold-lever-abba-20261229/`](evidence/tensorfold-lever-abba-20261229/).
 * **Known TensorFold caveat:** a general long/wide-prefill defect remains unfixed; even a fresh non-drafted 1,082-token prompt failed with `Qwen4ProjectionShape` in the GB10 probe.
 
 ---

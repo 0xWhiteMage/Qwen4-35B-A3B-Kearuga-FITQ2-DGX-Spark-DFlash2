@@ -12,8 +12,11 @@ Fresh GB10 ABBA evidence is archived in
 [`../evidence/tensorfold-lever-abba-20261229/`](../evidence/tensorfold-lever-abba-20261229/).
 The final run used serving/prototype commit `a17aaab15`, order
 `fp8 base fp8_suffix suffix suffix fp8_suffix base fp8`, and passed server-hash
-exactness on every boot. All arms used cuBLASLt and the 98,592-row pruned head;
-FP8 arms quantized that same pruned head rather than the full vocabulary.
+exactness on every boot. Here exactness means final served greedy tokens matched;
+it is not proof that draft-projection logits are byte-equal across projection
+implementations. All arms used the downstream-only cuBLASLt opt-in and the
+98,592-row pruned head; FP8 arms quantized that same pruned head rather than the
+full vocabulary.
 
 | arm | code_off tok/s | prose_off | json_off | copy_repeat_off | C4 aggregate | mean ratio vs base |
 |---|---:|---:|---:|---:|---:|---|
@@ -91,7 +94,7 @@ OLS fits over `decode_s / rounds` vs `avg_w = 1 + proposed / rounds` (plain `w=1
 | **Parallel shard SHA-256 (`#12324`) + local overlay** | Boot `2,431.0 s → 32.7 s` cold / `21.0 s` warm (**74–116× faster**) | **KEEP (default)** |
 | **DFlash2 `--drafter` (`#12043`, `RadixArk` vs `incoai`)** | `RadixArk` wins `code_off` (`111.6` vs `102.5`), `code_on` (`74.9` vs `71.3`), `json_off` (`83.3` vs `82.3`), `tg128` (`60.3` vs `57.7`); `incoai` wins `math_on` (`87.7` vs `86.2`) | **KEEP (`RadixArk` default, `incoai` alt)** |
 | **`TF_QWEN4_DFLASH_PRICES_MS` (measured OLS)** | Unpriced defaults draft only `1.5–2.6` of `7` tokens/round; measured prices jump `code_off` **+26%**, `math_on` **+34%**, `prose_off` **+24%** | **KEEP** |
-| **Archived Wave 3 prototype** (`cublasLt` BF16 + pruned `98,592` BF16 head + lone prices for `parallel>1`) | `DFLASH_TIME` `~9.5 ms → 7.79 ms → 5.02 ms`; `code_off` `98.3 → 102.0 → 111.64 tok/s`, `tg128` `52.7 → 55.2 → 60.3 tok/s`; `100%` exact | **Superseded by `#12413` merged + `#12414`/`#12418` opt-ins in serving branch `a17aaab15`; fresh focused measurements above** |
+| **Archived Wave 3 prototype** (`cublasLt` BF16 + pruned `98,592` BF16 head + lone prices for `parallel>1`) | `DFLASH_TIME` `~9.5 ms → 7.79 ms → 5.02 ms`; `code_off` `98.3 → 102.0 → 111.64 tok/s`, `tg128` `52.7 → 55.2 → 60.3 tok/s`; `100%` final-token exact in those runs | **Superseded by `#12413` merged + downstream-only `#12414` and merged `#12418` opt-ins in serving branch `a17aaab15`; fresh focused measurements above** |
 | **`TF_QWEN4_PLE_POPULATE=1` (`#12362`, exact-BF16)** | Prefaults **40.96 GB** in **230–385 ms** (par1/4); eliminates cold page faults (auto-skips safely at `par32` when room < table) | **KEEP** |
 | **`TF_QWEN4_FAST_PROJ`** | Auto-on (`1`) = **48.9** vs `0` = **38.2 tok/s** (**+28.0%**) | **KEEP (default)** |
 | **`TF_QWEN4_AGG_PREFILL=1`** | C16 `187.11` vs `185.93` (+0.6%), TTFT p50 `881.5` vs `887.7 ms` | **KEEP (with `parallel>1`)** |

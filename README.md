@@ -95,7 +95,7 @@ Source: live [QuantMark Qwen4 leaderboard](https://kindlingai.github.io/quantmar
 
 > Measurement status: those full-matrix speeds were recorded on predecessor serving branch `eefe98f7a`. The current serving branch `a17aaab15` is rebased onto upstream `main` and carries the reviewed successors of the same opt-ins plus FP8-pruned draft-head support. A focused 29 Dec GB10 rerun passed exactness on every boot and measured another **+4–8% serial speed** from the optional FP8-pruned prototype; it is narrower evidence, not a repeat of the full 36-arm matrix.
 
-> **Numeric contract:** “exact” in the speed table means drafted greedy output matched the corresponding non-drafted greedy output token-for-token in those archived runs. The current TensorFold FITQ2 CUDA path still uses runtime block-128 int8 activation quantization (A8); it is **not** exact-activation or zero-loss BF16 serving. See [the TensorFold recipe](docs/recipes/tensorfold.md#numeric-contract-runtime-a8-not-exact-activation-execution).
+> **Numeric contract:** “exact” in the speed table means drafted greedy output matched the corresponding non-drafted greedy output token-for-token in those archived runs. The current TensorFold FITQ2 CUDA path still uses runtime block-128 int8 activation quantization (A8); it is **not** exact-activation or zero-loss BF16 serving. The downstream-only `TF_QWEN4_DFLASH_CUBLAS=1` launcher opt-in may also change draft-internal projection bits even when final verified tokens match; use `TENSORFOLD_OPTINS=0` for the staged row-dot baseline. See [the TensorFold recipe](docs/recipes/tensorfold.md#numeric-contract-runtime-a8-not-exact-activation-execution).
 
 ![Serving speed on one DGX Spark](assets/serving-performance.png)
 

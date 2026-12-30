@@ -2,9 +2,9 @@
 
 Serves **[`0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw`](https://huggingface.co/0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw)** natively through TensorFold's `families/qwen4` backend on CUDA (DGX Spark GB10 / `sm_121`) with **DFlash2 speculative decoding** (`#12043`). No flag selects FITQ 2.0 — TensorFold detects it from `fitq_manifest.json` and `config.json` (`quantization_config.quant_method == "fitq"`).
 
-- **Serving branch:** `0xWhiteMage/TensorFold:serve/kearuga-qwen4-fitq2-dflash2` @ `a17aaab15ade21a80a2737fff70022d68b2df993` — upstream `main` `b4761efc` + draft FITQ 2.0 PR `#12327` + the reviewed `#12414` cuBLASLt opt-in and `#12418`-style pruned-head behavior, plus the GDN CUDA header fix and the default-off FP8-pruned DFlash2 prototype. Upstream has since merged `#12418`; the FP8-pruned extension remains local prototype work.
+- **Serving branch:** `0xWhiteMage/TensorFold:serve/kearuga-qwen4-fitq2-dflash2` @ `a17aaab15ade21a80a2737fff70022d68b2df993` — upstream `main` `b4761efc` + draft FITQ 2.0 PR `#12327` + the downstream-only `#12414` cuBLASLt opt-in and `#12418`-style pruned-head behavior, plus the GDN CUDA header fix and the default-off FP8-pruned DFlash2 prototype. Upstream has since merged `#12418`; the FP8-pruned extension remains local prototype work.
 - **Merged upstream:** `#12324` (parallel shard verification; cold boot **2,431 s → 32.7 s** in the archived sweep) and `#12413` (multi-slot lone DFlash2 prices) are now in `ashhart/TensorFold` `main`; the serving branch is rebased onto that main.
-- **Still upstream-review dependent:** `#12327` (Qwen4 FITQ 2.0) remains draft and `#12414` (`TF_QWEN4_DFLASH_CUBLAS`) remains open, so the serving branch carries them. `#12418` (`TF_QWEN4_DFLASH_VOCAB`) is merged upstream; only the FP8-pruned extension remains local. No monolithic patch is needed.
+- **Still downstream-carried:** `#12327` (Qwen4 FITQ 2.0) remains draft and `#12414` (`TF_QWEN4_DFLASH_CUBLAS`) was withdrawn upstream after the exactness review, so the serving branch carries them downstream. `#12418` (`TF_QWEN4_DFLASH_VOCAB`) is merged upstream; only the FP8-pruned extension remains local. No monolithic patch is needed.
 - **Other merged upstream features in the branch:** `#12043` (DFlash2 `--drafter` on FITQ), `#12149` (SIMD FITQ2 decode/FWHT), `#12362` (`TF_QWEN4_PLE_POPULATE=1` for exact-BF16 PLE), `#12200`, `#12263`, `#11440`, `#11041`, `#10256`.
 - **Measurement status:** the 28 Dec speed table below is archived data from predecessor branch `eefe98f7a` / upstream `1272373b1b`. Fresh 29 Dec focused lever measurements on the current serving branch are archived in [`../../evidence/tensorfold-lever-abba-20261229/`](../../evidence/tensorfold-lever-abba-20261229/) and summarized in [`../serving-levers.md`](../serving-levers.md); they are not a replacement for the full 36-arm matrix.
 
@@ -16,7 +16,7 @@ An exact-activation FITQ CUDA path is a separate research direction (for example
 
 ## 1. Build (Zig 0.17.0 + CUDA 13)
 
-All-in-one serving branch (`0xWhiteMage/TensorFold:serve/kearuga-qwen4-fitq2-dflash2` @ `a17aaab15ade21a80a2737fff70022d68b2df993` — upstream `main` `b4761efc`, `#12327` FITQ 2.0 support, the open `#12414` opt-in, `#12418`-style pruned-head support, and FP8-pruned DFlash2 support):
+All-in-one serving branch (`0xWhiteMage/TensorFold:serve/kearuga-qwen4-fitq2-dflash2` @ `a17aaab15ade21a80a2737fff70022d68b2df993` — upstream `main` `b4761efc`, `#12327` FITQ 2.0 support, the downstream-only `#12414` opt-in, `#12418`-style pruned-head support, and FP8-pruned DFlash2 support):
 
 ```sh
 git clone -b serve/kearuga-qwen4-fitq2-dflash2 https://github.com/0xWhiteMage/TensorFold.git
@@ -61,7 +61,7 @@ PACK_DIR=./models/kearuga-fitq2 DRAFTER_DIR=./models/dflash2-radixark-bf16 MODE=
   bash scripts/serve_tensorfold.sh
 ```
 
-With the serving branch's open-PR opt-ins enabled (the turnkey launcher does this by default):
+With the serving branch's downstream opt-ins enabled (the turnkey launcher does this by default):
 
 ```sh
 export TF_QWEN4_PLE_POPULATE=1
@@ -80,7 +80,7 @@ zig-out/native/bin/tensorfold-native serve ./models/kearuga-fitq2 \
 
 *(Add `--embedding-residency host` to move the 0.947 GiB BF16 `embed_tokens` off GPU — lowers effective decoder bpw `6.084 → 5.852` at virtually identical speed: `59.5 tok/s` `tg128`, `106.7` `code_off`, `119.2` C4 code.)*
 
-### B. Same serving branch with the open opt-ins disabled
+### B. Same serving branch with the downstream opt-ins disabled
 
 Use this ablation to compare against the full BF16 DFlash2 head and row-dot draft projections. `#12413` is merged upstream, so measured lone prices apply at `--parallel > 1`; the old `--parallel 1` restriction is gone.
 
@@ -103,6 +103,7 @@ Use `--parallel 16` with `TF_QWEN4_AGG_PREFILL=1` (archived best: `187.9 tok/s` 
 
 ### Optional prototype / flags to skip / caveats
 
+- **`TF_QWEN4_DFLASH_CUBLAS=1` exactness boundary:** this downstream-only opt-in can change draft-projection bits because cuBLASLt does not use the staged row-dot kernel's reduction order. The archived GB10 receipt showed final committed greedy tokens equal; it did not prove byte equality of draft logits. Target verification still decides every emitted token. TensorFold PR `#12414` was withdrawn because upstream requires a pinned byte-equal reduction even behind an opt-in; use `TENSORFOLD_OPTINS=0` or `TF_QWEN4_DFLASH_CUBLAS=0` for the staged row-dot baseline.
 - **Optional prototype `TF_QWEN4_DFLASH_FP8=1`:** with `TF_QWEN4_DFLASH_VOCAB=98592`, the current serving branch quantizes the same 98,592-row pruned head to weight-only FP8. In the fresh focused GB10 ABBA this improved serial workloads by about **+4–8%** (`code ×1.056`, `prose ×1.076`, `json ×1.052`, `copy ×1.040`) with exact drafted output on every boot. It remains prototype-quality and is not the launcher default; admission accounting is conservative and the change has not been proposed upstream.
 - **Long/wide-prefill caveat:** the integrated FITQ2 serving path currently has an unfixed long-prefill defect. A fresh non-drafted 1,082-token prompt failed with `Qwen4ProjectionShape` in the GB10 probes. Treat long prompts and long cache-continuation prefills as a known-risk path; exact probe evidence is in [`../../evidence/tensorfold-lever-abba-20261229/`](../../evidence/tensorfold-lever-abba-20261229/).
 - **Do NOT set `TF_QWEN4_FUSED_ARGMAX=1`:** measured **−2.8% slower** on GB10 CUDA (`47.48` vs `48.86 tok/s`).
