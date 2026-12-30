@@ -1,0 +1,6 @@
+== serve-log scan ==
+/opt/bench/results/adoption/serve-baseline.log:0
+/opt/bench/results/adoption/serve-fp8.log:0
+/opt/bench/results/adoption/serve-prod.log:0
+/opt/bench/results/adoption/serve-unpruned.log:0
+no panic/sticky lines

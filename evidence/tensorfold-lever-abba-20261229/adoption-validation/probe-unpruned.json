@@ -1,0 +1,16 @@
+{
+ "smoke": {
+  "ct": null,
+  "completion_tokens": 4,
+  "finish": "stop",
+  "text_sha": "cc53547b95f0a556",
+  "content_sha": "78b54fe0299011d6",
+  "prompt_tokens": 36,
+  "cached_tokens": 0,
+  "ttft_s": 0.3305,
+  "decode_tok_s": 43.66,
+  "e2e_tok_s": 10.02,
+  "elapsed_s": 0.3993
+ },
+ "SMOKE_PASS": true
+}

@@ -143,7 +143,7 @@ Your OpenAI-compatible client
 | **TandemEngine** *(AGPL-3.0)* | Users already running Tandem's MXFP8 runtime | **[Tandem recipe](docs/recipes/tandem.md)** · [`serve_tandem.sh`](scripts/serve_tandem.sh) | **#195 merged upstream** · GPU gate pending |
 | **REXL3** *(AGPL-3.0)* | Exporting to EXL3 for REXL3's runtime | **[REXL3 recipe](docs/recipes/rexl3.md)** · [`convert_rexl3.sh`](scripts/convert_rexl3.sh) · [`serve_rexl3.sh`](scripts/serve_rexl3.sh) | Fork-only (`#273`/`#274` closed upstream) · GB10 serve pending |
 
-> **Known TensorFold serving caveat:** the integrated FITQ2 path currently has an unfixed long/wide-prefill defect. In GB10 probes, even a fresh non-drafted 1,082-token prompt failed with `Qwen4ProjectionShape`; see [`evidence/tensorfold-lever-abba-20261229/`](evidence/tensorfold-lever-abba-20261229/) before using long prompts or long cache-continuation prefills.
+> **Known TensorFold serving caveat:** the pinned serving branch `a17aaab15` has a long/wide-prefill defect. In GB10 probes, even a fresh non-drafted 1,082-token prompt failed with `Qwen4ProjectionShape`; see [`evidence/tensorfold-lever-abba-20261229/`](evidence/tensorfold-lever-abba-20261229/) before using long prompts or long cache-continuation prefills. **Update 31 Dec:** the fix is validated on `integrate/serve-upstream-20261230` (`9db0059ba2`) — wide prefill exact to 7,481-token prompts, drafted/non-drafted token-identical — adoption of that branch as the serving pin is pending owner decision; until then the caveat applies to the pinned branch.
 
 > Ready to spin it up? Copy three commands below and you're serving locally.
 

@@ -1,0 +1,4 @@
+want commit: 9db0059ba2
+tf-commit.txt: 9db0059ba24447eecc9cefb561790bc8c8022895
+src HEAD: 9db0059ba24447eecc9cefb561790bc8c8022895
+7d7bf61bd3e16f8f651f6107ee371539cf1896b2419e280224d963ffafce31fa  /opt/bench/tf-src/zig-out/native/bin/tensorfold-native
