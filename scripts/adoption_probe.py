@@ -75,24 +75,54 @@ def cmd_full():
     r['pass'] = 'exception' not in r and (r.get('completion_tokens') or 0) > 0 and (r.get('prompt_tokens') or 0) >= 6000
     res['longctx'] = {'probe': r, 'LONGCTX_PASS': r['pass'], 'prompt_tokens': r.get('prompt_tokens')}
 
-    # ---- tools ----
+    # ---- tools (non-stream first, streaming-accumulation fallback) ----
+    tool_msgs = [{'role': 'user', 'content': 'Adoption probe T1 nonce-tl3. What is the weather in Paris right now? You must use the available tool.'}]
+    tool_defs = [{'type': 'function', 'function': {
+        'name': 'get_weather',
+        'description': 'Get the current weather in a city',
+        'parameters': {'type': 'object', 'properties': {'city': {'type': 'string'}}, 'required': ['city']},
+    }}]
     try:
-        tools_payload = {
-            'model': model,
-            'messages': [{'role': 'user', 'content': 'Adoption probe T1 nonce-tl3. What is the weather in Paris right now? You must use the available tool.'}],
-            'max_tokens': 128, 'temperature': 0.0, 'stream': False,
-            'tools': [{'type': 'function', 'function': {
-                'name': 'get_weather',
-                'description': 'Get the current weather in a city',
-                'parameters': {'type': 'object', 'properties': {'city': {'type': 'string'}}, 'required': ['city']},
-            }}],
-            'tool_choice': 'auto',
-        }
-        tr = bench_suite.http_json(base + '/v1/chat/completions', tools_payload, timeout=120)
-        msg = (tr.get('choices') or [{}])[0].get('message') or {}
-        tcs = msg.get('tool_calls') or []
         tpass = False
         detail = {}
+        tcs = []
+        mode = 'nonstream'
+        try:
+            tr = bench_suite.http_json(base + '/v1/chat/completions', {
+                'model': model, 'messages': tool_msgs, 'max_tokens': 128, 'temperature': 0.0,
+                'stream': False, 'tools': tool_defs, 'tool_choice': 'auto'}, timeout=120)
+            msg = (tr.get('choices') or [{}])[0].get('message') or {}
+            tcs = msg.get('tool_calls') or []
+        except Exception:
+            mode = 'stream'
+            import urllib.request as _ur
+            body = {'model': model, 'messages': tool_msgs, 'max_tokens': 128, 'temperature': 0.0,
+                    'stream': True, 'stream_options': {'include_usage': True},
+                    'tools': tool_defs, 'tool_choice': 'auto'}
+            req = _ur.Request(base + '/v1/chat/completions', data=json.dumps(body).encode(), headers={'Content-Type': 'application/json'})
+            acc = {}
+            with _ur.urlopen(req, timeout=120) as resp:
+                for raw in resp:
+                    line = raw.decode('utf-8', 'replace').strip()
+                    if not line.startswith('data:'):
+                        continue
+                    p = line[5:].strip()
+                    if p == '[DONE]':
+                        break
+                    d = json.loads(p)
+                    for ch in d.get('choices', []):
+                        for tc in ((ch.get('delta') or {}).get('tool_calls') or []):
+                            ix = tc.get('index', 0)
+                            slot = acc.setdefault(ix, {'name': '', 'arguments': '', 'id': None})
+                            if tc.get('id'):
+                                slot['id'] = tc['id']
+                            fn = tc.get('function') or {}
+                            if fn.get('name'):
+                                slot['name'] += fn['name']
+                            if fn.get('arguments'):
+                                slot['arguments'] += fn['arguments']
+            tcs = [{'function': {'name': s['name'], 'arguments': s['arguments']}, 'id': s['id']} for _, s in sorted(acc.items())]
+        detail['mode'] = mode
         if tcs:
             fn = (tcs[0].get('function') or {})
             detail['name'] = fn.get('name')
