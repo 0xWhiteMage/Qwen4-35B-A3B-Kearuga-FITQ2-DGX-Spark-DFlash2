@@ -162,9 +162,12 @@ module. A candidate fix (chunking that one projection so every piece executes
 the <=128-row path already used by all short-chunk traffic) is commit
 `a43287ac5c` on `integrate/serve-upstream-20261230`. It is compile- and
 host-test-verified only and **not yet GPU-validated**; none of the probe
-conclusions above change. `probe-row-threshold-pod.sh` in this directory is the
-prepared validation probe: it bisects the predicted 128-row threshold and
-checks drafted/non-drafted exactness on a long document.
+conclusions above change. Update (same day): **GPU-validated on a GB10 pod** — wide prefill passes at
+every width up to multi-chunk 2305-token prompts (pre-fix fatal above 128
+rows), drafted and non-drafted, with a 96-token exact match and a passing C4
+concurrent wide-prefill smoke. Full run artifacts are in
+`probe-rowthresh-validation/`; probes: `probe-row-threshold-pod.sh`,
+`probe-exactness-extended-pod.sh` (both use cache-defeating unique nonces).
 
 `probe-c4post-c4nodraft` (without `-v2`) is omitted from this public evidence
 set because its attempted nodraft edit did not actually add `draft:false`; it is
