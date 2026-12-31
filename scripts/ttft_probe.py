@@ -105,15 +105,23 @@ def main():
     base = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8899"
     tag = sys.argv[2] if len(sys.argv) > 2 else "run"
     model = sys.argv[3] if len(sys.argv) > 3 else "kearuga-fitq2"
-    lengths = [64, 256, 512, 1024, 2048, 4096, 7000]
+    # optional 4th arg: comma-separated custom ladder lengths + 5th arg reps
+    if len(sys.argv) > 4:
+        lengths = [int(x) for x in sys.argv[4].split(",")]
+    else:
+        lengths = [64, 256, 512, 1024, 2048, 4096, 7000]
+    reps = int(sys.argv[5]) if len(sys.argv) > 5 else 2
     out = {"tag": tag, "base": base, "ladders": {}}
 
-    print(f"[{tag}] ladder draft-default", flush=True)
-    out["ladders"]["default"] = run_ladder(base, model, lengths, 2, extra=None, tag=tag + "d")
+    print(f"[{tag}] ladder draft-default lengths={lengths} reps={reps}", flush=True)
+    out["ladders"]["default"] = run_ladder(base, model, lengths, reps, extra=None, tag=tag + "d")
     print(f"[{tag}] ladder draft-off", flush=True)
-    out["ladders"]["nodraft"] = run_ladder(base, model, lengths, 2, extra={"draft": False}, tag=tag + "n")
+    out["ladders"]["nodraft"] = run_ladder(base, model, lengths, reps, extra={"draft": False}, tag=tag + "n")
 
-    path = f"/opt/bench/results/ttft/ttft-probe-{tag}.json"
+    import os
+    outdir = os.environ.get("TTFT_PROBE_OUT", "/opt/bench/results/ttft")
+    os.makedirs(outdir, exist_ok=True)
+    path = f"{outdir}/ttft-probe-{tag}.json"
     with open(path, "w") as f:
         json.dump(out, f, indent=1)
     print(f"[{tag}] wrote {path}", flush=True)
