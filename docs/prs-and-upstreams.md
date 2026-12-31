@@ -18,7 +18,7 @@ All submissions for `0xWhiteMage/Qwen4-35B-A3B-Kearuga-FITQ2-5.7bpw` (current pu
 
 ## Integrated TensorFold serving branch
 
-`0xWhiteMage/TensorFold:serve/kearuga-qwen4-fitq2-dflash2` is at **`9db0059ba24447eecc9cefb561790bc8c8022895`** — fast-forwarded 31 Dec 2026 to the adoption-validated integration branch (upstream `main` merged at `ad41792ab1` + the wide-prefill projection-shape fix + the FITQ test-rot fix). The pre-integration pin `a17aaab15` is preserved as branch `serve/kearuga-qwen4-fitq2-preintegration-rollback`.
+`0xWhiteMage/TensorFold:serve/kearuga-qwen4-fitq2-dflash2` is at **`746bbf692fda40b11292cd95cfa5601094cdb7e1`** — fast-forwarded 31 Dec 2026 to the adoption-validated integration branch `9db0059ba2` (upstream `main` merged at `ad41792ab1` + the wide-prefill projection-shape fix + the FITQ test-rot fix) plus the device-validated fq10 oracle harness fix (test-harness-only — serving binary behavior identical; device proof: fitq-contract 85/85 kernels pass gates 1-4, 22/22 controls red as planted, pod evidence in `evidence/ttft-prefill-20261231/fitq-contract-fixed.log`). The pre-integration pin `a17aaab15` is preserved as branch `serve/kearuga-qwen4-fitq2-preintegration-rollback`.
 
 It combines:
 
