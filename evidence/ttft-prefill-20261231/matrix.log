@@ -1,0 +1,107 @@
+== boot prod 09:19:13Z
+boot prod healthy-loop-end at 240s
+info: Qwen4 CUDA DFlash2: cublasLt BF16 projection enabled (32 MiB workspace)
+info: Qwen4 DFlash2 pruned draft head: 98592/248320 rows BF16
+tensorfold: cannot load pinned Qwen4 Ultra release tokenizer assets (FileNotFound): /opt/bench/tf-src/zig-out/native/share/tensorfold/tokenizers/qwen4-ultra/tokenizer.json must have SHA-256 acfb8b5f1aefe5b6705cb33f4bd82e0525efcd6c26658f26a15397696983262e
+[prod] ladder draft-default
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/urllib/request.py", line 1344, in do_open
+    h.request(req.get_method(), req.selector, req.data, headers,
+  File "/usr/lib/python3.12/http/client.py", line 1365, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+  File "/usr/lib/python3.12/http/client.py", line 1411, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+  File "/usr/lib/python3.12/http/client.py", line 1360, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+  File "/usr/lib/python3.12/http/client.py", line 1120, in _send_output
+    self.send(msg)
+  File "/usr/lib/python3.12/http/client.py", line 1064, in send
+    self.connect()
+  File "/usr/lib/python3.12/http/client.py", line 1030, in connect
+    self.sock = self._create_connection(
+                ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/socket.py", line 852, in create_connection
+    raise exceptions[0]
+  File "/usr/lib/python3.12/socket.py", line 837, in create_connection
+    sock.connect(sa)
+ConnectionRefusedError: [Errno 111] Connection refused
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/opt/bench/recipe/ttft_probe.py", line 110, in <module>
+    main()
+  File "/opt/bench/recipe/ttft_probe.py", line 99, in main
+    out["ladders"]["default"] = run_ladder(base, model, lengths, 2, extra=None, tag=tag + "d")
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/bench/recipe/ttft_probe.py", line 84, in run_ladder
+    r = chat_stream(base, model, make_prompt(n, nonce), max_tokens=8, extra=extra)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/bench/recipe/ttft_probe.py", line 33, in chat_stream
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 215, in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 515, in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 532, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 1373, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 1347, in do_open
+    raise URLError(err)
+urllib.error.URLError: <urlopen error [Errno 111] Connection refused>
+prod decode check done
+== boot prodprices 09:23:21Z
+== boot prod 09:26:13Z
+boot prod healthy-loop-end at 35s
+[tensorfold] request limits: images none, videos none; context 8192 tokens; reply at most 8191 tokens (4096 without max_tokens); tools accepted, tool_choice "required" too
+[tensorfold] thinking on (the chat template's default): replies reason in reasoning_content before the answer in content, and max_tokens counts both. --no-thinking turns it off; a request can send chat_template_kwargs {"enable_thinking": false}
+[tensorfold] 127.0.0.1 "GET /v1/models HTTP/1.1" 200 -
+[prod] ladder draft-default
+  len~64 rep0: ttft 1.0375s prompt_tokens 87 cached 0
+  len~64 rep1: ttft 0.1886s prompt_tokens 87 cached 0
+  len~256 rep0: ttft 0.2333s prompt_tokens 218 cached 0
+  len~256 rep1: ttft 0.2313s prompt_tokens 218 cached 0
+  len~512 rep0: ttft 0.2426s prompt_tokens 387 cached 0
+  len~512 rep1: ttft 0.2473s prompt_tokens 387 cached 0
+  len~1024 rep0: ttft 0.3387s prompt_tokens 739 cached 0
+  len~1024 rep1: ttft 0.34s prompt_tokens 739 cached 0
+  len~2048 rep0: ttft 0.4947s prompt_tokens 1441 cached 0
+  len~2048 rep1: ttft 0.5701s prompt_tokens 1441 cached 0
+  len~4096 rep0: ttft 0.9063s prompt_tokens 2832 cached 0
+  len~4096 rep1: ttft 0.892s prompt_tokens 2832 cached 0
+  len~7000 rep0: ttft 1.5s prompt_tokens 4808 cached 0
+  len~7000 rep1: ttft 1.5606s prompt_tokens 4808 cached 16
+[prod] ladder draft-off
+  len~64 rep0: ttft 0.266s prompt_tokens 87 cached 16
+  len~64 rep1: ttft 0.2142s prompt_tokens 87 cached 16
+  len~256 rep0: ttft 0.2534s prompt_tokens 218 cached 16
+  len~256 rep1: ttft 0.2706s prompt_tokens 218 cached 16
+  len~512 rep0: ttft 0.4191s prompt_tokens 387 cached 16
+  len~512 rep1: ttft 0.3432s prompt_tokens 387 cached 16
+  len~1024 rep0: ttft 0.3957s prompt_tokens 739 cached 16
+  len~1024 rep1: ttft 0.4401s prompt_tokens 739 cached 16
+  len~2048 rep0: ttft 0.6707s prompt_tokens 1441 cached 16
+  len~2048 rep1: ttft 0.6809s prompt_tokens 1441 cached 16
+  len~4096 rep0: ttft 0.9583s prompt_tokens 2832 cached 16
+  len~4096 rep1: ttft 0.9781s prompt_tokens 2832 cached 16
+  len~7000 rep0: ttft 1.6956s prompt_tokens 4808 cached 16
+  len~7000 rep1: ttft 1.5085s prompt_tokens 4808 cached 16
+[prod] wrote /opt/bench/results/ttft/ttft-probe-prod.json
+prod decode check done
+== boot prodprices 09:27:35Z
+boot prodprices healthy-loop-end at 40s
+[tensorfold] request limits: images none, videos none; context 8192 tokens; reply at most 8191 tokens (4096 without max_tokens); tools accepted, tool_choice "required" too
+[tensorfold] thinking on (the chat template's default): replies reason in reasoning_content before the answer in content, and max_tokens counts both. --no-thinking turns it off; a request can send chat_template_kwargs {"enable_thinking": false}
+[tensorfold] 127.0.0.1 "GET /v1/models HTTP/1.1" 200 -
+prodprices decode check done
+no nsys available — skipping kernel trace
+== matrix done 09:28:35Z

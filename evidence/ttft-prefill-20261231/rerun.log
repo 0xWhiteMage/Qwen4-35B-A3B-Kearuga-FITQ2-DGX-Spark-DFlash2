@@ -1,0 +1,33 @@
+boot rc-loop done 09:31:41Z
+[prod2] ladder draft-default
+  len~64 rep0: ttft 0.3368s prompt_tokens 83 cached 0
+  len~64 rep1: ttft 0.1955s prompt_tokens 83 cached 0
+  len~256 rep0: ttft 0.2295s prompt_tokens 236 cached 0
+  len~256 rep1: ttft 0.2306s prompt_tokens 252 cached 0
+  len~512 rep0: ttft 0.2595s prompt_tokens 465 cached 0
+  len~512 rep1: ttft 0.2509s prompt_tokens 444 cached 0
+  len~1024 rep0: ttft 0.3314s prompt_tokens 840 cached 0
+  len~1024 rep1: ttft 0.3449s prompt_tokens 889 cached 0
+  len~2048 rep0: ttft 0.5552s prompt_tokens 1674 cached 0
+  len~2048 rep1: ttft 0.5585s prompt_tokens 1677 cached 0
+  len~4096 rep0: ttft 1.0022s prompt_tokens 3349 cached 0
+  len~4096 rep1: ttft 1.0087s prompt_tokens 3361 cached 0
+  len~7000 rep0: ttft 1.6783s prompt_tokens 5629 cached 0
+  len~7000 rep1: ttft 1.6563s prompt_tokens 5679 cached 16
+[prod2] ladder draft-off
+  len~64 rep0: ttft 0.1493s prompt_tokens 84 cached 16
+  len~64 rep1: ttft 0.1774s prompt_tokens 87 cached 16
+  len~256 rep0: ttft 0.2247s prompt_tokens 246 cached 16
+  len~256 rep1: ttft 0.2263s prompt_tokens 247 cached 16
+  len~512 rep0: ttft 0.3316s prompt_tokens 442 cached 16
+  len~512 rep1: ttft 0.3069s prompt_tokens 462 cached 16
+  len~1024 rep0: ttft 0.7065s prompt_tokens 867 cached 16
+  len~1024 rep1: ttft 0.5868s prompt_tokens 889 cached 16
+  len~2048 rep0: ttft 0.7076s prompt_tokens 1697 cached 16
+  len~2048 rep1: ttft 0.6309s prompt_tokens 1676 cached 16
+  len~4096 rep0: ttft 1.3852s prompt_tokens 3345 cached 16
+  len~4096 rep1: ttft 1.2281s prompt_tokens 3349 cached 16
+  len~7000 rep0: ttft 1.7134s prompt_tokens 5627 cached 16
+  len~7000 rep1: ttft 1.9974s prompt_tokens 5655 cached 16
+[prod2] wrote /opt/bench/results/ttft/ttft-probe-prod2.json
+PROBE2-DONE

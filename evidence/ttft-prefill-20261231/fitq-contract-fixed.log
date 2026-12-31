@@ -1,0 +1,386 @@
+PASS nonfinite cuda fitq_dec tf_fitq_dec_t2: 4480 non-finite and 5760 finite outputs match the float64 classes
+PASS repeat cuda fitq_dec tf_fitq_dec_t2: five runs byte-identical (4096 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_dec tf_fitq_dec_t2: 19 shapes within the float64 bound (worst 0.996 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_dec tf_fitq_dec_t2: declares none sums
+FAIL shapes control: FITQ t2 decode rows against its phases one step late: at 1x2048x2048 output 0 is 6.720000e2 where float64 gives -8.315828e3: 276.59 of its bound
+CONTROL control: FITQ t2 decode rows against its phases one step late: red at shapes, as planted
+PASS nonfinite cuda fitq_dec tf_fitq_dec_t2p5: 4480 non-finite and 5760 finite outputs match the float64 classes
+PASS repeat cuda fitq_dec tf_fitq_dec_t2p5: five runs byte-identical (4096 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_dec tf_fitq_dec_t2p5: 19 shapes within the float64 bound (worst 0.995 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_dec tf_fitq_dec_t2p5: declares none sums
+FAIL shapes control: FITQ t2p5 decode rows against its phases one step late: at 1x2048x2048 output 0 is 1.049600e4 where float64 gives 2.371269e3: 874.75 of its bound
+CONTROL control: FITQ t2p5 decode rows against its phases one step late: red at shapes, as planted
+PASS nonfinite cuda fitq_dec tf_fitq_dec_t3: 4480 non-finite and 5760 finite outputs match the float64 classes
+PASS repeat cuda fitq_dec tf_fitq_dec_t3: five runs byte-identical (4096 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_dec tf_fitq_dec_t3: 19 shapes within the float64 bound (worst 0.995 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_dec tf_fitq_dec_t3: declares none sums
+FAIL shapes control: FITQ t3 decode rows against its phases one step late: at 1x2048x2048 output 0 is -2.192000e3 where float64 gives -3.973714e0: 111420.85 of its bound
+CONTROL control: FITQ t3 decode rows against its phases one step late: red at shapes, as planted
+PASS nonfinite cuda fitq_dec tf_fitq_dec_t3p5: 4480 non-finite and 5760 finite outputs match the float64 classes
+PASS repeat cuda fitq_dec tf_fitq_dec_t3p5: five runs byte-identical (4096 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_dec tf_fitq_dec_t3p5: 19 shapes within the float64 bound (worst 0.995 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_dec tf_fitq_dec_t3p5: declares none sums
+FAIL shapes control: FITQ t3p5 decode rows against its phases one step late: at 1x2048x2048 output 0 is 3.640000e2 where float64 gives -2.634652e1: 3714.88 of its bound
+CONTROL control: FITQ t3p5 decode rows against its phases one step late: red at shapes, as planted
+PASS nonfinite cuda fitq_dec tf_fitq_dec_t4: 4480 non-finite and 5760 finite outputs match the float64 classes
+PASS repeat cuda fitq_dec tf_fitq_dec_t4: five runs byte-identical (4096 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_dec tf_fitq_dec_t4: 19 shapes within the float64 bound (worst 0.995 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_dec tf_fitq_dec_t4: declares none sums
+FAIL shapes control: FITQ t4 decode rows against its phases one step late: at 1x2048x2048 output 0 is -8.080000e2 where float64 gives -5.851293e2: 97.40 of its bound
+CONTROL control: FITQ t4 decode rows against its phases one step late: red at shapes, as planted
+PASS nonfinite cuda fitq_dec tf_fitq_dec_t5: 4480 non-finite and 5760 finite outputs match the float64 classes
+PASS repeat cuda fitq_dec tf_fitq_dec_t5: five runs byte-identical (4096 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_dec tf_fitq_dec_t5: 19 shapes within the float64 bound (worst 0.995 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_dec tf_fitq_dec_t5: declares none sums
+FAIL shapes control: FITQ t5 decode rows against its phases one step late: at 1x2048x2048 output 0 is -1.184000e3 where float64 gives -1.071835e3: 26.75 of its bound
+CONTROL control: FITQ t5 decode rows against its phases one step late: red at shapes, as planted
+PASS nonfinite cuda fitq_dec tf_fitq_dec_t6: 4480 non-finite and 5760 finite outputs match the float64 classes
+PASS repeat cuda fitq_dec tf_fitq_dec_t6: five runs byte-identical (4096 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_dec tf_fitq_dec_t6: 19 shapes within the float64 bound (worst 0.995 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_dec tf_fitq_dec_t6: declares none sums
+FAIL shapes control: FITQ t6 decode rows against its phases one step late: at 1x2048x2048 output 0 is -2.016000e3 where float64 gives -4.778960e2: 820.45 of its bound
+CONTROL control: FITQ t6 decode rows against its phases one step late: red at shapes, as planted
+PASS nonfinite cuda fitq_dec tf_fitq_dec_plain8: 4480 non-finite and 5760 finite outputs match the float64 classes
+PASS repeat cuda fitq_dec tf_fitq_dec_plain8: five runs byte-identical (4096 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_dec tf_fitq_dec_plain8: 19 shapes within the float64 bound (worst 0.995 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_dec tf_fitq_dec_plain8: declares none sums
+PASS nonfinite cuda fitq_rot tf_fitq_rot: the stated rule holds: a row holding NaN or an infinity gives int8 zeros, sum 0 and absmax NaN; other rows = CPU mirror
+PASS repeat cuda fitq_rot tf_fitq_rot: five runs byte-identical (2056 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_rot tf_fitq_rot: 12 shapes exact by its own check (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_rot tf_fitq_rot: declares none sums
+PASS nonfinite cuda fitq_rot tf_fitq_rot_spread: the stated rule holds: a row holding NaN or an infinity gives int8 zeros, sum 0 and absmax NaN; other rows = CPU mirror
+PASS repeat cuda fitq_rot tf_fitq_rot_spread: five runs byte-identical (6152 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_rot tf_fitq_rot_spread: 11 shapes exact by its own check (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_rot tf_fitq_rot_spread: declares none sums
+FAIL shapes control: FITQ producer at half its input block: at 1x2048x1: int8 rows, absmax or sums differ from the CPU mirror
+CONTROL control: FITQ producer at half its input block: red at shapes, as planted
+FAIL shapes control: FITQ decode rows skip a partial row block: at 1x16x2048 output 0 is -nan where float64 gives -2.234732e1: nan of its bound
+CONTROL control: FITQ decode rows skip a partial row block: red at shapes, as planted
+FAIL repeat control: FITQ decode sums left in the split-K scratch: a run changed its inputs
+CONTROL control: FITQ decode sums left in the split-K scratch: red at repeat, as planted
+FAIL nonfinite control: FITQ decode with a non-finite absmax made finite: 4096 of 10240 outputs differ in class; first at 2048: pos_inf where float64 gives nan
+CONTROL control: FITQ decode with a non-finite absmax made finite: red at nonfinite, as planted
+PASS nonfinite cuda fitq_dec tf_fitq_dec_t3p5_4v: 4480 non-finite and 5760 finite outputs match the float64 classes
+PASS repeat cuda fitq_dec tf_fitq_dec_t3p5_4v: five runs byte-identical (16384 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_dec tf_fitq_dec_t3p5_4v: 16 shapes within the float64 bound (worst 0.993 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_dec tf_fitq_dec_t3p5_4v: declares none sums
+PASS nonfinite cuda fitq_dec tf_fitq_dec_t4_4v: 4480 non-finite and 5760 finite outputs match the float64 classes
+PASS repeat cuda fitq_dec tf_fitq_dec_t4_4v: five runs byte-identical (16384 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_dec tf_fitq_dec_t4_4v: 16 shapes within the float64 bound (worst 0.995 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_dec tf_fitq_dec_t4_4v: declares none sums
+PASS nonfinite cuda fitq_dec tf_fitq_dec_t5_4v: 4480 non-finite and 5760 finite outputs match the float64 classes
+PASS repeat cuda fitq_dec tf_fitq_dec_t5_4v: five runs byte-identical (16384 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_dec tf_fitq_dec_t5_4v: 16 shapes within the float64 bound (worst 0.993 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_dec tf_fitq_dec_t5_4v: declares none sums
+PASS nonfinite cuda fitq_dec tf_fitq_dec_t6_4v: 4480 non-finite and 5760 finite outputs match the float64 classes
+PASS repeat cuda fitq_dec tf_fitq_dec_t6_4v: five runs byte-identical (16384 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_dec tf_fitq_dec_t6_4v: 16 shapes within the float64 bound (worst 0.994 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_dec tf_fitq_dec_t6_4v: declares none sums
+FAIL shapes control: FITQ t4 4-row decode with one row value sum off by one: at 4x2048x2048 output 24 is 1.400000e1 where float64 gives 1.408562e1: 1.50 of its bound
+CONTROL control: FITQ t4 4-row decode with one row value sum off by one: red at shapes, as planted
+PASS nonfinite cuda fitq_dec tf_fitq_dec_narrow_wn_t4_1: 4480 non-finite and 5760 finite outputs match the float64 classes
+PASS repeat cuda fitq_dec tf_fitq_dec_narrow_wn_t4_1: five runs byte-identical (4096 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_dec tf_fitq_dec_narrow_wn_t4_1: 17 shapes within the float64 bound (worst 0.996 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_dec tf_fitq_dec_narrow_wn_t4_1: declares none sums
+FAIL shapes control: FITQ t4 wn decode rows against its phases one step late: at 1x2048x2048 output 0 is 6.680000e2 where float64 gives 6.441386e2: 9.48 of its bound
+CONTROL control: FITQ t4 wn decode rows against its phases one step late: red at shapes, as planted
+PASS nonfinite cuda fitq_dec tf_fitq_dec_narrow_wn_t5_1: 4480 non-finite and 5760 finite outputs match the float64 classes
+PASS repeat cuda fitq_dec tf_fitq_dec_narrow_wn_t5_1: five runs byte-identical (4096 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_dec tf_fitq_dec_narrow_wn_t5_1: 17 shapes within the float64 bound (worst 0.993 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_dec tf_fitq_dec_narrow_wn_t5_1: declares none sums
+FAIL shapes control: FITQ t5 wn decode rows against its phases one step late: at 1x2048x2048 output 0 is 8.680000e2 where float64 gives 1.456345e3: 103.34 of its bound
+CONTROL control: FITQ t5 wn decode rows against its phases one step late: red at shapes, as planted
+PASS nonfinite cuda fitq_dec tf_fitq_dec_narrow_wn_t6_1: 4480 non-finite and 5760 finite outputs match the float64 classes
+PASS repeat cuda fitq_dec tf_fitq_dec_narrow_wn_t6_1: five runs byte-identical (4096 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_dec tf_fitq_dec_narrow_wn_t6_1: 17 shapes within the float64 bound (worst 0.994 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_dec tf_fitq_dec_narrow_wn_t6_1: declares none sums
+FAIL shapes control: FITQ t6 wn decode rows against its phases one step late: at 1x2048x2048 output 0 is 4.460000e2 where float64 gives 9.693959e2: 138.04 of its bound
+CONTROL control: FITQ t6 wn decode rows against its phases one step late: red at shapes, as planted
+PASS nonfinite cuda fitq_dec tf_fitq_dec_narrow_t2: 4480 non-finite and 5760 finite outputs match the float64 classes
+PASS repeat cuda fitq_dec tf_fitq_dec_narrow_t2: five runs byte-identical (4096 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_dec tf_fitq_dec_narrow_t2: 19 shapes within the float64 bound (worst 0.995 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_dec tf_fitq_dec_narrow_t2: declares none sums
+PASS nonfinite cuda fitq_dec tf_fitq_dec_narrow_t2p5: 4480 non-finite and 5760 finite outputs match the float64 classes
+PASS repeat cuda fitq_dec tf_fitq_dec_narrow_t2p5: five runs byte-identical (4096 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_dec tf_fitq_dec_narrow_t2p5: 19 shapes within the float64 bound (worst 0.994 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_dec tf_fitq_dec_narrow_t2p5: declares none sums
+PASS nonfinite cuda fitq_dec tf_fitq_dec_narrow_t3: 4480 non-finite and 5760 finite outputs match the float64 classes
+PASS repeat cuda fitq_dec tf_fitq_dec_narrow_t3: five runs byte-identical (4096 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_dec tf_fitq_dec_narrow_t3: 19 shapes within the float64 bound (worst 0.993 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_dec tf_fitq_dec_narrow_t3: declares none sums
+PASS nonfinite cuda fitq_dec tf_fitq_dec_narrow_t3p5: 4480 non-finite and 5760 finite outputs match the float64 classes
+PASS repeat cuda fitq_dec tf_fitq_dec_narrow_t3p5: five runs byte-identical (4096 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_dec tf_fitq_dec_narrow_t3p5: 19 shapes within the float64 bound (worst 0.995 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_dec tf_fitq_dec_narrow_t3p5: declares none sums
+PASS nonfinite cuda fitq_dec tf_fitq_dec_narrow_t4: 4480 non-finite and 5760 finite outputs match the float64 classes
+PASS repeat cuda fitq_dec tf_fitq_dec_narrow_t4: five runs byte-identical (4096 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_dec tf_fitq_dec_narrow_t4: 19 shapes within the float64 bound (worst 0.995 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_dec tf_fitq_dec_narrow_t4: declares none sums
+PASS nonfinite cuda fitq_dec tf_fitq_dec_narrow_t5: 4480 non-finite and 5760 finite outputs match the float64 classes
+PASS repeat cuda fitq_dec tf_fitq_dec_narrow_t5: five runs byte-identical (4096 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_dec tf_fitq_dec_narrow_t5: 19 shapes within the float64 bound (worst 0.995 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_dec tf_fitq_dec_narrow_t5: declares none sums
+PASS nonfinite cuda fitq_dec tf_fitq_dec_narrow_t6: 4480 non-finite and 5760 finite outputs match the float64 classes
+PASS repeat cuda fitq_dec tf_fitq_dec_narrow_t6: five runs byte-identical (4096 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_dec tf_fitq_dec_narrow_t6: 19 shapes within the float64 bound (worst 0.995 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_dec tf_fitq_dec_narrow_t6: declares none sums
+PASS nonfinite cuda fitq_dec tf_fitq_dec_narrow_plain8: 4480 non-finite and 5760 finite outputs match the float64 classes
+PASS repeat cuda fitq_dec tf_fitq_dec_narrow_plain8: five runs byte-identical (4096 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_dec tf_fitq_dec_narrow_plain8: 19 shapes within the float64 bound (worst 0.996 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_dec tf_fitq_dec_narrow_plain8: declares none sums
+PASS nonfinite cuda fitq_dec tf_fitq_dec_narrow_fq2: 4480 non-finite and 5760 finite outputs match the float64 classes
+PASS repeat cuda fitq_dec tf_fitq_dec_narrow_fq2: five runs byte-identical (4096 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_dec tf_fitq_dec_narrow_fq2: 19 shapes within the float64 bound (worst 0.995 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_dec tf_fitq_dec_narrow_fq2: declares none sums
+PASS nonfinite cuda fitq_dec tf_fitq_dec_narrow_fq2p5: 4480 non-finite and 5760 finite outputs match the float64 classes
+PASS repeat cuda fitq_dec tf_fitq_dec_narrow_fq2p5: five runs byte-identical (4096 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_dec tf_fitq_dec_narrow_fq2p5: 19 shapes within the float64 bound (worst 0.995 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_dec tf_fitq_dec_narrow_fq2p5: declares none sums
+PASS nonfinite cuda fitq_dec tf_fitq_dec_narrow_fq3: 4480 non-finite and 5760 finite outputs match the float64 classes
+PASS repeat cuda fitq_dec tf_fitq_dec_narrow_fq3: five runs byte-identical (4096 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_dec tf_fitq_dec_narrow_fq3: 19 shapes within the float64 bound (worst 0.995 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_dec tf_fitq_dec_narrow_fq3: declares none sums
+PASS nonfinite cuda fitq_dec tf_fitq_dec_narrow_fq6: 4480 non-finite and 5760 finite outputs match the float64 classes
+PASS repeat cuda fitq_dec tf_fitq_dec_narrow_fq6: five runs byte-identical (4096 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_dec tf_fitq_dec_narrow_fq6: 19 shapes within the float64 bound (worst 0.995 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_dec tf_fitq_dec_narrow_fq6: declares none sums
+PASS nonfinite cuda fitq_dec tf_fitq_dec_narrow_fq5p5: 4480 non-finite and 5760 finite outputs match the float64 classes
+PASS repeat cuda fitq_dec tf_fitq_dec_narrow_fq5p5: five runs byte-identical (4096 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_dec tf_fitq_dec_narrow_fq5p5: 19 shapes within the float64 bound (worst 0.995 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_dec tf_fitq_dec_narrow_fq5p5: declares none sums
+FAIL repeat control: FITQ narrow decode sums left in the split-K scratch: a run changed its inputs
+CONTROL control: FITQ narrow decode sums left in the split-K scratch: red at repeat, as planted
+PASS nonfinite cuda fitq_dec tf_fitq_dec_t2_8p: 4864 non-finite and 11520 finite outputs match the float64 classes
+PASS repeat cuda fitq_dec tf_fitq_dec_t2_8p: five runs byte-identical (262144 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_dec tf_fitq_dec_t2_8p: 17 shapes within the float64 bound (worst 0.995 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_dec tf_fitq_dec_t2_8p: declares none sums
+PASS nonfinite cuda fitq_dec tf_fitq_dec_t2p5_8p: 4864 non-finite and 11520 finite outputs match the float64 classes
+PASS repeat cuda fitq_dec tf_fitq_dec_t2p5_8p: five runs byte-identical (262144 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_dec tf_fitq_dec_t2p5_8p: 17 shapes within the float64 bound (worst 0.995 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_dec tf_fitq_dec_t2p5_8p: declares none sums
+PASS nonfinite cuda fitq_dec tf_fitq_dec_t3_8p: 4864 non-finite and 11520 finite outputs match the float64 classes
+PASS repeat cuda fitq_dec tf_fitq_dec_t3_8p: five runs byte-identical (262144 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_dec tf_fitq_dec_t3_8p: 17 shapes within the float64 bound (worst 0.996 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_dec tf_fitq_dec_t3_8p: declares none sums
+PASS nonfinite cuda fitq_dec tf_fitq_dec_t3p5_8p: 4864 non-finite and 11520 finite outputs match the float64 classes
+PASS repeat cuda fitq_dec tf_fitq_dec_t3p5_8p: five runs byte-identical (262144 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_dec tf_fitq_dec_t3p5_8p: 17 shapes within the float64 bound (worst 0.995 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_dec tf_fitq_dec_t3p5_8p: declares none sums
+PASS nonfinite cuda fitq_dec tf_fitq_dec_t4_8p: 4864 non-finite and 11520 finite outputs match the float64 classes
+PASS repeat cuda fitq_dec tf_fitq_dec_t4_8p: five runs byte-identical (262144 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_dec tf_fitq_dec_t4_8p: 17 shapes within the float64 bound (worst 0.995 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_dec tf_fitq_dec_t4_8p: declares none sums
+PASS nonfinite cuda fitq_dec tf_fitq_dec_t5_8p: 4864 non-finite and 11520 finite outputs match the float64 classes
+PASS repeat cuda fitq_dec tf_fitq_dec_t5_8p: five runs byte-identical (262144 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_dec tf_fitq_dec_t5_8p: 17 shapes within the float64 bound (worst 0.996 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_dec tf_fitq_dec_t5_8p: declares none sums
+PASS nonfinite cuda fitq_dec tf_fitq_dec_t6_8p: 4864 non-finite and 11520 finite outputs match the float64 classes
+PASS repeat cuda fitq_dec tf_fitq_dec_t6_8p: five runs byte-identical (262144 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_dec tf_fitq_dec_t6_8p: 17 shapes within the float64 bound (worst 0.995 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_dec tf_fitq_dec_t6_8p: declares none sums
+PASS nonfinite cuda fitq_dec tf_fitq_dec_plain8_8p: 4864 non-finite and 11520 finite outputs match the float64 classes
+PASS repeat cuda fitq_dec tf_fitq_dec_plain8_8p: five runs byte-identical (262144 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_dec tf_fitq_dec_plain8_8p: 17 shapes within the float64 bound (worst 0.994 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_dec tf_fitq_dec_plain8_8p: declares none sums
+PASS nonfinite cuda fitq_dec tf_fitq_dec_fq2_8p: 4864 non-finite and 11520 finite outputs match the float64 classes
+PASS repeat cuda fitq_dec tf_fitq_dec_fq2_8p: five runs byte-identical (262144 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_dec tf_fitq_dec_fq2_8p: 17 shapes within the float64 bound (worst 0.995 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_dec tf_fitq_dec_fq2_8p: declares none sums
+PASS nonfinite cuda fitq_dec tf_fitq_dec_fq2p5_8p: 4864 non-finite and 11520 finite outputs match the float64 classes
+PASS repeat cuda fitq_dec tf_fitq_dec_fq2p5_8p: five runs byte-identical (262144 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_dec tf_fitq_dec_fq2p5_8p: 17 shapes within the float64 bound (worst 0.995 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_dec tf_fitq_dec_fq2p5_8p: declares none sums
+PASS nonfinite cuda fitq_dec tf_fitq_dec_fq3_8p: 4864 non-finite and 11520 finite outputs match the float64 classes
+PASS repeat cuda fitq_dec tf_fitq_dec_fq3_8p: five runs byte-identical (262144 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_dec tf_fitq_dec_fq3_8p: 17 shapes within the float64 bound (worst 0.995 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_dec tf_fitq_dec_fq3_8p: declares none sums
+PASS nonfinite cuda fitq_dec tf_fitq_dec_fq6_8p: 4864 non-finite and 11520 finite outputs match the float64 classes
+PASS repeat cuda fitq_dec tf_fitq_dec_fq6_8p: five runs byte-identical (262144 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_dec tf_fitq_dec_fq6_8p: 17 shapes within the float64 bound (worst 0.996 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_dec tf_fitq_dec_fq6_8p: declares none sums
+PASS nonfinite cuda fitq_dec tf_fitq_dec_fq5p5_8p: 4864 non-finite and 11520 finite outputs match the float64 classes
+PASS repeat cuda fitq_dec tf_fitq_dec_fq5p5_8p: five runs byte-identical (262144 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_dec tf_fitq_dec_fq5p5_8p: 17 shapes within the float64 bound (worst 0.995 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_dec tf_fitq_dec_fq5p5_8p: declares none sums
+FAIL repeat control: FITQ once-read decode sums left in the split-K scratch: a run changed its inputs
+CONTROL control: FITQ once-read decode sums left in the split-K scratch: red at repeat, as planted
+PASS nonfinite cuda fitq_pre tf_fitq_pre8_t2: 4864 non-finite and 11520 finite outputs match the float64 classes
+PASS repeat cuda fitq_pre tf_fitq_pre8_t2: five runs byte-identical (262144 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_pre tf_fitq_pre8_t2: 19 shapes within the float64 bound (worst 0.996 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_pre tf_fitq_pre8_t2: declares none sums
+PASS nonfinite cuda fitq_pre tf_fitq_pre8_t2p5: 4864 non-finite and 11520 finite outputs match the float64 classes
+PASS repeat cuda fitq_pre tf_fitq_pre8_t2p5: five runs byte-identical (262144 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_pre tf_fitq_pre8_t2p5: 19 shapes within the float64 bound (worst 0.995 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_pre tf_fitq_pre8_t2p5: declares none sums
+PASS nonfinite cuda fitq_pre tf_fitq_pre8_t3: 4864 non-finite and 11520 finite outputs match the float64 classes
+PASS repeat cuda fitq_pre tf_fitq_pre8_t3: five runs byte-identical (262144 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_pre tf_fitq_pre8_t3: 19 shapes within the float64 bound (worst 0.995 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_pre tf_fitq_pre8_t3: declares none sums
+PASS nonfinite cuda fitq_pre tf_fitq_pre8_t3p5: 4864 non-finite and 11520 finite outputs match the float64 classes
+PASS repeat cuda fitq_pre tf_fitq_pre8_t3p5: five runs byte-identical (262144 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_pre tf_fitq_pre8_t3p5: 19 shapes within the float64 bound (worst 0.996 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_pre tf_fitq_pre8_t3p5: declares none sums
+PASS nonfinite cuda fitq_pre tf_fitq_pre8_t4: 4864 non-finite and 11520 finite outputs match the float64 classes
+PASS repeat cuda fitq_pre tf_fitq_pre8_t4: five runs byte-identical (262144 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_pre tf_fitq_pre8_t4: 19 shapes within the float64 bound (worst 0.996 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_pre tf_fitq_pre8_t4: declares none sums
+PASS nonfinite cuda fitq_pre tf_fitq_pre8_t5: 4864 non-finite and 11520 finite outputs match the float64 classes
+PASS repeat cuda fitq_pre tf_fitq_pre8_t5: five runs byte-identical (262144 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_pre tf_fitq_pre8_t5: 19 shapes within the float64 bound (worst 0.995 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_pre tf_fitq_pre8_t5: declares none sums
+PASS nonfinite cuda fitq_pre tf_fitq_pre8_t6: 4864 non-finite and 11520 finite outputs match the float64 classes
+PASS repeat cuda fitq_pre tf_fitq_pre8_t6: five runs byte-identical (262144 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_pre tf_fitq_pre8_t6: 19 shapes within the float64 bound (worst 0.996 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_pre tf_fitq_pre8_t6: declares none sums
+PASS nonfinite cuda fitq_pre tf_fitq_pre8_plain8: 4864 non-finite and 11520 finite outputs match the float64 classes
+PASS repeat cuda fitq_pre tf_fitq_pre8_plain8: five runs byte-identical (262144 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_pre tf_fitq_pre8_plain8: 19 shapes within the float64 bound (worst 0.995 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_pre tf_fitq_pre8_plain8: declares none sums
+PASS nonfinite cuda fitq_pre tf_fitq_pre8_fq2: 4864 non-finite and 11520 finite outputs match the float64 classes
+PASS repeat cuda fitq_pre tf_fitq_pre8_fq2: five runs byte-identical (262144 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_pre tf_fitq_pre8_fq2: 19 shapes within the float64 bound (worst 0.995 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_pre tf_fitq_pre8_fq2: declares none sums
+PASS nonfinite cuda fitq_pre tf_fitq_pre8_fq2p5: 4864 non-finite and 11520 finite outputs match the float64 classes
+PASS repeat cuda fitq_pre tf_fitq_pre8_fq2p5: five runs byte-identical (262144 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_pre tf_fitq_pre8_fq2p5: 19 shapes within the float64 bound (worst 0.995 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_pre tf_fitq_pre8_fq2p5: declares none sums
+PASS nonfinite cuda fitq_pre tf_fitq_pre8_fq3: 4864 non-finite and 11520 finite outputs match the float64 classes
+PASS repeat cuda fitq_pre tf_fitq_pre8_fq3: five runs byte-identical (262144 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_pre tf_fitq_pre8_fq3: 19 shapes within the float64 bound (worst 0.996 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_pre tf_fitq_pre8_fq3: declares none sums
+PASS nonfinite cuda fitq_pre tf_fitq_pre8_fq6: 4864 non-finite and 11520 finite outputs match the float64 classes
+PASS repeat cuda fitq_pre tf_fitq_pre8_fq6: five runs byte-identical (262144 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_pre tf_fitq_pre8_fq6: 19 shapes within the float64 bound (worst 0.995 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_pre tf_fitq_pre8_fq6: declares none sums
+PASS nonfinite cuda fitq_pre tf_fitq_pre8_fq5p5: 4864 non-finite and 11520 finite outputs match the float64 classes
+PASS repeat cuda fitq_pre tf_fitq_pre8_fq5p5: five runs byte-identical (262144 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_pre tf_fitq_pre8_fq5p5: 19 shapes within the float64 bound (worst 0.995 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_pre tf_fitq_pre8_fq5p5: declares none sums
+FAIL shapes control: FITQ compact prefill skips a partial row block: at 128x16x2048 output 0 is -nan where float64 gives -1.786801e1: nan of its bound
+CONTROL control: FITQ compact prefill skips a partial row block: red at shapes, as planted
+PASS nonfinite cuda fitq_pre tf_fitq_pre1c_t2: 2816 non-finite and 5376 finite outputs match the float64 classes
+PASS repeat cuda fitq_pre tf_fitq_pre1c_t2: five runs byte-identical (131072 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_pre tf_fitq_pre1c_t2: 18 shapes within the float64 bound (worst 0.995 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_pre tf_fitq_pre1c_t2: declares none sums
+PASS nonfinite cuda fitq_pre tf_fitq_pre1c_t2p5: 2816 non-finite and 5376 finite outputs match the float64 classes
+PASS repeat cuda fitq_pre tf_fitq_pre1c_t2p5: five runs byte-identical (131072 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_pre tf_fitq_pre1c_t2p5: 18 shapes within the float64 bound (worst 0.995 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_pre tf_fitq_pre1c_t2p5: declares none sums
+PASS nonfinite cuda fitq_pre tf_fitq_pre1c_t3: 2816 non-finite and 5376 finite outputs match the float64 classes
+PASS repeat cuda fitq_pre tf_fitq_pre1c_t3: five runs byte-identical (131072 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_pre tf_fitq_pre1c_t3: 18 shapes within the float64 bound (worst 0.995 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_pre tf_fitq_pre1c_t3: declares none sums
+PASS nonfinite cuda fitq_pre tf_fitq_pre1c_t3p5: 2816 non-finite and 5376 finite outputs match the float64 classes
+PASS repeat cuda fitq_pre tf_fitq_pre1c_t3p5: five runs byte-identical (131072 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_pre tf_fitq_pre1c_t3p5: 18 shapes within the float64 bound (worst 0.996 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_pre tf_fitq_pre1c_t3p5: declares none sums
+PASS nonfinite cuda fitq_pre tf_fitq_pre1c_t4: 2816 non-finite and 5376 finite outputs match the float64 classes
+PASS repeat cuda fitq_pre tf_fitq_pre1c_t4: five runs byte-identical (131072 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_pre tf_fitq_pre1c_t4: 18 shapes within the float64 bound (worst 0.996 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_pre tf_fitq_pre1c_t4: declares none sums
+PASS nonfinite cuda fitq_pre tf_fitq_pre1c_t5: 2816 non-finite and 5376 finite outputs match the float64 classes
+PASS repeat cuda fitq_pre tf_fitq_pre1c_t5: five runs byte-identical (131072 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_pre tf_fitq_pre1c_t5: 18 shapes within the float64 bound (worst 0.995 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_pre tf_fitq_pre1c_t5: declares none sums
+PASS nonfinite cuda fitq_pre tf_fitq_pre1c_t6: 2816 non-finite and 5376 finite outputs match the float64 classes
+PASS repeat cuda fitq_pre tf_fitq_pre1c_t6: five runs byte-identical (131072 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_pre tf_fitq_pre1c_t6: 18 shapes within the float64 bound (worst 0.996 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_pre tf_fitq_pre1c_t6: declares none sums
+PASS nonfinite cuda fitq_pre tf_fitq_pre1c_plain8: 2816 non-finite and 5376 finite outputs match the float64 classes
+PASS repeat cuda fitq_pre tf_fitq_pre1c_plain8: five runs byte-identical (131072 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_pre tf_fitq_pre1c_plain8: 18 shapes within the float64 bound (worst 0.996 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_pre tf_fitq_pre1c_plain8: declares none sums
+PASS nonfinite cuda fitq_pre tf_fitq_pre1c_fq2: 2816 non-finite and 5376 finite outputs match the float64 classes
+PASS repeat cuda fitq_pre tf_fitq_pre1c_fq2: five runs byte-identical (131072 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_pre tf_fitq_pre1c_fq2: 18 shapes within the float64 bound (worst 0.995 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_pre tf_fitq_pre1c_fq2: declares none sums
+PASS nonfinite cuda fitq_pre tf_fitq_pre1c_fq2p5: 2816 non-finite and 5376 finite outputs match the float64 classes
+PASS repeat cuda fitq_pre tf_fitq_pre1c_fq2p5: five runs byte-identical (131072 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_pre tf_fitq_pre1c_fq2p5: 18 shapes within the float64 bound (worst 0.996 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_pre tf_fitq_pre1c_fq2p5: declares none sums
+PASS nonfinite cuda fitq_pre tf_fitq_pre1c_fq3: 2816 non-finite and 5376 finite outputs match the float64 classes
+PASS repeat cuda fitq_pre tf_fitq_pre1c_fq3: five runs byte-identical (131072 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_pre tf_fitq_pre1c_fq3: 18 shapes within the float64 bound (worst 0.995 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_pre tf_fitq_pre1c_fq3: declares none sums
+PASS nonfinite cuda fitq_pre tf_fitq_pre1c_fq6: 2816 non-finite and 5376 finite outputs match the float64 classes
+PASS repeat cuda fitq_pre tf_fitq_pre1c_fq6: five runs byte-identical (131072 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_pre tf_fitq_pre1c_fq6: 18 shapes within the float64 bound (worst 0.995 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_pre tf_fitq_pre1c_fq6: declares none sums
+PASS nonfinite cuda fitq_pre tf_fitq_pre1c_fq5p5: 2816 non-finite and 5376 finite outputs match the float64 classes
+PASS repeat cuda fitq_pre tf_fitq_pre1c_fq5p5: five runs byte-identical (131072 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_pre tf_fitq_pre1c_fq5p5: 18 shapes within the float64 bound (worst 0.995 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_pre tf_fitq_pre1c_fq5p5: declares none sums
+FAIL shapes control: FITQ compact prefill skips a partial row block: at 128x16x64 output 0 is -nan where float64 gives 3.034250e0: nan of its bound
+CONTROL control: FITQ compact prefill skips a partial row block: red at shapes, as planted
+PASS nonfinite cuda fitq_fuse tf_fitq_norm: the stated rule holds: as the row kernel then the producer: a non-finite row gives int8 zeros, sum 0 and absmax NaN
+PASS repeat cuda fitq_fuse tf_fitq_norm: five runs byte-identical (10376 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_fuse tf_fitq_norm: 6 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_fuse tf_fitq_norm: declares none sums
+PASS nonfinite cuda fitq_fuse tf_fitq_act: the stated rule holds: as the row kernel then the producer: a non-finite row gives int8 zeros, sum 0 and absmax NaN
+PASS repeat cuda fitq_fuse tf_fitq_act: five runs byte-identical (31112 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_fuse tf_fitq_act: 6 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_fuse tf_fitq_act: declares none sums
+FAIL shapes control: FITQ fused producer at half its input block: at 1x2048x2048 its bytes differ from tf_q35_norm then tf_fitq_rot's from byte 8320
+CONTROL control: FITQ fused producer at half its input block: red at shapes, as planted
+PASS nonfinite cuda fitq_moe tf_fitq_moe_gu_/dn_ (1..128 rows, fed _f512/_f128, verify _guv/_dnv, table+out): the stated rule holds: a token row holding NaN or an infinity gives NaN in every routed pair row of it, as the experts alone
+PASS repeat cuda fitq_moe tf_fitq_moe_gu_/dn_ (1..128 rows, fed _f512/_f128, verify _guv/_dnv, table+out): five runs byte-identical (5120 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_moe tf_fitq_moe_gu_/dn_ (1..128 rows, fed _f512/_f128, verify _guv/_dnv, table+out): 11 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_moe tf_fitq_moe_gu_/dn_ (1..128 rows, fed _f512/_f128, verify _guv/_dnv, table+out): declares none sums
+PASS nonfinite cuda fitq_moe tf_fitq_moe_table, tf_fitq_moe_act, tf_fitq_rot, tf_fitq_moe_out (split act): the stated rule holds: a token row holding NaN or an infinity gives NaN in every routed pair row of it, as the experts alone
+PASS repeat cuda fitq_moe tf_fitq_moe_table, tf_fitq_moe_act, tf_fitq_rot, tf_fitq_moe_out (split act): five runs byte-identical (5120 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_moe tf_fitq_moe_table, tf_fitq_moe_act, tf_fitq_rot, tf_fitq_moe_out (split act): 11 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_moe tf_fitq_moe_table, tf_fitq_moe_act, tf_fitq_rot, tf_fitq_moe_out (split act): declares none sums
+FAIL shapes control: FITQ experts' down producer on one expert's signs: at 1x256x128 its bytes differ from each expert alone through tf_fitq_rot, tf_fitq_dec and tf_fitq_act's from byte 1026
+CONTROL control: FITQ experts' down producer on one expert's signs: red at shapes, as planted
+FAIL shapes control: FITQ experts' table cut to its first item: at 1x256x128 its bytes differ from each expert alone through tf_fitq_rot, tf_fitq_dec and tf_fitq_act's from byte 1026
+CONTROL control: FITQ experts' table cut to its first item: red at shapes, as planted
+PASS nonfinite cuda fitq_moe tf_fitq_moe_gu_/dn_ (decode/fed/verify/table); gate_up and down in t2: the stated rule holds: a token row holding NaN or an infinity gives NaN in every routed pair row of it, as the experts alone
+PASS repeat cuda fitq_moe tf_fitq_moe_gu_/dn_ (decode/fed/verify/table); gate_up and down in t2: five runs byte-identical (5120 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_moe tf_fitq_moe_gu_/dn_ (decode/fed/verify/table); gate_up and down in t2: 11 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_moe tf_fitq_moe_gu_/dn_ (decode/fed/verify/table); gate_up and down in t2: declares none sums
+PASS nonfinite cuda fitq_moe tf_fitq_moe_gu_/dn_ (decode/fed/verify/table); gate_up and down in t2p5: the stated rule holds: a token row holding NaN or an infinity gives NaN in every routed pair row of it, as the experts alone
+PASS repeat cuda fitq_moe tf_fitq_moe_gu_/dn_ (decode/fed/verify/table); gate_up and down in t2p5: five runs byte-identical (5120 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_moe tf_fitq_moe_gu_/dn_ (decode/fed/verify/table); gate_up and down in t2p5: 11 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_moe tf_fitq_moe_gu_/dn_ (decode/fed/verify/table); gate_up and down in t2p5: declares none sums
+PASS nonfinite cuda fitq_moe tf_fitq_moe_gu_/dn_ (decode/fed/verify/table); gate_up and down in t3: the stated rule holds: a token row holding NaN or an infinity gives NaN in every routed pair row of it, as the experts alone
+PASS repeat cuda fitq_moe tf_fitq_moe_gu_/dn_ (decode/fed/verify/table); gate_up and down in t3: five runs byte-identical (5120 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_moe tf_fitq_moe_gu_/dn_ (decode/fed/verify/table); gate_up and down in t3: 11 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_moe tf_fitq_moe_gu_/dn_ (decode/fed/verify/table); gate_up and down in t3: declares none sums
+PASS nonfinite cuda fitq_moe tf_fitq_moe_gu_/dn_ (decode/fed/verify/table); gate_up and down in t3p5: the stated rule holds: a token row holding NaN or an infinity gives NaN in every routed pair row of it, as the experts alone
+PASS repeat cuda fitq_moe tf_fitq_moe_gu_/dn_ (decode/fed/verify/table); gate_up and down in t3p5: five runs byte-identical (5120 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_moe tf_fitq_moe_gu_/dn_ (decode/fed/verify/table); gate_up and down in t3p5: 11 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_moe tf_fitq_moe_gu_/dn_ (decode/fed/verify/table); gate_up and down in t3p5: declares none sums
+PASS nonfinite cuda fitq_moe tf_fitq_moe_gu_/dn_ (decode/fed/verify/table); gate_up and down in t4: the stated rule holds: a token row holding NaN or an infinity gives NaN in every routed pair row of it, as the experts alone
+PASS repeat cuda fitq_moe tf_fitq_moe_gu_/dn_ (decode/fed/verify/table); gate_up and down in t4: five runs byte-identical (5120 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_moe tf_fitq_moe_gu_/dn_ (decode/fed/verify/table); gate_up and down in t4: 11 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_moe tf_fitq_moe_gu_/dn_ (decode/fed/verify/table); gate_up and down in t4: declares none sums
+PASS nonfinite cuda fitq_moe tf_fitq_moe_gu_/dn_ (decode/fed/verify/table); gate_up and down in t5: the stated rule holds: a token row holding NaN or an infinity gives NaN in every routed pair row of it, as the experts alone
+PASS repeat cuda fitq_moe tf_fitq_moe_gu_/dn_ (decode/fed/verify/table); gate_up and down in t5: five runs byte-identical (5120 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_moe tf_fitq_moe_gu_/dn_ (decode/fed/verify/table); gate_up and down in t5: 11 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_moe tf_fitq_moe_gu_/dn_ (decode/fed/verify/table); gate_up and down in t5: declares none sums
+PASS nonfinite cuda fitq_moe tf_fitq_moe_gu_/dn_ (decode/fed/verify/table); gate_up and down in t6: the stated rule holds: a token row holding NaN or an infinity gives NaN in every routed pair row of it, as the experts alone
+PASS repeat cuda fitq_moe tf_fitq_moe_gu_/dn_ (decode/fed/verify/table); gate_up and down in t6: five runs byte-identical (5120 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_moe tf_fitq_moe_gu_/dn_ (decode/fed/verify/table); gate_up and down in t6: 11 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_moe tf_fitq_moe_gu_/dn_ (decode/fed/verify/table); gate_up and down in t6: declares none sums
+PASS nonfinite cuda fitq_moe tf_fitq_moe_gu_/dn_ (decode/fed/verify/table); gate_up and down in plain8: the stated rule holds: a token row holding NaN or an infinity gives NaN in every routed pair row of it, as the experts alone
+PASS repeat cuda fitq_moe tf_fitq_moe_gu_/dn_ (decode/fed/verify/table); gate_up and down in plain8: five runs byte-identical (5120 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_moe tf_fitq_moe_gu_/dn_ (decode/fed/verify/table); gate_up and down in plain8: 11 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_moe tf_fitq_moe_gu_/dn_ (decode/fed/verify/table); gate_up and down in plain8: declares none sums
+PASS nonfinite cuda fitq_mix tf_fitq_moe_gum10/dnm10/gumf10_f512/gum810_f512/dnmf10_f128/guvm10/dnvm10 (7-code mixed): the stated rule holds: a token row holding NaN or an infinity gives NaN in every routed pair row of it, as the experts alone
+PASS repeat cuda fitq_mix tf_fitq_moe_gum10/dnm10/gumf10_f512/gum810_f512/dnmf10_f128/guvm10/dnvm10 (7-code mixed): five runs byte-identical (5120 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_mix tf_fitq_moe_gum10/dnm10/gumf10_f512/gum810_f512/dnmf10_f128/guvm10/dnvm10 (7-code mixed): 11 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_mix tf_fitq_moe_gum10/dnm10/gumf10_f512/gum810_f512/dnmf10_f128/guvm10/dnvm10 (7-code mixed): declares none sums
+PASS nonfinite cuda fitq_pre tf_fitq_pre4_mix (8-code unified 64-row mixed MoE prefill): the stated rule holds: a token row holding NaN or an infinity gives NaN in every routed pair row of it, as the experts alone
+PASS repeat cuda fitq_pre tf_fitq_pre4_mix (8-code unified 64-row mixed MoE prefill): five runs byte-identical (5120 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_pre tf_fitq_pre4_mix (8-code unified 64-row mixed MoE prefill): 7 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_pre tf_fitq_pre4_mix (8-code unified 64-row mixed MoE prefill): declares none sums
+PASS nonfinite cuda fitq_pre tf_fitq_pre8_mix (8-code unified compact 66 KiB 128-row mixed MoE prefill): the stated rule holds: a token row holding NaN or an infinity gives NaN in every routed pair row of it, as the experts alone
+PASS repeat cuda fitq_pre tf_fitq_pre8_mix (8-code unified compact 66 KiB 128-row mixed MoE prefill): five runs byte-identical (5120 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_pre tf_fitq_pre8_mix (8-code unified compact 66 KiB 128-row mixed MoE prefill): 7 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_pre tf_fitq_pre8_mix (8-code unified compact 66 KiB 128-row mixed MoE prefill): declares none sums
+PASS nonfinite cuda fitq_pre tf_fitq_pre2_mix (8-code unified 256-row mixed MoE prefill): the stated rule holds: a token row holding NaN or an infinity gives NaN in every routed pair row of it, as the experts alone
+PASS repeat cuda fitq_pre tf_fitq_pre2_mix (8-code unified 256-row mixed MoE prefill): five runs byte-identical (5120 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda fitq_pre tf_fitq_pre2_mix (8-code unified 256-row mixed MoE prefill): 7 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda fitq_pre tf_fitq_pre2_mix (8-code unified 256-row mixed MoE prefill): declares none sums
+SUMMARY fitq 85 kernels: 85 pass gates 1-4, 0 fail; 22 controls: 22 red as planted, 0 missed
+fitq-contract rc=0
