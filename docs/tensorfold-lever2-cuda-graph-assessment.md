@@ -25,3 +25,18 @@ if (slot.state.vision != null or e.c.hidden != 2048 or e.c.streams != 4 or e.c.p
 A narrow width-keyed prototype would first need fixed multi-row input staging and fixed intermediate feature planes, then post-replay copies into the rings. That is a substantial engine change with correctness risk in exactly the state rollback path speculative decoding depends on. It is not credible to implement and validate within the short rented-pod benchmark window alongside levers 1 and 3.
 
 The useful next experiment is therefore not a blind width-2 graph. It is a measurement of how much time DFlash2 verification spends in launch overhead versus kernels/copies on GB10. If launch overhead is small, lever 2 is low-value regardless of implementation complexity. If it is large, the safest first slice is **width-1 verification with features**, because the existing M=1 machinery already solves most input staging; multi-row widths 2–8 should follow only after that slice is exact.
+
+## 2026-12-31 update: upstream built it; captures collide under multi-lane drafted traffic
+
+Upstream implemented exactly this machinery in `87008ee0e8` (keyed decode graphs w=1..8
+verify + PLE readahead overlap) plus `fcbacc2d84`/`ebdb736e98`, cherry-picked onto our
+serving branch as `integrate/decode-remerge-20261231` (`a75e6a753b`). Device results
+on GB10: exactness cross-binary PASS; decode −4.6% (inside noise; capture-attempt
+overhead, not execution regression — eager fallback is the pre-existing path). Verify-width
+captures **fail with `UnownedCaptureSource` whenever the drafter is active**
+(bisect: cuBLASLt and vocab trim exonerated; no-drafter boots capture cleanly).
+Error semantics: a capture is already active on the same driver/context/stream —
+concurrent width-keyed capture attempts across 4 lanes collide and starve under
+homogeneous traffic. Next: `--parallel 1` collision test; if confirmed, upstream
+issue/PR for capture serialization. Full evidence: Kearuga repo
+`evidence/research/decode-remerge-results-20261231.md` (+ `remerge-evidence-20261231/`).
